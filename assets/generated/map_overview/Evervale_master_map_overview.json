@@ -1,0 +1,23 @@
+{
+  "outdoor_sources": [
+    "data/locations.json",
+    "assets/map/town_map_roads.png"
+  ],
+  "normal_connections": [
+    "Town Square -> Cafe",
+    "Town Square -> Bookstore",
+    "Town Square -> Florist",
+    "Exterior Home -> Home Floor 1 -> Bedroom Upstairs",
+    "Library Reception -> Main Hall -> Right Wing / Balcony",
+    "Forest -> Cave Entrance -> Cave Interior",
+    "Temple Courtyard -> Temple Interior"
+  ],
+  "hidden_connections": [
+    "Library Main Hall -> Restricted Library",
+    "Temple Interior -> Hollow Cave via hidden stairs when temple_stairs_open"
+  ],
+  "notes": [
+    "Locations without scenes in data/locations.json are shown as outdoor placeholders only.",
+    "This is a planning overview, not a replacement for in-game collision maps."
+  ]
+}

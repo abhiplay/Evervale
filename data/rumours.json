@@ -1,0 +1,34 @@
+{
+	"tag_labels": {
+		"fact": "(a fact)",
+		"uncertain": "(only a rumour)",
+		"superstition": "(a tale)"
+	},
+	"rumours": [
+		{
+			"id": "rumour_plot",
+			"tag": "fact",
+			"text": "The garden committee still lists a plot in the Hales' name. Nobody has come to claim it."
+		},
+		{
+			"id": "rumour_northern_trail",
+			"tag": "uncertain",
+			"northern_trail": true,
+			"text": "Lantern light and footsteps on the trail north of the old fence, late at night. Someone says it is the cabin Arthur kept up there."
+		},
+		{
+			"id": "rumour_hood",
+			"tag": "uncertain",
+			"text": "Someone saw a hooded woman by the old fence at dusk. She was gone before anyone could call out."
+		},
+		{
+			"id": "rumour_woods",
+			"tag": "superstition",
+			"text": "Old people say the old woods keep things. Leave a name there, and you may not find it again."
+		}
+	],
+	"oliver_lead": [
+		"Lantern light on the north trail, and a cabin Arthur kept up there.",
+		"Rose said the garden was his wife's. If the Hales had a place of their own, it would be up past the old fence."
+	]
+}

@@ -5,10 +5,6 @@ extends Node
 ## and asks Evelyn about it. The world_state flag "opening_stage" keeps the place across the scene
 ## change: "pending" (front yard still to play), "inside" (walk inside still to play), "done".
 
-## Oliver's art is drawn smaller than Amelia's, so this scale makes him 1.10 times Amelia's height.
-const OLIVER_SIZE := 1.30
-
-
 ## Part one, in the front yard (ExteriorHome). Ends by walking through the front door.
 func front_yard(host: Node2D) -> void:
 	host.scripted = true
@@ -16,7 +12,7 @@ func front_yard(host: Node2D) -> void:
 	var evelyn := _walker(host, "res://data/evelyn_animations.json")
 	evelyn.position = Vector2(730, 430)
 	host.add_figure(evelyn)
-	var oliver := _walker(host, "res://data/oliver_animations.json", OLIVER_SIZE)
+	var oliver := _walker(host, PlayerCharacter.COMPANION_ANIMATIONS, PlayerCharacter.COMPANION_SIZE)  # the companion (Amelia)
 	oliver.position = Vector2(990, 700)
 	host.add_figure(oliver)
 	await _walk_together(host, [
@@ -49,7 +45,7 @@ func inside(host: Node2D) -> void:
 	var evelyn := _walker(host, "res://data/evelyn_animations.json")
 	evelyn.position = Vector2(700, 790)
 	host.add_figure(evelyn)
-	var oliver := _walker(host, "res://data/oliver_animations.json", OLIVER_SIZE)
+	var oliver := _walker(host, PlayerCharacter.COMPANION_ANIMATIONS, PlayerCharacter.COMPANION_SIZE)  # the companion (Amelia)
 	oliver.position = Vector2(770, 800)
 	host.add_figure(oliver)
 	# They face each other from the first line: Amelia to Evelyn and Oliver, and the two of them to her.

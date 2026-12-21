@@ -32,11 +32,14 @@ func _initialize() -> void:
 	town.player.position = Vector2(760, 560)
 	town._update_nearby()
 	check(town.nearby.get("id", "") == "henry_collins", "standing by Henry offers to talk")
-	town._interact(town.nearby)
+	var talk := InputEventAction.new()
+	talk.action = "interact"
+	talk.pressed = true
+	town._unhandled_input(talk)
 	check(save.state.completed_missions.has("M02"), "talking to Henry completes M02")
-	town._advance_dialogue()
-	town._advance_dialogue()
-	check(not town.dialogue_open, "dialogue closes after its last line")
+	for i in 10:
+		town.scene_dialogue.advance()
+	check(not town.scene_dialogue.is_open, "dialogue closes after its last line")
 
 	print("Shop doors")
 	var florist_door := false

@@ -1,0 +1,29 @@
+{
+  "id": "W12",
+  "name": "Riverside Crossing",
+  "picture": "res://assets/environments/woodland/W12-riverside-crossing.png",
+  "default_spawn": "from_W02",
+  "spawns": {
+    "from_W02": [85, 368],
+    "from_W07": [85, 318],
+    "from_W08": [1585, 418],
+    "from_W13": [1585, 460],
+    "from_W15": [765, 860]
+  },
+  "walkable": [
+    [[0,297],[200,308],[380,332],[520,352],[545,392],[615,392],[1060,392],[1110,388],[1250,388],[1400,398],[1550,398],[1672,394],[1672,480],[1500,483],[1300,498],[1150,494],[1100,470],[615,470],[545,452],[520,482],[420,478],[300,457],[150,422],[0,393]],
+    [[765,535],[880,535],[890,600],[850,700],[835,800],[822,941],[700,941],[712,800],[727,720],[742,672],[750,600]], [[775,468],[865,468],[870,540],[770,540]]
+  ],
+  "exits": [
+    { "id": "W12_to_W07", "to": "W07", "spawn": "from_W12", "rect": [0, 300, 22, 38] },
+    { "id": "W12_to_W02", "to": "W02", "spawn": "from_W12", "rect": [0, 346, 22, 40], "requires": "woodland_deep_open", "blocked_message": "The road back is overgrown. The way on is not clear yet." },
+    { "id": "W12_to_W08", "to": "W08", "spawn": "from_W12", "rect": [1650, 398, 22, 36] },
+    { "id": "W12_to_W13", "to": "W13", "spawn": "from_W12", "rect": [1650, 440, 22, 36] },
+    { "id": "W12_to_W15", "to": "W15", "spawn": "from_W12", "rect": [704, 918, 116, 23] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W12_bridge", "pos": [840, 430], "label": "Old plank bridge", "lines": ["A sturdy old plank bridge, mossy at the edges. Somebody keeps it in repair."] },
+    { "id": "W12_stream", "pos": [1130, 480], "label": "The stream", "lines": ["The stream runs fast and loud over the rocks below the bridge."] }
+  ]
+}

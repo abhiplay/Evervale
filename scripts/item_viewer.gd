@@ -6,6 +6,14 @@ extends Control
 ## A photo whose picture is not added yet says "Photo to come."
 
 signal closed
+## A zoom point of an evidence photo was looked at (by click, tap, Enter or its number key).
+signal point_examined(point_id: String)
+
+## An evidence photo with zoom points (data/evidence.json) is shown in this smaller box, which leaves room below it for the
+## text of the point and the text alternative.
+const POINT_BOX := Vector2(396, 264)
+const POINT_MIN_SIZE := 30.0
+const POINT_TEXT_WIDTH := 520.0
 
 ## E cannot close the item in its first moments, so the press that opened it does not close it again.
 const MIN_SECONDS := 0.8
@@ -55,6 +63,17 @@ var _press_angle := 0.0
 var _open_for := 0.0
 ## True while the viewer shows an image, a letter. Such a letter is fitted to the screen again when the screen changes size.
 var _shows_image := false
+## The evidence photo on show: its zoom points, the ones looked at, the point whose words show, and the captions.
+var _points: Array = []
+var _examined_points: Array = []
+var _selected_point := ""
+var _alt_front := ""
+var _alt_back := ""
+var _box := PHOTO_BOX
+var _points_layer: Control
+var _point_buttons: Dictionary = {}
+var _point_text: Label
+var _alt_text: Label
 
 
 func _ready() -> void:
@@ -162,6 +181,11 @@ func _build_column(column: VBoxContainer) -> void:
 	# import makes mipmaps, and this filter reads the smaller copies, so the photo shrinks without shimmer.
 	_photo_picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_photo_holder.add_child(UiKit.fill(_photo_picture))
+	# The zoom points sit over the picture, on its front only.
+	_points_layer = Control.new()
+	_points_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_points_layer.visible = false
+	_photo_holder.add_child(UiKit.fill(_points_layer))
 
 	_turn_row = CenterContainer.new()
 	_turn_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -171,8 +195,24 @@ func _build_column(column: VBoxContainer) -> void:
 	_turn_button.pressed_choice.connect(func(_choice: String): turn_over())
 	_turn_row.add_child(_turn_button)
 
+	_point_text = _caption(17, UiKit.GOLD)
+	column.add_child(_point_text)
+	_alt_text = _caption(14, Color(0.86, 0.8, 0.68))
+	column.add_child(_alt_text)
+
 	_photo_holder.visible = false
 	_turn_row.visible = false
+
+
+## A centred, wrapping line of words under an evidence photo. Hidden until it has words.
+func _caption(font_size: int, colour: Color) -> Label:
+	var words := UiKit.label(font_size, colour)
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.custom_minimum_size = Vector2(POINT_TEXT_WIDTH, 0)
+	words.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	words.visible = false
+	return words
 
 
 ## Covers the whole screen. Set by size rather than anchors, because a viewer in a canvas layer has no parent
@@ -223,6 +263,7 @@ func show_item(item: Dictionary) -> void:
 	_photo_picture.texture = _front_face
 	_photo_holder.visible = false
 	_turn_row.visible = false
+	_clear_evidence()
 	if kind == "image":
 		_fit_letter()
 		_picture.visible = _front_face != null
@@ -238,6 +279,7 @@ func show_item(item: Dictionary) -> void:
 		_body.visible = not has_front
 		_photo_holder.visible = has_front
 		_turn_row.visible = has_back()
+		_setup_evidence(item)
 	else:
 		_picture.visible = false
 		_scroll.visible = true
@@ -248,6 +290,119 @@ func show_item(item: Dictionary) -> void:
 	_open_for = 0.0
 	visible = true
 	_close.focus_button.call_deferred()
+
+
+## Resets the evidence extras (zoom points and captions) so an item that has none shows none.
+func _clear_evidence() -> void:
+	_points = []
+	_examined_points = []
+	_selected_point = ""
+	_alt_front = ""
+	_alt_back = ""
+	_point_buttons = {}
+	for child in _points_layer.get_children():
+		_points_layer.remove_child(child)
+		child.queue_free()
+	_points_layer.visible = false
+	_box = PHOTO_BOX
+	_photo_holder.custom_minimum_size = PHOTO_BOX
+	_photo_picture.pivot_offset = PHOTO_BOX / 2.0
+	_point_text.text = ""
+	_alt_text.text = ""
+	_refresh_captions()
+
+
+## The extras of an evidence photo (data/evidence.json): "zoom_points" [{id, rect as fractions of the picture, text}], the
+## ones already "examined" (ids), the "text_alternative" for the whole photo, and "back_note", the words for its back.
+func _setup_evidence(item: Dictionary) -> void:
+	_alt_front = String(item.get("text_alternative", ""))
+	_alt_back = String(item.get("back_note", ""))
+	_points = item.get("zoom_points", [])
+	_examined_points = Array(item.get("examined", [])).duplicate()
+	if not _points.is_empty():
+		_box = POINT_BOX
+		_photo_holder.custom_minimum_size = POINT_BOX
+		_photo_picture.pivot_offset = POINT_BOX / 2.0
+		_build_points()
+	_points_layer.visible = not _points.is_empty()
+	_refresh_captions()
+
+
+## Draws one button per zoom point over the picture. The picture is fitted inside the box, so each rect, a fraction of the
+## picture, is placed in the part of the box the picture covers.
+func _build_points() -> void:
+	var drawn := Rect2(Vector2.ZERO, _box)
+	if _front_face != null:
+		var fitted := minf(_box.x / _front_face.get_width(), _box.y / _front_face.get_height())
+		var shown := Vector2(_front_face.get_width(), _front_face.get_height()) * fitted
+		drawn = Rect2((_box - shown) / 2.0, shown)
+	for i in _points.size():
+		var point: Dictionary = _points[i]
+		var rect: Array = point.get("rect", [0, 0, 0, 0])
+		var button := Button.new()
+		button.name = "point_" + String(point.get("id", str(i)))
+		button.flat = false
+		button.focus_mode = Control.FOCUS_ALL
+		button.tooltip_text = "Look closer (%d)" % (i + 1)
+		var at := drawn.position + Vector2(float(rect[0]), float(rect[1])) * drawn.size
+		var extent := (Vector2(float(rect[2]), float(rect[3])) * drawn.size).max(Vector2(POINT_MIN_SIZE, POINT_MIN_SIZE))
+		button.position = at
+		button.size = extent
+		button.pressed.connect(select_point.bind(String(point.get("id", ""))))
+		_points_layer.add_child(button)
+		_point_buttons[String(point.get("id", ""))] = button
+		_style_point(String(point.get("id", "")))
+
+
+## A point is outlined in gold; one already looked at is filled faintly too, and one with focus or the mouse is brighter.
+func _style_point(point_id: String) -> void:
+	var button: Button = _point_buttons.get(point_id)
+	if button == null:
+		return
+	var seen := _examined_points.has(point_id)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var style := StyleBoxFlat.new()
+		var bright: bool = state != "normal"
+		style.bg_color = Color(1.0, 0.85, 0.45, 0.30 if bright else (0.16 if seen else 0.0))
+		style.border_color = Color(1.0, 0.95, 0.75) if bright else Color(UiKit.GOLD.r, UiKit.GOLD.g, UiKit.GOLD.b, 0.65)
+		style.set_border_width_all(3 if bright else 2)
+		style.set_corner_radius_all(8)
+		button.add_theme_stylebox_override(state, style)
+
+
+## Looks at a zoom point: its words show under the photo, it counts as examined and point_examined says so.
+func select_point(point_id: String) -> void:
+	for point in _points:
+		if String(point.get("id", "")) == point_id:
+			_selected_point = point_id
+			_point_text.text = String(point.get("text", ""))
+			if not _examined_points.has(point_id):
+				_examined_points.append(point_id)
+				_style_point(point_id)
+			point_examined.emit(point_id)
+			_refresh_captions()
+			return
+
+
+## The zoom point ids looked at so far in this viewing, including those the item came with.
+func examined_points() -> Array:
+	return _examined_points
+
+
+## The captions follow the face on show: a front shows the point's words and the text alternative of the photo, a back
+## shows the words for its back.
+func _refresh_captions() -> void:
+	_point_text.visible = _point_text.text != "" and not showing_back
+	var alt := _alt_back if showing_back and _alt_back != "" else _alt_front
+	_alt_text.text = alt
+	_alt_text.visible = alt != ""
+	_refresh_points_layer()
+
+
+## The zoom points show on the photo's front only, and only while it lies flat (not mid-turn or mid-drag).
+func _refresh_points_layer() -> void:
+	if _points_layer != null:
+		_points_layer.visible = not _points.is_empty() and not showing_back and absf(cos(_angle)) > 0.999
 
 
 ## True when a photo has both its faces, so it can turn over.
@@ -286,7 +441,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		turn_over()
 		return
-	if event.is_action_pressed("ui_cancel") or (_open_for >= MIN_SECONDS and event.is_action_pressed("interact")):
+	# The number keys look at the zoom points, so a point is reachable without the mouse or Tab.
+	if event is InputEventKey and event.pressed and not event.echo and not showing_back:
+		var number: int = int(event.keycode) - int(KEY_1)
+		if number >= 0 and number < _points.size() and _points_layer.visible:
+			get_viewport().set_input_as_handled()
+			select_point(String(_points[number].get("id", "")))
+			return
+	var on_point: bool = _point_buttons.values().has(get_viewport().gui_get_focus_owner())  # Enter on a focused zoom point looks at it, it does not close the photo
+	if event.is_action_pressed("ui_cancel") or (_open_for >= MIN_SECONDS and event.is_action_pressed("interact") and not on_point):
 		get_viewport().set_input_as_handled()
 		close()
 
@@ -346,6 +509,8 @@ func _set_angle(angle: float, swap_edge_on: bool) -> void:
 	if back != showing_back:
 		showing_back = back
 		_photo_picture.texture = _back_face if back else _front_face
+		_refresh_captions()
+	_refresh_points_layer()
 
 
 ## True when the photo shows its back at this angle. The back runs from PI / 2 to 3 PI / 2, the front from 3 PI / 2 to

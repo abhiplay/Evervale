@@ -9,6 +9,7 @@ extends RefCounted
 ##   mission_complete:<mission id>   flag:<world_state key> (true)   flag:<world_state key>=<value>
 ##   talked_to:<character id>        visited:<scene id>              opened:<item id>
 ##   cutscene:<cutscene id>          clue:<clue id>
+##   day:<n> (the day is n or later)  item:<item id> (in the inventory)  location:<place id> (discovered on the map)
 ## A mission's objective_steps are shown in order: the first step whose "until" condition does not hold yet is the
 ## objective. A step with an empty title hides the objective (the opening, while it plays). GameData.CONDITION_KINDS lists
 ## the kinds, and GameData checks the mission data against it when the game starts.
@@ -111,12 +112,24 @@ static func condition_met(condition: String) -> bool:
 			return state.cutscenes_viewed.has(value)
 		"clue":
 			return state.collected_clues.has(value)
+		"day":
+			return int(state.day) >= int(value)
+		"item":
+			return int(state.inventory.get(value, 0)) > 0
+		"location":
+			return state.discovered_locations.has(value)
+		"evidence":
+			return SaveSystem.evidence_at_least(value, "discovered")
+		"examined":
+			return SaveSystem.evidence_at_least(value, "examined")
 	push_error("[MissionTracker] Unknown condition '%s'." % condition)
 	return false
 
 
 ## Fills the counts an objective's description can name: {house_seen} and {house_areas}, the places of the house looked at
-## so far and in all (data/home_events.json).
+## so far and in all (data/home_events.json); {flowers_picked} (of 3) and {sockets_done} (of 3) for A Garden of Our Own;
+## {favours_done} (of 2) and {memories_heard} (of 2) for A Name from the Past;
+## {symbols_seen} (of 3) for Signs on the Trail.
 static func _fill(text: String) -> String:
 	if not text.contains("{"):
 		return text
@@ -124,7 +137,22 @@ static func _fill(text: String) -> String:
 	return text.format({
 		"house_seen": SaveSystem.state.world_state.get("house_seen", []).size(),
 		"house_areas": events.get("areas", []).size(),
+		"flowers_picked": SaveSystem.state.world_state.get("garden_flowers", []).size(),
+		"sockets_done": SaveSystem.state.world_state.get("garden_sockets", []).size(),
+		"favours_done": _count_flags(["favour_fav_message_done", "favour_fav_poster_done", "favour_fav_lamp_done"]),
+		"memories_heard": _count_flags(["memory_henry_heard", "memory_rose_heard", "memory_townsman_heard"]),
+		"symbols_seen": _count_flags(["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen"]),
 	})
+
+
+## How many of the world flags are set (the counters of A Name from the Past: favours done, memories heard).
+static func _count_flags(flags: Array) -> int:
+	var world: Dictionary = SaveSystem.state.world_state
+	var count := 0
+	for flag in flags:
+		if world.get(flag, false) == true:
+			count += 1
+	return count
 
 
 static func _can_complete(id: String) -> bool:

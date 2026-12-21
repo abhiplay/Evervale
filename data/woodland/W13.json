@@ -1,0 +1,27 @@
+{
+  "id": "W13",
+  "name": "Fisherman's Rest",
+  "picture": "res://assets/environments/woodland/W13-fishermans-rest.png",
+  "default_spawn": "from_W12",
+  "spawns": {
+    "from_W09": [935, 60],
+    "from_W12": [60, 450]
+  },
+  "walkable": [
+    [[912,0],[955,0],[950,70],[940,150],[930,230],[905,300],[900,420],[1000,440],[1060,450],[1060,500],[1035,530],[1030,545],[880,545],[820,520],[700,505],[560,498],[450,505],[300,495],[150,478],[0,495],[0,405],[200,410],[400,422],[600,418],[780,405],[830,380],[840,300],[860,200],[885,100]],
+    [[935,515],[1025,515],[1025,700],[940,700]]
+  ],
+  "exits": [
+    { "id": "W13_to_W09", "to": "W09", "spawn": "from_W13", "rect": [920, 0, 30, 24] },
+    { "id": "W13_to_W12", "to": "W12", "spawn": "from_W13", "rect": [0, 410, 24, 48] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W13_bench", "pos": [730, 445], "label": "Weathered bench",
+      "lines": ["A plank bench under the big tree, silvered by years of weather. Someone sat here to watch the water."] },
+    { "id": "W13_crate", "pos": [960, 440], "label": "Fishing crate",
+      "lines": ["A crate of nets and floats, a bucket beside it. Still in use, or left behind?"] },
+    { "id": "W13_dock", "pos": [980, 670], "label": "Little dock",
+      "lines": ["A small wooden dock with a rowing boat tied alongside. The water below is clear enough to count the stones."] }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "id": "W06",
+  "name": "Hale Cabin",
+  "picture": "res://assets/environments/woodland/W06-hale-cabin.png",
+  "default_spawn": "from_W05",
+  "spawns": {
+    "from_W05": [1585, 868],
+    "from_W10": [1505, 75]
+  },
+  "walkable": [
+    [[1672,852],[1672,847],[1574,812],[1463,782],[1354,752],[1235,717],[1116,678],[996,638],[894,602],[801,581],[779,679],[866,698],[964,732],[1084,772],[1205,813],[1326,848],[1437,878],[1546,908],[1658,941],[1672,941]],
+    [[1517,0],[1520,0],[1468,36],[1412,121],[1381,204],[1395,260],[1408,300],[1425,367],[1440,435],[1452,499],[1425,590],[1395,681],[1356,759],[1444,781],[1459,699],[1479,610],[1515,501],[1505,405],[1480,333],[1470,292],[1475,236],[1488,159],[1532,84],[1590,14],[1593,0]],
+    [[585,610],[650,630],[780,630],[840,605],[930,585],[1010,590],[1100,570],[1170,595],[1170,690],[1100,725],[980,740],[880,740],[780,725],[690,705],[640,670]],
+    [[250,640],[250,585],[400,580],[440,568],[560,558],[620,585],[660,640],[600,625],[560,592],[450,590],[415,640]]
+  ],
+  "exits": [
+    { "id": "W06_to_W05", "to": "W05", "spawn": "from_W06", "rect": [1630, 860, 42, 75] },
+    { "id": "W06_to_W10", "to": "W10", "spawn": "from_W06", "rect": [1520, 0, 70, 30],
+      "requires": "woodland_deep_open",
+      "blocked_message": "The trail north is overgrown. The way on is not clear yet." }
+  ],
+  "blockers": [
+    { "id": "W06_W10_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w06_bramble_small_blocked.png", "pos": [1460,225.7], "width": 322.6}, "exit": "W06_to_W10", "polygon": [[1380,100],[1540,100],[1540,170],[1380,170]],
+      "requires": "woodland_deep_open",
+      "message": "The trail north is overgrown. The way on is not clear yet." }
+  ],
+  "interactables": [
+    { "id": "W06_north_trail", "pos": [1430, 230], "label": "Trail north",
+      "requires": "woodland_deep_open",
+      "lines": ["Past the cabin the trail north disappears into thick growth. The way on is not clear yet.", "I should find out more first."],
+      "lines_open": ["The trail climbs on north, away from the cabin."] },
+    { "id": "W06_door", "pos": [712, 640], "label": "Cabin door",
+      "lines": ["The door is locked."], "flag": "woodland_W06_door_seen" },
+    { "id": "W06_woodpile", "pos": [330, 588], "label": "Chimney and woodpile",
+      "lines": ["A stone chimney and a stacked woodpile under a lean-to. The axe is still in the chopping block."], "flag": "woodland_W06_woodpile_seen" },
+    { "id": "W06_barrel", "pos": [955, 592], "label": "Rain barrel",
+      "lines": ["A rain barrel by the eaves, nearly full."], "flag": "woodland_W06_barrel_seen" },
+    { "id": "W06_garden", "pos": [1140, 612], "label": "Garden bed",
+      "lines": ["A fenced vegetable bed, still tended. A watering can sits against the fence."], "flag": "woodland_W06_garden_seen" }
+  ]
+}

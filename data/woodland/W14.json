@@ -1,0 +1,26 @@
+{
+  "id": "W14",
+  "name": "Abandoned Shelter",
+  "picture": "res://assets/environments/woodland/W14-abandoned-shelter.png",
+  "default_spawn": "from_W15",
+  "spawns": {
+    "from_W15": [1600, 430]
+  },
+  "walkable": [
+    [[800,40],[870,40],[885,100],[888,200],[880,290],[850,330],[848,495],[1000,512],[1100,508],[1240,498],[1330,472],[1450,428],[1560,402],[1672,394],[1672,455],[1560,472],[1450,497],[1330,522],[1252,548],[1172,582],[1125,640],[1075,740],[1000,790],[960,780],[952,684],[912,672],[910,590],[815,590],[812,500],[788,448],[786,420],[782,380],[790,300],[785,200],[790,100]]
+  ],
+  "exits": [
+    { "id": "W14_to_W15", "to": "W15", "spawn": "from_W14", "rect": [1648, 396, 24, 58] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W14_shelter", "pos": [822, 445], "label": "Collapsed lean-to",
+      "lines": ["A lean-to of old planks and canvas, half fallen in. A bedroll is still rolled up inside."] },
+    { "id": "W14_firepit", "pos": [830, 560], "label": "Cold fire pit",
+      "lines": ["A ring of stones around cold ashes. Nobody has lit this in a long while."] },
+    { "id": "W14_crates", "pos": [900, 520], "label": "Stacked crates",
+      "lines": ["Crates, a sack and a barrel under a tarp, tied down and forgotten."] },
+    { "id": "W14_table", "pos": [930, 655], "label": "Camp table",
+      "lines": ["A rough table with a lantern and a folded paper on it. It does not look like mine to read."] }
+  ]
+}

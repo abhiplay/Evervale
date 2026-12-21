@@ -1,0 +1,41 @@
+{
+  "id": "W02",
+  "name": "Old Forest Road",
+  "picture": "res://assets/environments/woodland/W02-old-forest-road.png",
+  "default_spawn": "from_W01",
+  "spawns": {
+    "from_W01": [770, 850],
+    "from_W04": [125, 75],
+    "from_W12": [1590, 325]
+  },
+  "walkable": [
+    [[22,9],[38,31],[95,96],[163,153],[214,232],[271,304],[356,377],[448,443],[500,520],[560,598],[640,642],[692,560],[692,422],[606,380],[512,337],[424,283],[349,226],[296,168],[237,87],[165,24],[112,0],[98,0]],
+    [[600,420],[700,350],[900,345],[1010,355],[1010,470],[900,530],[870,650],[680,650],[640,560]],
+    [[1008,461],[1208,429],[1407,394],[1564,373],[1672,367],[1672,277],[1556,277],[1393,296],[1192,331],[992,359]],
+    [[675,560],[680,698],[670,818],[670,941],[870,941],[870,822],[870,702],[875,560]]
+  ],
+  "exits": [
+    { "id": "W02_to_W01", "to": "W01", "spawn": "from_W02", "rect": [685, 905, 175, 36] },
+    { "id": "W02_to_W04", "to": "W04", "spawn": "from_W02", "rect": [28, 0, 90, 34],
+      "requires": "woodland_west_open",
+      "blocked_message": "The old track beyond is choked by something large. It will take a tool, or a reason, to get through." },
+    { "id": "W02_to_W12", "to": "W12", "spawn": "from_W02", "rect": [1630, 282, 42, 80],
+      "requires": "woodland_deep_open",
+      "blocked_message": "The road east is overgrown. The way on is not clear yet." }
+  ],
+  "blockers": [
+    { "id": "W02_W12_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w02_overgrowth_blocked.png", "pos": [1600,461.8], "width": 383.3}, "exit": "W02_to_W12", "polygon": [[1500,250],[1560,250],[1560,400],[1500,400]],
+      "requires": "woodland_deep_open",
+      "message": "The road east is overgrown. The way on is not clear yet." }
+  ],
+  "interactables": [
+    { "id": "W02_east_road", "pos": [1440, 340], "label": "Road east",
+      "requires": "woodland_deep_open",
+      "lines": ["The road east vanishes under tangled growth and fallen branches. There is no getting through, not yet.", "I should find out more before I push on."],
+      "lines_open": ["The road runs on east, clear enough to follow."] },
+    { "id": "W02_ruts", "pos": [900, 420], "label": "Wheel ruts",
+      "lines": ["Deep wheel ruts, long dry. Nothing heavy has come this way in a good while."] },
+    { "id": "W02_northwest", "pos": [300, 280], "label": "Northwest track",
+      "lines": ["The track climbs northwest toward higher ground."] }
+  ]
+}

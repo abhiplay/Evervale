@@ -1,0 +1,11 @@
+{
+  "_note": "The title screen's Credits page (scripts/ui/title_panels.gd). Each section has a heading and lines. '(add names)' marks where the owner still has to put real names in.",
+  "title": "Evervale",
+  "sections": [
+    {"heading": "Game design and story", "lines": ["(add names)"]},
+    {"heading": "Art", "lines": ["(add names)"]},
+    {"heading": "Code", "lines": ["(add names)"]},
+    {"heading": "Licensed sprites", "lines": ["Townsperson character sprites used under licence (see assets/characters/npcs)"]},
+    {"heading": "Engine", "lines": ["Godot 4.7"]}
+  ]
+}

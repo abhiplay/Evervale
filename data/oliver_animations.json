@@ -1,10 +1,11 @@
 {
-  "_note": "Oliver's eight-direction walk, one strip sheet per direction (frames of 300 x 667, feet on row 640), built by scripts/walk8/build_oliver.py from his transparent sheets. West directions are mirrors.",
+  "_note": "Oliver walk and standing poses, from the owner-supplied labelled eight-direction sheets (docs/oliver_walk_sheet_reference.webp for the walk, docs/oliver_turnaround_reference.webp for the standing poses; see docs/ART_MANIFEST_figma_walks.md). Eight directions, eight frames each (frames of 300 x 667, feet on row 640). Frame 0 of each walk is a passing pose. idle_file is one 300 x 667 standing pose per direction; delete the idle_file lines to stand on walk frame 0 instead.",
   "fps": 12,
   "animations": [
     {
       "name": "walk_south",
       "file": "res://assets/characters/oliver/walk_south/walk_south.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_south.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -13,6 +14,7 @@
     {
       "name": "walk_north",
       "file": "res://assets/characters/oliver/walk_north/walk_north.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_north.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -21,6 +23,7 @@
     {
       "name": "walk_east",
       "file": "res://assets/characters/oliver/walk_east/walk_east.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_east.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -29,6 +32,7 @@
     {
       "name": "walk_south_east",
       "file": "res://assets/characters/oliver/walk_south_east/walk_south_east.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_south_east.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -37,6 +41,7 @@
     {
       "name": "walk_north_east",
       "file": "res://assets/characters/oliver/walk_north_east/walk_north_east.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_north_east.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -45,6 +50,7 @@
     {
       "name": "walk_west",
       "file": "res://assets/characters/oliver/walk_west/walk_west.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_west.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -53,6 +59,7 @@
     {
       "name": "walk_south_west",
       "file": "res://assets/characters/oliver/walk_south_west/walk_south_west.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_south_west.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,
@@ -61,6 +68,7 @@
     {
       "name": "walk_north_west",
       "file": "res://assets/characters/oliver/walk_north_west/walk_north_west.png",
+      "idle_file": "res://assets/characters/oliver/idle/idle_north_west.png",
       "frames": 8,
       "frame_width": 300,
       "frame_height": 667,

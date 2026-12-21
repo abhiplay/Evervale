@@ -4,13 +4,23 @@ extends Node2D
 ## where she is going. When the click was on something she can use (a person, an object, the loose board), she uses it
 ## when she gets there, as if E had been pressed. Arrow keys or WASD take over at once and cancel the walk.
 ##
-## The way is found on a grid of CELL pixels over the scene. A cell is free when the character's feet collision fits
-## there without touching any solid; the grid is made the first time it is needed, and again after the scene's solids
-## change (invalidate). Paths are straightened where the way between two points is clear.
+## The way is found on a grid of cell pixels (CELL unless the scene sets a finer one) over the scene. A cell is free
+## when the character's feet collision fits there without touching any solid; the grid is made the first time it is
+## needed, and again after the scene's solids change (invalidate). Paths are straightened where the way between two
+## points is clear.
 
 const CELL := 8
+## The grid's cell size for this scene. A scene of narrow paths (the town map) sets it smaller before the first walk.
+var cell := CELL
 ## How close counts as reaching a point on the path, in pixels.
 const ARRIVE := 6.0
+## How close counts as reaching a point in this scene. On narrow paths (the town map) it is tighter, so she keeps to
+## the middle of the path at each turn instead of cutting in against its edge.
+var arrive := ARRIVE
+## Narrow paths (the town map): routes keep to the middle of the way, away from its edges, and straight stretches
+## keep this many pixels clear of any solid on either side.
+var keep_to_middle := false
+var clearance := 0.0
 ## Giving up after this long without moving (something in the way that the grid did not know about, like a figure).
 const STUCK_SECONDS := 0.5
 const MARKER_COLOUR := Color("#e8c77a")
@@ -53,7 +63,7 @@ func go_to(target: Vector2, interact_on_arrival: bool = false, via: Vector2 = Ve
 		goals.append(via)
 	goals.append(target)
 	_path = route(_body.position, goals)
-	if _path.is_empty() and _body.position.distance_to(target) > ARRIVE:
+	if _path.is_empty() and _body.position.distance_to(target) > arrive:
 		return false
 	_interact_on_arrival = interact_on_arrival
 	_stuck_time = 0.0
@@ -66,7 +76,7 @@ func go_to(target: Vector2, interact_on_arrival: bool = false, via: Vector2 = Ve
 
 
 ## The way from one spot through each goal in turn, as straight-line points (the start left out), without walking it.
-## Scripted scenes use it to walk figures round the furniture (Night217). Empty when there is no way.
+## Scripted scenes use it to walk figures round the furniture (the opening). Empty when there is no way.
 func route(from: Vector2, goals: Array[Vector2]) -> Array[Vector2]:
 	_ensure_grid()
 	var start := _nearest_free(_cell_of(from))
@@ -106,7 +116,11 @@ func cancel() -> void:
 func steer(delta: float) -> Vector2:
 	if _path.is_empty():
 		return Vector2.ZERO
-	while not _path.is_empty() and _body.position.distance_to(_path[0]) <= ARRIVE:
+	# At a faster walking pace (HudEvents.walk_multiplier) one step is longer, so a point counts as reached once the step would
+	# carry him onto it: he never circles a point he steps over. At Normal this is just `arrive`.
+	var pace := HudEvents.walk_multiplier()
+	var reach := arrive if pace <= 1.0 else maxf(arrive, 180.0 * pace * maxf(delta, 1.0 / 120.0) * 0.6)
+	while not _path.is_empty() and _body.position.distance_to(_path[0]) <= reach:
 		_path.remove_at(0)
 	if _path.is_empty():
 		_arrive()
@@ -155,11 +169,11 @@ func _draw() -> void:
 func _ensure_grid() -> void:
 	if _grid != null:
 		return
-	_cols = ceili(_area.size.x / CELL)
-	_rows = ceili(_area.size.y / CELL)
+	_cols = ceili(_area.size.x / cell)
+	_rows = ceili(_area.size.y / cell)
 	_grid = AStarGrid2D.new()
 	_grid.region = Rect2i(0, 0, _cols, _rows)
-	_grid.cell_size = Vector2(CELL, CELL)
+	_grid.cell_size = Vector2(cell, cell)
 	_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
 	_grid.default_compute_heuristic = AStarGrid2D.HEURISTIC_OCTILE
 	_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_OCTILE
@@ -172,6 +186,25 @@ func _ensure_grid() -> void:
 			query.transform = Transform2D(feet.rotation, _centre(Vector2i(col, row)) + feet.position)
 			if not space.intersect_shape(query, 1).is_empty():
 				_grid.set_point_solid(Vector2i(col, row), true)
+	if keep_to_middle:
+		_weigh_edges()
+
+
+## Cells beside a solid cost more to walk through, so routes run down the middle of a path.
+func _weigh_edges() -> void:
+	for row in _rows:
+		for col in _cols:
+			var at := Vector2i(col, row)
+			if _grid.is_point_solid(at):
+				continue
+			var near := 0
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					var other := at + Vector2i(dx, dy)
+					if other.x < 0 or other.y < 0 or other.x >= _cols or other.y >= _rows or _grid.is_point_solid(other):
+						near += 1
+			if near > 0:
+				_grid.set_point_weight_scale(at, 1.0 + near)
 
 
 func _feet() -> CollisionShape2D:
@@ -200,15 +233,15 @@ func _fits(spot: Vector2) -> bool:
 
 func _cell_of(spot: Vector2) -> Vector2i:
 	var local := spot - _area.position
-	return Vector2i(clampi(int(local.x / CELL), 0, _cols - 1), clampi(int(local.y / CELL), 0, _rows - 1))
+	return Vector2i(clampi(int(local.x / cell), 0, _cols - 1), clampi(int(local.y / cell), 0, _rows - 1))
 
 
-func _centre(cell: Vector2i) -> Vector2:
-	return _area.position + Vector2(cell.x * CELL + CELL / 2.0, cell.y * CELL + CELL / 2.0)
+func _centre(at: Vector2i) -> Vector2:
+	return _area.position + Vector2(at.x * cell + cell / 2.0, at.y * cell + cell / 2.0)
 
 
 ## The free cell nearest the given one, searched in growing squares. (-1, -1) when none is near.
-func _nearest_free(cell: Vector2i) -> Vector2i:
+func _nearest_free(from: Vector2i) -> Vector2i:
 	for radius in 40:
 		var best := Vector2i(-1, -1)
 		var best_d := INF
@@ -216,7 +249,7 @@ func _nearest_free(cell: Vector2i) -> Vector2i:
 			for dx in range(-radius, radius + 1):
 				if maxi(absi(dx), absi(dy)) != radius:
 					continue
-				var c := cell + Vector2i(dx, dy)
+				var c := from + Vector2i(dx, dy)
 				if c.x < 0 or c.y < 0 or c.x >= _cols or c.y >= _rows or _grid.is_point_solid(c):
 					continue
 				var d := Vector2(dx, dy).length()
@@ -245,10 +278,20 @@ func _straightened(points: Array[Vector2]) -> Array[Vector2]:
 	return result
 
 
+## True when she can walk straight from a to b: no solid cell on the line, and her feet, swept along it, touch nothing
+## (on a narrow road the line can pass between free cells and still clip a corner).
 func _clear(a: Vector2, b: Vector2) -> bool:
-	var steps := ceili(a.distance_to(b) / (CELL * 0.5))
+	var steps := ceili(a.distance_to(b) / (cell * 0.5))
 	for s in range(steps + 1):
 		var c := _cell_of(a.lerp(b, s / float(maxi(steps, 1))))
 		if _grid.is_point_solid(c):
 			return false
-	return true
+	var query := _feet_query()
+	if clearance > 0.0 and query.shape is RectangleShape2D:
+		var wide := RectangleShape2D.new()
+		wide.size = query.shape.size + Vector2(clearance, clearance) * 2.0
+		query.shape = wide
+	query.transform = Transform2D(_feet().rotation, a + _feet().position)
+	query.motion = b - a
+	var travel := _body.get_world_2d().direct_space_state.cast_motion(query)
+	return travel.is_empty() or travel[0] >= 1.0

@@ -1,0 +1,24 @@
+{
+	"puzzles": [
+		{
+			"id": "EV-PZ-001",
+			"title": "The Trail Marks",
+			"prompt": "Put the three marks in the order of the trail.",
+			"answer": ["leaf", "fence", "lens"],
+			"symbols": ["lens", "leaf", "fence"],
+			"solved_flag": "puzzle_pz001_solved",
+			"names": {"leaf": "Leaf", "fence": "Fence", "lens": "Lens"},
+			"places": {
+				"leaf": "carved on a tree on the Western Trail",
+				"fence": "carved on a tree at the Fallen Tree Crossing",
+				"lens": "carved on a tree in the Mossy Clearing"
+			},
+			"hints": [
+				"Look at where each mark is on the trail.",
+				"The first mark on the trail is the leaf.",
+				"The second mark on the trail is the fence."
+			],
+			"accessibility_text": "Three marks are carved on trees beside the path, one in each place, on the way to the cabin. The lock wants the three marks in the order of the route."
+		}
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"_note": "Moving water for assets/environments/cave_interior.webp, built by scripts/cave_interior.gd with shaders/cave_water.gdshader. Each region is a polygon in picture pixels laid over the water; the shader only changes blue-green pixels inside it (rock, torchlight and crystals are left alone). Drawn above the picture (z -10) and below the sorted group, so the player and props still pass in front.",
+	"shader": "res://shaders/cave_water.gdshader",
+	"z_index": -9,
+	"pool": {
+		"mode": 0,
+		"polygon": [[1312, 675], [1335, 655], [1352, 645], [1385, 637], [1412, 630], [1425, 616], [1448, 614], [1493, 614], [1510, 618], [1528, 634], [1533, 656], [1546, 680], [1550, 700], [1536, 722], [1510, 742], [1487, 757], [1450, 758], [1415, 756], [1380, 748], [1352, 732], [1325, 706]],
+		"params": {"wobble_px": 1.2, "caustic_strength": 0.3, "ring_centre": [1445, 640], "ring_speed": 0.2, "ring_radius": 70.0, "ring_width": 2.4, "ring_squash": 0.45, "ring_strength": 0.3, "glint_cell": 9.0, "glint_strength": 0.8}
+	},
+	"fall": {
+		"mode": 1,
+		"polygon": [[1527, 497], [1529, 514], [1514, 520], [1495, 536], [1491, 553], [1489, 583], [1494, 604], [1493, 614], [1447, 614], [1452, 597], [1457, 570], [1464, 542], [1480, 526], [1510, 506]],
+		"params": {"flow_speed": 2.4, "strength": 0.5, "foam_y": 598.0, "foam_strength": 0.35}
+	}
+}

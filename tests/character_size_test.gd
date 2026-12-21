@@ -27,21 +27,21 @@ func _initialize() -> void:
 	root.add_child(house)
 	# Loaded at run time, because the opening script uses the SaveSystem autoload.
 	var opening_script: GDScript = load("res://scripts/opening_sequence.gd")
-	var oliver_size: float = opening_script.get_script_constant_map()["OLIVER_SIZE"]
 	var opening = opening_script.new()
 	var evelyn: Node2D = opening._walker(house, "res://data/evelyn_animations.json")
-	var oliver: Node2D = opening._walker(house, "res://data/oliver_animations.json", oliver_size)
+	# Oliver is the player (house.sprite); Amelia walks beside him as the companion.
+	var amelia: Node2D = opening._walker(house, PlayerCharacter.COMPANION_ANIMATIONS, PlayerCharacter.COMPANION_SIZE)
 	root.add_child(evelyn)
-	root.add_child(oliver)
+	root.add_child(amelia)
 	for i in 3:
 		await process_frame
 
 	print("Heights in the house")
-	var amelia_h := _drawn_height(house.sprite)
+	var amelia_h := _drawn_height(amelia.get_node("Walker"))
 	var evelyn_h := _drawn_height(evelyn.get_node("Walker"))
-	var oliver_h := _drawn_height(oliver.get_node("Walker"))
+	var oliver_h := _drawn_height(house.sprite)
 	print("  Amelia %.1f px (scale %.3f), Evelyn %.1f px (scale %.3f), Oliver %.1f px (scale %.3f)" % [
-		amelia_h, house.sprite.scale.y, evelyn_h, evelyn.get_node("Walker").scale.y, oliver_h, oliver.get_node("Walker").scale.y])
+		amelia_h, amelia.get_node("Walker").scale.y, evelyn_h, evelyn.get_node("Walker").scale.y, oliver_h, house.sprite.scale.y])
 	check(absf(evelyn_h - amelia_h) <= amelia_h * 0.02, "Evelyn is the same height as Amelia")
 	var oliver_ratio := oliver_h / amelia_h
 	check(oliver_ratio >= 1.05 and oliver_ratio <= 1.20, "Oliver is a little taller than Amelia, 5 to 20 percent")

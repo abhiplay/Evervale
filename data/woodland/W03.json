@@ -1,0 +1,29 @@
+{
+  "id": "W03",
+  "name": "Western Trail",
+  "picture": "res://assets/environments/woodland/W03-western-trail.png",
+  "default_spawn": "from_W01",
+  "spawns": {
+    "from_W01": [520, 850],
+    "from_W04": [1580, 80]
+  },
+  "walkable": [
+    [[1580,0],[1582,0],[1550,29],[1485,95],[1406,173],[1325,247],[1247,292],[1145,312],[1033,321],[919,352],[814,383],[719,436],[621,500],[560,579],[527,665],[502,747],[475,844],[475,941],[565,941],[565,856],[588,773],[613,695],[640,621],[679,560],[761,504],[846,457],[941,428],[1047,399],[1155,388],[1273,368],[1375,323],[1474,247],[1555,165],[1630,91],[1668,12],[1670,0]],
+    [[700,540],[800,470],[920,420],[1040,410],[1110,450],[1110,640],[1050,700],[900,700],[780,650],[700,600]],
+    [[1400,282],[1470,250],[1520,330],[1542,430],[1536,548],[1490,552],[1468,450],[1430,350]]
+  ],
+  "exits": [
+    { "id": "W03_to_W01", "to": "W01", "spawn": "from_W03", "rect": [480, 905, 80, 36] },
+    { "id": "W03_to_W04", "to": "W04", "spawn": "from_W03", "rect": [1620, 0, 52, 32] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W03_stump", "pos": [1100, 590], "label": "Old stump",
+      "lines": ["An old stump, furred with moss, standing alone in a bed of dead leaves."] },
+    { "id": "W03_cairn", "pos": [770, 385], "label": "Fallen stones",
+      "lines": ["A slope of mossy stones fills the gap in the rock above. There is no way through there."] },
+    { "id": "W03_trail_leaf", "pos": [1566, 520], "label": "Carved mark", "flag": "trail_symbol_leaf_seen",
+      "lines": ["Cut into the bark of an old tree beside the path: a leaf, the outline scratched deep and then left to weather.", "The same hand as the folded paper. I will remember it was here, near the start of the trail."],
+      "lines_again": ["The leaf, cut into the bark. The first mark along the trail, cut into the bark."] }
+  ]
+}

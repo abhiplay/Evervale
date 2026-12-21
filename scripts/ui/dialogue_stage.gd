@@ -1,19 +1,18 @@
 class_name DialogueStage
 extends Control
-## The full-screen side of a conversation (SceneDialogue): the room seen up close behind the people talking, a dark band
-## at the bottom for the words, and the speaker drawn large on their side of the screen. Only the person speaking is shown.
+## The full-screen side of a conversation (SceneDialogue): the room seen up close behind the people talking, a soft dark
+## fade at the bottom for the words, and the speaker drawn large on their side of the screen. Only the person speaking is
+## shown.
 ##
 ## The background is the room's own painting when data/dialogue_backdrops.json names one for this scene, or for the zone
-## (a home_events.json area) Amelia stands in. Until then it is the room's picture around Amelia, close up and softened,
-## so it always matches the room as it is now (bare or settled, empty or furnished). At night it takes the night's tint.
+## (a home_events.json area) Amelia stands in. Until then it is the room's picture around Amelia, close up, so it always matches the room as it is now (bare or settled, empty or furnished). At night it takes the night's tint.
 
 const BACKDROPS := "res://data/dialogue_backdrops.json"
 const AREAS := "res://data/home_events.json"
-const BLUR_SHADER := "res://scripts/ui/dialogue_backdrop.gdshader"
 ## How much of the screen the close-up shows, compared with the normal view: smaller is closer.
-const CLOSE_UP := 0.62
+const CLOSE_UP := 0.72
 ## The speaker's height on screen, as a share of the screen's height.
-const FIGURE_HEIGHT := 0.82
+const FIGURE_HEIGHT := 0.9
 const FADE_SECONDS := 0.25
 
 var backdrop: TextureRect
@@ -38,6 +37,8 @@ func _ready() -> void:
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# A little dimmer than the room itself, so the speaker and the words stand out.
+	backdrop.modulate = Color(0.8, 0.78, 0.78)
 	add_child(backdrop)
 	figure = TextureRect.new()
 	figure.name = "Figure"
@@ -47,10 +48,10 @@ func _ready() -> void:
 	figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	figure.visible = false
 	add_child(figure)
-	# The dark band the words sit on, rising from the bottom edge and over the speaker's lower half.
+	# The soft dark fade the words sit on, rising from the bottom edge.
 	var gradient := Gradient.new()
 	gradient.set_color(0, Color(0, 0, 0, 0))
-	gradient.set_color(1, Color(0, 0, 0, 0.88))
+	gradient.set_color(1, Color(0, 0, 0, 0.8))
 	var band := GradientTexture2D.new()
 	band.gradient = gradient
 	band.fill_from = Vector2(0, 0)
@@ -70,8 +71,8 @@ func open(host: Node2D) -> void:
 	_host = host
 	var view := get_viewport().get_visible_rect().size
 	size = view
-	_shade.position = Vector2(0, view.y * 0.5)
-	_shade.size = Vector2(view.x, view.y * 0.5)
+	_shade.position = Vector2(0, view.y * 0.45)
+	_shade.size = Vector2(view.x, view.y * 0.55)
 	if visible and not closing and modulate.a > 0.99:
 		return
 	closing = false
@@ -101,7 +102,7 @@ func show_speaker(texture: Texture2D, on_side: String) -> void:
 	var width := height * texture.get_width() / float(texture.get_height())
 	figure.size = Vector2(width, height)
 	# The bust's cut-off bottom edge sits on the screen's bottom edge, so it never shows.
-	var x := view.x * 0.04 if side == "left" else view.x * 0.96 - width
+	var x := view.x * 0.02 if side == "left" else view.x * 0.98 - width
 	figure.position = Vector2(x, view.y - height)
 
 
@@ -139,12 +140,8 @@ func _set_backdrop() -> void:
 	var painting := _painting()
 	if painting != null:
 		backdrop.texture = painting
-		backdrop.material = null
 		return
 	backdrop.texture = _close_up()
-	var material := ShaderMaterial.new()
-	material.shader = load(BLUR_SHADER)
-	backdrop.material = material
 
 
 ## The painting data/dialogue_backdrops.json names for this scene and the zone Amelia stands in (a zone's own painting
@@ -203,7 +200,7 @@ func _close_up() -> Texture2D:
 		if picture.centered:
 			centre += full / 2.0
 		# A little above her feet, so the room behind her fills the screen rather than the floor.
-		centre.y -= region_size.y * 0.15
+		centre.y -= region_size.y * 0.3
 	var corner := (centre - region_size / 2.0).clamp(Vector2.ZERO, full - region_size)
 	var atlas := AtlasTexture.new()
 	atlas.atlas = texture

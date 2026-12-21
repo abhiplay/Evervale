@@ -24,6 +24,9 @@ const DIRECTIONS := [
 var _feet_offset := {}
 var _current_animation := ""
 var _current_flip := false
+var _current_step := 2
+## The animation that is a direction's standing pose is named after its walk, plus this.
+const IDLE_SUFFIX := "_idle"
 ## The way the figure last moved or turned, so a talk can turn it back afterwards.
 var facing := Vector2.DOWN
 const FEET_REFERENCE_SCALE := 0.16
@@ -71,6 +74,18 @@ func _build_frames() -> SpriteFrames:
 			frames.add_frame(name, frame)
 		# Move the picture up so the feet line is at the origin.
 		_feet_offset[name] = Vector2(0, height / 2.0 - anim.anchor_y)
+		# An optional standing pose for this direction (one frame the size of a walk frame). Without it the figure
+		# stands on walk frame 0.
+		if anim.has("idle_file"):
+			var idle_name: String = name + IDLE_SUFFIX
+			var idle_frame := AtlasTexture.new()
+			idle_frame.atlas = load(anim.idle_file)
+			idle_frame.region = Rect2(0, 0, width, height)
+			frames.add_animation(idle_name)
+			frames.set_animation_speed(idle_name, fps)
+			frames.set_animation_loop(idle_name, false)
+			frames.add_frame(idle_name, idle_frame)
+			_feet_offset[idle_name] = _feet_offset[name]
 	return frames
 
 
@@ -83,6 +98,7 @@ func update_movement(dir: Vector2) -> void:
 	elif is_playing():
 		stop()
 		frame = 0
+		_set_direction(_current_step, false)  # stand in the standing pose, when the figure has one
 
 
 ## Turns to face a direction and stands still, as a figure does while someone talks to it.
@@ -96,9 +112,12 @@ func face(dir: Vector2) -> void:
 
 
 func _set_direction(step: int, moving: bool) -> void:
+	_current_step = step
 	var entry: Array = DIRECTIONS[step]
 	var name: String = entry[0]
 	var flip: bool = entry[1]
+	if not moving and sprite_frames.has_animation(name + IDLE_SUFFIX):
+		name += IDLE_SUFFIX
 	if name != _current_animation or flip != _current_flip:
 		_current_animation = name
 		_current_flip = flip

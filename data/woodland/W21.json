@@ -1,0 +1,26 @@
+{
+  "id": "W21",
+  "name": "The Hollow Entrance",
+  "picture": "res://assets/environments/woodland/W21-the-hollow-entrance.png",
+  "default_spawn": "from_W20",
+  "spawns": {
+    "from_W20": [830, 70]
+  },
+  "walkable": [
+    [[745,0],[910,0],[912,100],[895,200],[885,290],[890,350],[893,400],[795,400],[785,350],[775,290],[765,200],[752,100]]
+  ],
+  "exits": [
+    { "id": "W21_to_W20", "to": "W20", "spawn": "from_W21", "rect": [760, 0, 140, 25],
+      "requires": "woodland_hollow_open",
+      "blocked_message": "The old paving behind Oliver is the way back." }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W21_hollow_mouth", "pos": [845, 392], "label": "The Hollow mouth",
+      "lines": ["Cold air breathes out of the dark under the roots.", "It will not open for Oliver yet."] },
+    { "id": "W21_paving", "pos": [830, 190], "label": "Old paving",
+      "lines": ["The stones are cracked and sunken, but they were laid by someone."] },
+    { "id": "W21_roots", "pos": [808, 330], "label": "Great roots",
+      "lines": ["Roots as thick as a man arch over the opening like a doorway."] }
+  ]
+}

@@ -46,6 +46,10 @@ Maintain a cohesive illustrated 2D look:
 Do not copy The Genesis Order's proprietary artwork, characters, story, UI, or assets. Use it only
 as a high-level reference for illustrated presentation and adventure-game structure.
 
+Licensed exception: the project owner holds a licence to The Genesis Order's townsperson character sprites. Only
+those sprites may be used in Evervale: the decrypted copies in `assets/characters/npcs/`, made from the owner's
+`NPC/$NPC-*.rpgmvp` files. Nothing else from The Genesis Order may be copied.
+
 ## Source of truth
 
 Before changing design or architecture, consult:

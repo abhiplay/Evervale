@@ -1,0 +1,40 @@
+{
+  "id": "W19",
+  "name": "Hidden Garden Entrance",
+  "picture": "res://assets/environments/woodland/W19-hidden-garden-entrance.png",
+  "default_spawn": "from_W18",
+  "spawns": {
+    "from_W17": [640, 270],
+    "from_W18": [70, 500],
+    "from_W20": [1385, 300]
+  },
+  "walkable": [
+    [[598,0],[682,0],[688,120],[676,260],[690,380],[720,430],[900,455],[1040,475],[1040,545],[900,555],[760,570],[700,650],[690,720],[620,720],[625,640],[640,580],[560,545],[420,545],[300,540],[150,540],[0,540],[0,465],[150,460],[300,440],[450,440],[570,420],[585,300],[590,150]],
+    [[1035,490],[1080,525],[1100,535],[1180,535],[1192,500],[1195,420],[1240,370],[1290,350],[1330,335],[1360,290],[1395,245],[1440,222],[1455,255],[1415,305],[1385,350],[1335,405],[1322,430],[1320,545],[1175,557],[1100,558],[1035,550]]
+  ],
+  "exits": [
+    { "id": "W19_to_W17", "to": "W17", "spawn": "from_W19", "rect": [610, 0, 70, 25],
+      "requires": "woodland_hidden_trail_open",
+      "blocked_message": "I can not tell where this path goes. Not yet." },
+    { "id": "W19_to_W18", "to": "W18", "spawn": "from_W19", "rect": [0, 470, 25, 65] },
+    { "id": "W19_to_W20", "to": "W20", "spawn": "from_W19", "rect": [1410, 225, 35, 35] }
+  ],
+  "blockers": [
+    { "id": "W17_W19_undergrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w19_thorn_fence_blocked.png", "cleared": "res://assets/environments/woodland/blockers/graded/w19_thorn_fence_cleared.png", "cleared_width": 223.9, "pos": [630,218.5], "width": 275.5}, "exit": "W19_to_W17",
+      "polygon": [[575,0],[705,0],[705,190],[575,190]],
+      "requires": "woodland_hidden_trail_open",
+      "message": "I can not tell where this path goes. Not yet." }
+  ],
+  "interactables": [
+    { "id": "W19_north_trail", "pos": [640, 215], "label": "The trail north",
+      "requires": "woodland_hidden_trail_open",
+      "lines": ["I can not tell where this path goes. Not yet."],
+      "lines_open": ["The trail north is clear now."] },
+    { "id": "W19_crossing", "pos": [645, 495], "label": "Crossing stones",
+      "lines": ["Flat stones, worn smooth where several paths meet."] },
+    { "id": "W19_arch", "pos": [1250, 520], "label": "Rose arch",
+      "lines": ["A stone arch wrapped in roses and wisteria. Someone once cared for what lies beyond it."] },
+    { "id": "W19_wall", "pos": [1040, 520], "label": "Mossy wall",
+      "lines": ["The old wall runs off into the trees, green with moss."] }
+  ]
+}

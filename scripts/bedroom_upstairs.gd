@@ -3,17 +3,26 @@ extends "res://scripts/exterior_home.gd"
 ## The upstairs bedroom, reached by the stairs from the ground floor. The stairs down are at the
 ## bottom left of the room, through the opening in the floor. Until Amelia and Oliver have settled in (their
 ## "Our New Home" talk, CS-003), the room is still empty: its furniture is taken out and only the walls stay.
+## (The radio that used to move up here and the bed that started the night of 2:17 were retired; see
+## docs/DESIGN_DELTA.md.)
 
 ## The empty room's picture, for the look around. The room's collision comes from its walk masks (WalkMask): the
 ## empty room's walls, or the furnished room's walls and furniture.
 const EMPTY_PICTURE := "res://assets/environments/bedroom_upstairs_empty.webp"
 const EMPTY_MASK := "res://data/walkmasks/bedroom_upstairs_empty.png"
 const FURNISHED_MASK := "res://data/walkmasks/bedroom_upstairs_furnished.png"
-## Once the house is settled, the radio moves here from the ground floor: on the floor against the wall, left of the
-## bedside table. Its size matches the rooms' scale.
-const RADIO_PROP := "res://assets/environments/furniture/radio_prop.png"
-const RADIO_POSITION := Vector2(385, 335)
-const RADIO_SCALE := 0.6
+## The bed, in the furnished room (where the player stands to use it), and how long the night's fades and pause last.
+const BED_POSITION := Vector2(720, 790)
+const FADE_SECONDS := 0.8
+const NIGHT_SECONDS := 1.0
+## The multiply overlays of the night and the morning, and how long they take.
+const NIGHT_OVERLAY := "res://assets/ui/overlay_night.png"
+const MORNING_OVERLAY := "res://assets/ui/overlay_morning.png"
+const NIGHT_TINT_SECONDS := 0.6
+const MORNING_FADE_SECONDS := 1.5
+## After a night ends the bed ignores interact for this long, so mashing E through the morning line cannot sleep again.
+const BED_COOLDOWN_SECONDS := 1.0
+var _bed_ready_at := 0
 
 
 func _init() -> void:
@@ -46,36 +55,89 @@ func _ready() -> void:
 		_empty_the_room()
 	else:
 		WalkMask.apply(self, FURNISHED_MASK)
-		if HomeFloor1.is_settled_now():
-			_place_radio()
-	# Amelia's look around the house, once Evelyn has left.
+		# The bed, once the house is settled: Sleep starts a new day (and the first night's save).
+		interactables.append({"id": "bed", "pos": BED_POSITION, "label": "Sleep", "action": "sleep"})
+	# The look around the house, once Evelyn has left.
 	add_child(HouseInspection.new(self))
-	# The bed, once the box talk is over: Sleep starts the night (Mission 5, Night217).
-	if Night217.sleep_available():
-		interactables.append({"id": "bed", "pos": Vector2(720, 790), "label": "Sleep", "action": "sleep"})
 
 
-## The radio on the bedroom wall. Using it says a line, and after the night of 2:17 it is silent.
-func _place_radio() -> void:
-	var radio := Sprite2D.new()
-	radio.name = "RadioProp"
-	radio.texture = load(RADIO_PROP)
-	radio.position = RADIO_POSITION
-	radio.scale = Vector2(RADIO_SCALE, RADIO_SCALE)
-	# Above the picture, under the characters.
-	radio.z_index = -5
-	add_child(radio)
-	var lines := ["An old radio sits on the floor by the wall."]
-	if SaveSystem.state.world_state.get(Night217.HEARD_FLAG, false):
-		lines = Night217._data().radio_silent
-	interactables.append({"id": "radio", "pos": RADIO_POSITION + Vector2(0, 40), "label": "Look", "lines": lines})
-
-
+## Sleep: fade out, the day goes up by one, the game is saved, then fade back in to Amelia's morning words. It never
+## changes any mission state itself; MissionTracker simply re-reads the new day. Input is blocked while it plays.
 func _do_action(action: String) -> void:
-	if action == "sleep" and Night217.sleep_available():
-		# Kept on the scene while it plays, so the sequence is not freed between its frames.
-		set_meta("night_217", Night217.new())
-		get_meta("night_217").bedroom(self)
+	if action == "sleep" and not scripted and not transitioning and not scene_dialogue.is_open \
+			and Time.get_ticks_msec() >= _bed_ready_at:
+		sleep()
+
+
+func sleep() -> void:
+	scripted = true
+	click_walker.cancel()
+	# The night tint (multiply) comes over the room first, then the black; the morning light replaces it as the black goes.
+	var night := _overlay(NIGHT_OVERLAY)
+	var morning := _overlay(MORNING_OVERLAY)
+	var dim := create_tween()
+	dim.tween_property(night, "modulate:a", 1.0, NIGHT_TINT_SECONDS)
+	await dim.finished
+	var out := create_tween()
+	out.tween_property(fade, "modulate:a", 1.0, FADE_SECONDS)
+	await out.finished
+	SaveSystem.state.day = int(SaveSystem.state.day) + 1
+	SaveSystem.save_game()
+	await get_tree().create_timer(NIGHT_SECONDS).timeout
+	MissionTracker.update()
+	var back := create_tween().set_parallel(true)
+	back.tween_property(fade, "modulate:a", 0.0, FADE_SECONDS)
+	back.tween_property(night, "modulate:a", 0.0, FADE_SECONDS)
+	back.tween_property(morning, "modulate:a", 1.0, FADE_SECONDS)
+	await back.finished
+	var glow := create_tween()
+	glow.tween_property(morning, "modulate:a", 0.0, MORNING_FADE_SECONDS)
+	glow.finished.connect(func():
+		for rect in [night, morning]:
+			if is_instance_valid(rect):
+				rect.queue_free()
+	)
+	await _morning()
+	# The press that closed the morning line, and any quick repeats, must not start another night.
+	_bed_ready_at = Time.get_ticks_msec() + int(BED_COOLDOWN_SECONDS * 1000.0)
+	scripted = false
+
+
+## A full-screen picture drawn with a multiply blend (white leaves the room as it is, the coloured edges tint it), just
+## under the black fade so the fade covers it. It starts invisible and never takes the mouse.
+func _overlay(path: String) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = load(path)
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_SCALE
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var material := CanvasItemMaterial.new()
+	material.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	rect.material = material
+	rect.modulate.a = 0.0
+	fade.get_parent().add_child(rect)
+	fade.get_parent().move_child(rect, fade.get_index())
+	return rect
+
+
+## Amelia's morning. The garden request is made once: when A Garden of Our Own is on, the plot is watered and she has
+## not asked yet. The flag is written before the words, so the request cannot repeat. Anything else is a plain good morning.
+func _morning() -> void:
+	var world: Dictionary = SaveSystem.state.world_state
+	if MissionTracker.active_mission() == "EV-MQ-002" and world.get("garden_plot_watered", false) == true \
+			and not world.get("garden_quest_given", false):
+		world["garden_quest_given"] = true
+		SaveSystem.save_game()
+		await scene_dialogue.say("Amelia", [
+			{"text": "Good morning, Oliver! I've been thinking about the front garden since you watered the plot.", "emotion": "happy"},
+			{"text": "I'd love it to feel like ours. Could you find three kinds of wildflowers, and the old watering can?", "emotion": "smile"},
+			{"text": "Henry in the Town Square might know where the old community garden shed is.", "emotion": "thinking"},
+		])
+		await scene_dialogue.say("Oliver", [{"text": "Wildflowers and a watering can. I'll go and ask him.", "emotion": "smile"}])
+		MissionTracker.update()
+	else:
+		await scene_dialogue.say("Amelia", [{"text": "Good morning, Oliver. Did you sleep well?", "emotion": "smile"}])
 
 
 ## Takes the furniture out of the room until they have settled in: the empty picture replaces the furnished one,
@@ -86,6 +148,6 @@ func _empty_the_room() -> void:
 	for child in get_children():
 		if child is Sprite2D and child.texture == furnished:
 			child.texture = empty
-	# The furniture's pieces are no longer drawn over Amelia, since there is no furniture to walk behind.
+	# The furniture's pieces are no longer drawn over the player, since there is no furniture to walk behind.
 	occluder_sprites = []
 	WalkMask.apply(self, EMPTY_MASK)

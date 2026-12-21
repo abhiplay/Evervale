@@ -1,7 +1,6 @@
 extends SceneTree
-## Checks the full-screen dialogue (SceneDialogue's stage, DialogueStage): Amelia's own remarks while exploring stay in the
-## small box, while a conversation (someone else speaking, or any line in a scripted scene) plays on the stage with the
-## room close up behind it, the speaker large on their side (Amelia right, others left), and the HUD out of the way. The
+## Checks the full-screen dialogue (SceneDialogue's stage, DialogueStage): every line, Amelia's own remarks while exploring
+## too, plays on the stage with the room close up behind it, the speaker large on their side (Amelia right, others left), and the HUD out of the way. The
 ## stage stays up between speakers of one conversation, goes down when it ends, takes the night's tint, knows the zone
 ## Amelia stands in, and Hide and Skip work. Frame limits only. Run: Godot --headless --path . -s res://tests/dialogue_stage_test.gd
 
@@ -37,14 +36,21 @@ func _initialize() -> void:
 	print("Amelia's own remark while exploring")
 	talk.say("Amelia", ["The kitchen is spotless."])
 	await _frames(3)
-	check(not talk.stage_mode and not stage.visible, "stays in the small box")
+	check(stage.visible and stage.figure.visible and stage.side == "right", "plays full screen too, with Amelia on the right")
+	check(talk._text_label.position.x < house.get_viewport().get_visible_rect().size.x * 0.3, "her words sit to the left of her")
 	talk.advance()
-	await _frames(3)
+	var gone := false
+	for i in 20:
+		if not stage.visible:
+			gone = true
+			break
+		await create_timer(0.1).timeout
+	check(gone, "and the stage goes down after her last line")
 
 	print("Someone else speaking")
 	talk.say("Oliver", [{"text": "Amelia? What was that noise?", "emotion": "surprised"}])
 	await _frames(20)
-	check(talk.stage_mode and stage.visible, "plays on the stage")
+	check(stage.visible, "plays on the stage")
 	check(stage.backdrop.texture != null, "the room is behind them")
 	check(stage.figure.visible and stage.side == "left", "Oliver stands large on the left")
 	check(stage.figure.position.y + stage.figure.size.y >= house.get_viewport().get_visible_rect().size.y - 1.0, "his picture's bottom edge sits on the screen's bottom edge")

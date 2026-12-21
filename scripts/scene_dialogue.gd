@@ -1,44 +1,49 @@
 class_name SceneDialogue
 extends Control
-## The dialogue for scripted scenes and for things that say a line when used. Lines are strings or {"text", "emotion"}.
-## E, Enter or a click moves on. say() returns once the last line has been dismissed, so a scene script can wait.
+## Every line in the game: what people say, Amelia's own remarks, and what things say when used. Lines are strings or
+## {"text", "emotion"}. E, Enter, a click or a tap moves on. say() returns once the last line has been dismissed, so a
+## scene script can wait.
 ##
-## It has two looks. A conversation (any line in a scripted scene, or anyone but Amelia speaking) plays on the stage
-## (DialogueStage): the room close up behind the people talking, the speaker drawn large on their side, Amelia on the
-## right and everyone else on the left, the name and the words over a dark band at the bottom, and Hide and Skip in the
-## corner; the HUD steps aside. Amelia's own short remarks while exploring (looking round the house, petting the cat,
-## looking at things) stay in the small box at the bottom, with her portrait on its left. In both, the speaker's mouth
-## moves for a moment when a line appears.
+## Lines play full screen (DialogueStage): the room up close behind, the speaker drawn large on their side (Amelia on
+## the right, everyone else on the left), the speaker's name in their colour and the words over the room beside them, a
+## small arrow at the bottom while a line is up, and Hide and Skip in the bottom corner. The HUD steps aside.
+## The speaker's mouth moves for a moment when a line appears.
 
 signal closed
-## The box opened (true) or closed (false). The scene that owns the box passes this on to the HUD.
+## A line came up (true) or the last one was dismissed (false). The scene passes this on to the HUD.
 signal talk_changed(is_open: bool)
 
-const ART := "res://assets/ui/dialogue_box.png"
-const ART_SIZE := Vector2(1953, 586)
-const WIDTH := 820.0
-## Inside the dark panel of the artwork, to the right of the portrait, as fractions of the box.
-## The speaker's name sits on its own line above the text.
-const NAME_RECT := Rect2(0.33, 0.33, 0.53, 0.13)
-const TEXT_RECT := Rect2(0.33, 0.47, 0.53, 0.30)
-## Portrait folders by speaker name. A speaker without one gets no portrait.
+## Portrait folders by speaker name. A speaker without one is not drawn.
 const PORTRAITS := {
 	"Amelia": "res://assets/portraits/amelia/",
 	"Evelyn": "res://assets/portraits/evelyn/",
 	"Oliver": "res://assets/portraits/oliver/",
+	"Henry": "res://assets/portraits/henry/",
+	"Elder Ashby": "res://assets/portraits/elder_ashby/",
+	"Rose": "res://assets/portraits/rose/",
+	"Townsman": "res://assets/portraits/townsman/",
+	"Townswoman": "res://assets/portraits/townswoman/",
 }
-const PORTRAIT_SCALE := 0.9
-## Which side of the stage each speaker stands on. Anyone not listed stands on the left.
+## Which side of the screen each speaker stands on. Anyone not listed stands on the left.
 const STAGE_SIDES := {"Amelia": "right"}
-## The colour of each speaker's name on the stage. Anyone not listed gets the default.
+## The colour of each speaker's name. Anyone not listed gets the default.
 const NAME_COLOURS := {
-	"Amelia": Color("#e8c77a"),
-	"Oliver": Color("#9cc3e6"),
-	"Evelyn": Color("#a9d6a0"),
-	"Henry": Color("#e3a774"),
-	"Radio": Color("#c9b79a"),
+	"Amelia": Color("#ff7ac8"),
+	"Oliver": Color("#7cc4ff"),
+	"Evelyn": Color("#9be08f"),
+	"Henry": Color("#ffb46b"),
+	"Rose": Color("#ff8f8f"),
+	"Radio": Color("#d9c7a6"),
 }
-const NAME_COLOUR := Color("#e8c77a")
+const NAME_COLOUR := Color("#ffd27a")
+const FONTS := ["Trebuchet MS", "Segoe UI", "Helvetica Neue", "Arial"]
+## The words' width, as a share of the screen's width. Every line is laid out at this width, whichever side it is on.
+const TEXT_WIDTH := 0.58
+## Where the words start, as a share of the screen's width: beside a speaker on the left, beside one on the right, or
+## with nobody drawn.
+const TEXT_X := {"left": 0.31, "right": 0.11, "none": 0.21}
+const NAME_Y := 0.69
+const TEXT_Y := 0.755
 ## On Skip, each line shows for this long before the next.
 const SKIP_SECONDS := 0.08
 ## After the last line, the stage waits this long for the scene's next line before it goes down, so a conversation of
@@ -47,88 +52,96 @@ const STAGE_GRACE := 0.2
 ## When a line appears, the talking expression shows for this long, then the line's own expression.
 const TALK_SECONDS := 1.2
 const TALK_FRAME := "talk_02"
-## Lines of text that the text box holds inside its panel at this size. A longer line is shown on more than one page.
+## Lines of text a page holds. A longer line is shown on more than one page.
 const MAX_LINES := 2
 
 var is_open := false
 var _queue: Array = []
 var _speaker_label: Label
 var _text_label: Label
-var _portrait: TextureRect
 var _portrait_folder := ""
 var _emotion := "neutral"
 var _talk_left := 0.0
 var _speaker := ""
 var _textures := {}
-## The full-screen stage for conversations, behind this box in the scene's UI layer.
+## The full-screen stage behind the words, first in this box's UI layer.
 var stage: DialogueStage
-## True while the lines are on the stage rather than in the box.
-var stage_mode := false
 var _hide_button: Button
 var _skip_button: Button
+var _more: MoreArrow
 var _ui_hidden := false
 var _skipping := false
 var _skip_left := 0.0
 var _grace_left := 0.0
-var _art: TextureRect
-var _box_size := Vector2.ZERO
 
 
 func _ready() -> void:
-	var box := ART_SIZE * (WIDTH / ART_SIZE.x)
-	_box_size = box
-	size = box
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var art := TextureRect.new()
-	art.texture = load(ART)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_SCALE
-	art.size = box
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(art)
-	_art = art
-	_portrait = TextureRect.new()
-	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_portrait.size = Vector2(272, 290) * PORTRAIT_SCALE
-	_portrait.position = Vector2(0, box.y - _portrait.size.y + 10)
-	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_portrait.visible = false
-	add_child(_portrait)
-	# The speaker's name: bold and gold, on its own line.
-	var bold := FontVariation.new()
-	bold.base_font = ThemeDB.fallback_font
-	bold.variation_embolden = 0.9
-	_speaker_label = Label.new()
-	_speaker_label.add_theme_font_override("font", bold)
-	_speaker_label.add_theme_font_size_override("font_size", 24)
-	_speaker_label.add_theme_color_override("font_color", Color("#e8c77a"))
-	_speaker_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
-	_speaker_label.add_theme_constant_override("shadow_offset_x", 1)
-	_speaker_label.add_theme_constant_override("shadow_offset_y", 1)
-	_speaker_label.position = Vector2(NAME_RECT.position.x * box.x, NAME_RECT.position.y * box.y)
-	_speaker_label.size = Vector2(NAME_RECT.size.x * box.x, NAME_RECT.size.y * box.y)
-	_speaker_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_speaker_label)
-	# The line itself: regular cream text under the name.
-	_text_label = Label.new()
+	_speaker_label = _label(26, 700)
+	_speaker_label.add_theme_constant_override("outline_size", 6)
+	_text_label = _label(23, 500)
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_text_label.add_theme_font_size_override("font_size", 20)
-	_text_label.add_theme_color_override("font_color", Color("#f3e3c3"))
-	_text_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	_text_label.add_theme_constant_override("shadow_offset_x", 1)
-	_text_label.add_theme_constant_override("shadow_offset_y", 1)
-	_text_label.position = Vector2(TEXT_RECT.position.x * box.x, TEXT_RECT.position.y * box.y)
-	_text_label.size = Vector2(TEXT_RECT.size.x * box.x, TEXT_RECT.size.y * box.y)
-	_text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_text_label)
-	_hide_button = _stage_button(DialogueIcon.Kind.HIDE, _hide_words)
-	_skip_button = _stage_button(DialogueIcon.Kind.SKIP, _skip_talk)
+	_text_label.add_theme_color_override("font_color", Color("#fbf6ef"))
+	_more = MoreArrow.new()
+	_more.size = Vector2(22, 16)
+	add_child(_more)
+	_hide_button = _pill("Hide", Color("#c0272f"), MoreArrow.Glyph.DOWN, _hide_words)
+	_skip_button = _pill("Skip", Color("#1b8ad1"), MoreArrow.Glyph.SKIP, _skip_talk)
+	_layout()
 	visible = false
 	stage = DialogueStage.new()
 	stage.name = "DialogueStage"
 	_attach_stage.call_deferred()
+
+
+func _label(font_size: int, weight: int) -> Label:
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(FONTS)
+	font.font_weight = weight
+	var label := Label.new()
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	return label
+
+
+## A rounded Hide or Skip button for the bottom corner: white-edged, coloured, with its word and a small glyph.
+func _pill(word: String, colour: Color, glyph: MoreArrow.Glyph, action: Callable) -> Button:
+	var button := Button.new()
+	button.focus_mode = Control.FOCUS_NONE
+	button.size = Vector2(92, 32)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.text = word
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(FONTS)
+	font.font_weight = 700
+	button.add_theme_font_override("font", font)
+	button.add_theme_font_size_override("font_size", 17)
+	for state in ["font_color", "font_hover_color", "font_pressed_color"]:
+		button.add_theme_color_override(state, Color.WHITE)
+	for state in ["normal", "hover", "pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = colour.lightened(0.12) if state == "hover" else colour.darkened(0.15) if state == "pressed" else colour
+		box.border_color = Color.WHITE
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(16)
+		box.content_margin_left = 14
+		button.add_theme_stylebox_override(state, box)
+	var icon := MoreArrow.new(glyph)
+	icon.bob = false
+	icon.size = Vector2(18, 12)
+	icon.position = Vector2(button.size.x - 30, (button.size.y - icon.size.y) / 2.0)
+	button.add_child(icon)
+	button.pressed.connect(action)
+	add_child(button)
+	return button
 
 
 ## The stage goes first in this box's layer, under the scene's fade, so a fade to black covers it too.
@@ -140,19 +153,20 @@ func _attach_stage() -> void:
 	layer.move_child(stage, 0)
 
 
-## A round Hide or Skip button for the stage's corner, hidden until a conversation is on the stage.
-func _stage_button(kind: DialogueIcon.Kind, action: Callable) -> Button:
-	var button := Button.new()
-	button.flat = true
-	button.focus_mode = Control.FOCUS_NONE
-	button.size = Vector2(34, 34)
-	button.visible = false
-	button.pressed.connect(action)
-	var icon := DialogueIcon.new(kind)
-	icon.size = button.size
-	button.add_child(icon)
-	add_child(button)
-	return button
+## The words and the buttons over the whole screen. The words start beside the speaker's side.
+func _layout(on_side: String = "none") -> void:
+	var view := get_viewport().get_visible_rect().size
+	position = Vector2.ZERO
+	size = view
+	var x: float = view.x * TEXT_X.get(on_side, TEXT_X.none)
+	_speaker_label.position = Vector2(x, view.y * NAME_Y)
+	_speaker_label.size = Vector2(view.x * TEXT_WIDTH, 36)
+	_text_label.position = Vector2(x, view.y * TEXT_Y)
+	_text_label.size = Vector2(view.x * TEXT_WIDTH, view.y * 0.16)
+	_more.base_position = Vector2((view.x - _more.size.x) / 2.0, view.y - 30)
+	_more.position = _more.base_position
+	_skip_button.position = Vector2(view.x - _skip_button.size.x - 12, view.y - _skip_button.size.y - 10)
+	_hide_button.position = _skip_button.position - Vector2(_hide_button.size.x + 10, 0)
 
 
 ## Shows the lines one at a time, with the speaker's name (or no name if speaker is empty).
@@ -162,34 +176,24 @@ func say(speaker: String, lines: Array) -> void:
 	_queue.clear()
 	_portrait_folder = PORTRAITS.get(speaker, "")
 	_speaker = speaker
-	stage_mode = _wants_stage(speaker)
-	if stage_mode:
-		_layout_stage(speaker)
-	else:
-		_layout_box()
-	# The pages are worked out for the text area of the look in use.
+	var on_side: String = STAGE_SIDES.get(speaker, "left") if _portrait_folder != "" else "none"
+	_layout(on_side)
 	for line in lines:
 		_queue_pages(_as_entry(line))
 	is_open = true
 	visible = true
 	_ui_hidden = false
+	_grace_left = 0.0
+	if stage.get_parent() == null:
+		_attach_stage()
+	stage.open(_host())
+	_set_stage_flag(true)
 	talk_changed.emit(true)
 	_speaker_label.text = speaker
-	_speaker_label.visible = speaker != ""
+	_speaker_label.add_theme_color_override("font_color", NAME_COLOURS.get(speaker, NAME_COLOUR))
 	_show(_queue.pop_front())
+	_set_words_visible(true)
 	await closed
-
-
-## A conversation plays on the stage: any line while the scene is scripted, or anyone but Amelia speaking. Amelia's own
-## remarks while exploring stay in the box.
-func _wants_stage(speaker: String) -> bool:
-	var host := _host()
-	# Without a scene around it (a box on its own), there is no room to put on the stage.
-	if host == null:
-		return false
-	if host.get("scripted") == true:
-		return true
-	return speaker != "" and speaker != "Amelia"
 
 
 ## The scene this box belongs to (the one with the player in it), or null.
@@ -200,49 +204,8 @@ func _host() -> Node:
 	return node
 
 
-## The box at the bottom of the screen, with the small portrait on its left.
-func _layout_box() -> void:
-	if stage.visible:
-		_close_stage()
-	var view := get_viewport().get_visible_rect().size
-	size = _box_size
-	position = Vector2((view.x - size.x) / 2.0, view.y - size.y - 12.0)
-	_art.visible = true
-	_speaker_label.position = Vector2(NAME_RECT.position.x * size.x, NAME_RECT.position.y * size.y)
-	_speaker_label.size = Vector2(NAME_RECT.size.x * size.x, NAME_RECT.size.y * size.y)
-	_speaker_label.add_theme_color_override("font_color", NAME_COLOUR)
-	_text_label.position = Vector2(TEXT_RECT.position.x * size.x, TEXT_RECT.position.y * size.y)
-	_text_label.size = Vector2(TEXT_RECT.size.x * size.x, TEXT_RECT.size.y * size.y)
-	_hide_button.visible = false
-	_skip_button.visible = false
-
-
-## The whole screen: the stage behind, the name and words over its dark band, Hide and Skip in the corner.
-func _layout_stage(speaker: String) -> void:
-	var view := get_viewport().get_visible_rect().size
-	position = Vector2.ZERO
-	size = view
-	_art.visible = false
-	_portrait.visible = false
-	_speaker_label.position = Vector2(view.x * 0.2, view.y * 0.735)
-	_speaker_label.size = Vector2(view.x * 0.6, 34)
-	_speaker_label.add_theme_color_override("font_color", NAME_COLOURS.get(speaker, NAME_COLOUR))
-	_text_label.position = Vector2(view.x * 0.2, view.y * 0.80)
-	_text_label.size = Vector2(view.x * 0.6, view.y * 0.15)
-	_skip_button.position = Vector2(view.x - 48, view.y - 46)
-	_hide_button.position = Vector2(view.x - 90, view.y - 46)
-	_hide_button.visible = true
-	_skip_button.visible = true
-	_grace_left = 0.0
-	var host := _host()
-	if stage.get_parent() == null:
-		_attach_stage()
-	stage.open(host)
-	_set_stage_flag(true)
-
-
-## Tells the HUD whether a conversation is on the stage (HudEvents.dialogue_stage). Looked up at run time: this script is
-## also built by tests before the autoloads exist.
+## Tells the HUD whether the stage is up (HudEvents.dialogue_stage). Looked up at run time: this script is also built by
+## tests before the autoloads exist.
 func _set_stage_flag(on: bool) -> void:
 	var events := get_node_or_null("/root/HudEvents")
 	if events != null:
@@ -266,6 +229,7 @@ func _set_words_visible(on: bool) -> void:
 	_text_label.visible = on
 	_hide_button.visible = on
 	_skip_button.visible = on
+	_more.visible = on
 	stage.figure.visible = on and stage.figure.texture != null and _portrait_folder != ""
 
 
@@ -275,7 +239,7 @@ func _skip_talk() -> void:
 	_skip_left = 0.0
 
 
-## Moves on to the next line, or closes the box after the last one.
+## Moves on to the next line, or closes after the last one.
 func advance() -> void:
 	if not is_open:
 		return
@@ -286,9 +250,8 @@ func advance() -> void:
 	if _queue.is_empty():
 		is_open = false
 		visible = false
-		_portrait.visible = false
 		_talk_left = 0.0
-		# On the stage, the room stays up for a moment in case the scene's next line follows (see _process).
+		# The room stays up for a moment in case the scene's next line follows (see _follow_stage).
 		_grace_left = STAGE_GRACE
 		talk_changed.emit(false)
 		closed.emit()
@@ -303,8 +266,7 @@ func _process(delta: float) -> void:
 			_skip_left = SKIP_SECONDS
 			advance()
 	_follow_stage(delta)
-	var showing := _portrait.visible or (stage_mode and stage.figure.visible)
-	if _talk_left <= 0.0 or not showing:
+	if _talk_left <= 0.0 or not stage.figure.visible:
 		return
 	_talk_left -= delta
 	if _talk_left <= 0.0:
@@ -316,7 +278,7 @@ func _follow_stage(delta: float) -> void:
 	if is_open or stage == null or not stage.visible or stage.closing:
 		return
 	var host := _host()
-	if host != null and host.get("scripted") == true and is_instance_valid(host) and not host.get("transitioning"):
+	if host != null and is_instance_valid(host) and host.get("scripted") == true and not host.get("transitioning"):
 		_grace_left = STAGE_GRACE
 		return
 	_grace_left -= delta
@@ -345,7 +307,7 @@ func _as_entry(line) -> Dictionary:
 	return {"text": str(line), "emotion": "neutral"}
 
 
-## Queues a line as one or more pages, so a long line is read over several taps and stays inside the box.
+## Queues a line as one or more pages, so a long line is read over several taps.
 func _queue_pages(entry: Dictionary) -> void:
 	var pages := pages_for(entry.text)
 	if pages.is_empty():
@@ -355,7 +317,7 @@ func _queue_pages(entry: Dictionary) -> void:
 		_queue.append({"text": page, "emotion": entry.emotion})
 
 
-## The pages a line is shown on. Whole sentences are packed into each page while they fit the text box in MAX_LINES lines.
+## The pages a line is shown on. Whole sentences are packed into each page while they fit in MAX_LINES lines.
 ## A sentence too long for one page is cut at its words. Joined with spaces, the pages give back the line.
 func pages_for(text: String) -> Array:
 	var pages: Array = []
@@ -377,7 +339,7 @@ func pages_for(text: String) -> Array:
 	return pages
 
 
-## Whether the text fits the text box in MAX_LINES lines.
+## Whether the text fits in MAX_LINES lines.
 func _fits(text: String) -> bool:
 	_text_label.text = text
 	return _text_label.get_line_count() <= MAX_LINES
@@ -423,30 +385,53 @@ func _show(entry: Dictionary) -> void:
 	_emotion = entry.emotion
 	var has_art := _portrait_folder != ""
 	_talk_left = TALK_SECONDS if has_art else 0.0
-	if stage_mode:
-		_portrait.visible = false
-		stage.show_speaker(_texture(TALK_FRAME) if has_art else null, STAGE_SIDES.get(_speaker, "left"))
-		return
-	_portrait.visible = has_art
-	if _portrait.visible:
-		_refresh_portrait()
+	stage.show_speaker(_texture(TALK_FRAME) if has_art else null, STAGE_SIDES.get(_speaker, "left"))
 
 
 func _refresh_portrait() -> void:
-	var frame := _emotion
-	if _talk_left > 0.0:
-		frame = TALK_FRAME
-	if stage_mode:
-		stage.set_speaker_texture(_texture(frame))
-		return
-	_portrait.texture = _texture(frame)
+	stage.set_speaker_texture(_texture(TALK_FRAME if _talk_left > 0.0 else _emotion))
 
 
 ## The portrait image for a frame name, falling back to neutral if that expression has no image.
 func _texture(frame: String) -> Texture2D:
 	var path: String = _portrait_folder + frame + ".png"
 	if not _textures.has(path):
-		_textures[path] = load(path)
+		_textures[path] = load(path) if ResourceLoader.exists(path) else null
 	if _textures[path] == null:
-		return _texture("neutral")
+		return null if frame == "neutral" else _texture("neutral")
 	return _textures[path]
+
+
+## The small arrow at the bottom while a line is up (it bobs gently), and the glyphs on the Hide and Skip buttons.
+class MoreArrow:
+	extends Control
+
+	enum Glyph { DOWN, SKIP }
+
+	var glyph: Glyph = Glyph.DOWN
+	var bob := true
+	var base_position := Vector2.ZERO
+	var _time := 0.0
+
+	func _init(kind: Glyph = Glyph.DOWN) -> void:
+		glyph = kind
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		if not bob or not visible:
+			return
+		_time += delta
+		position = base_position + Vector2(0, 3.0 * sin(_time * 4.0))
+
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		match glyph:
+			Glyph.DOWN:
+				if bob:
+					draw_colored_polygon(PackedVector2Array([Vector2(-2, -2), Vector2(w + 2, -2), Vector2(w / 2.0, h + 3)]), Color.WHITE)
+				var colour := Color("#e8423f") if bob else Color.WHITE
+				draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w / 2.0, h)]), colour)
+			Glyph.SKIP:
+				draw_colored_polygon(PackedVector2Array([Vector2(0, 0), Vector2(w / 2.0, h / 2.0), Vector2(0, h)]), Color.WHITE)
+				draw_colored_polygon(PackedVector2Array([Vector2(w / 2.0, 0), Vector2(w, h / 2.0), Vector2(w / 2.0, h)]), Color.WHITE)

@@ -1,0 +1,785 @@
+{
+  "_note": "The Evervale Library (LibraryRoom, scenes/Library*.tscn), built from the painted room pictures in assets/environments/library. All positions are picture pixels of the room. player_scale sizes Amelia to the room's painting (each was painted at its own scale). spawns are where she appears, by arrival; each exit is {rect, scene, spawn}, a walk-in area covering the doorway, the corridor's end or the flight of stairs, so stepping into it takes her through (like the house stairs) and an exit with requires stays shut until that world_state flag is set. gate is the front door to the town map. furniture is drawn over the picture and sorted with Amelia by its base line, so she walks behind it: {image, pos (top-left), base (the y of its foot)}; frames [cols, rows] and fps make an animation. The balcony railing is a cut-out of its own outline, always in front of her. notes are things to look at: closed doorways to rooms not built yet, and the locked gate (shown while its flag is unset). mask_shapes holds the shapes scripts/gen_library_masks.py draws the walk mask from: walk rectangles are floor, solid rectangles and ellipses are not. A room with variants (the right wing) swaps picture and mask when the flag is set.",
+  "unlock_flags": {
+    "library_restricted_open": "The gold gate to the Restricted Section is open."
+  },
+  "rooms": {
+    "library_reception": {
+      "name": "Library Reception",
+      "picture": "res://assets/environments/library/reception.webp",
+      "mask": "res://data/walkmasks/library_reception.png",
+      "size": [
+        1564,
+        1006
+      ],
+      "player_scale": 0.21,
+      "spawns": {
+        "from_map": [
+          782,
+          715
+        ],
+        "from_main_left": [
+          215,
+          395
+        ],
+        "from_main_right": [
+          1350,
+          395
+        ],
+        "from_right_wing": [
+          1385,
+          360
+        ]
+      },
+      "gate": [
+        690,
+        772,
+        185,
+        28
+      ],
+      "exits": [
+        {
+          "rect": [
+            135,
+            0,
+            150,
+            330
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_reception_left"
+        },
+        {
+          "rect": [
+            1280,
+            0,
+            145,
+            330
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_reception_right"
+        },
+        {
+          "rect": [
+            1440,
+            300,
+            50,
+            120
+          ],
+          "scene": "res://scenes/LibraryRightWing.tscn",
+          "spawn": "from_reception"
+        }
+      ],
+      "notes": [
+        {
+          "id": "study_door",
+          "pos": [
+            150,
+            360
+          ],
+          "label": "Look",
+          "lines": [
+            "The way through to the study is roped off. That part of the library isn't open yet."
+          ]
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            135,
+            0,
+            1290,
+            700
+          ],
+          [
+            640,
+            700,
+            285,
+            100
+          ],
+          [
+            1425,
+            300,
+            65,
+            120
+          ]
+        ],
+        "solid": [
+          [
+            285,
+            100,
+            150,
+            220
+          ],
+          [
+            1125,
+            100,
+            155,
+            220
+          ],
+          [
+            435,
+            95,
+            690,
+            235
+          ],
+          [
+            500,
+            300,
+            590,
+            150
+          ],
+          [
+            430,
+            260,
+            70,
+            125
+          ],
+          [
+            1060,
+            260,
+            70,
+            125
+          ],
+          [
+            410,
+            690,
+            120,
+            80
+          ],
+          [
+            1030,
+            690,
+            120,
+            80
+          ]
+        ],
+        "ellipse": []
+      }
+    },
+    "library_main_hall": {
+      "name": "Main Reading Hall",
+      "picture": "res://assets/environments/library/main_hall.webp",
+      "mask": "res://data/walkmasks/library_main_hall.png",
+      "size": [
+        1221,
+        1288
+      ],
+      "player_scale": 0.22,
+      "spawns": {
+        "from_reception_left": [
+          300,
+          1150
+        ],
+        "from_reception_right": [
+          920,
+          1150
+        ],
+        "from_balcony_left": [
+          175,
+          540
+        ],
+        "from_balcony_right": [
+          1050,
+          540
+        ],
+        "from_right_wing": [
+          1085,
+          850
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            40,
+            1215,
+            520,
+            73
+          ],
+          "scene": "res://scenes/LibraryReception.tscn",
+          "spawn": "from_main_left"
+        },
+        {
+          "rect": [
+            661,
+            1215,
+            524,
+            73
+          ],
+          "scene": "res://scenes/LibraryReception.tscn",
+          "spawn": "from_main_right"
+        },
+        {
+          "rect": [
+            110,
+            285,
+            130,
+            115
+          ],
+          "scene": "res://scenes/LibraryBalcony.tscn",
+          "spawn": "from_main_left"
+        },
+        {
+          "rect": [
+            985,
+            285,
+            130,
+            115
+          ],
+          "scene": "res://scenes/LibraryBalcony.tscn",
+          "spawn": "from_main_right"
+        },
+        {
+          "rect": [
+            1150,
+            650,
+            71,
+            400
+          ],
+          "scene": "res://scenes/LibraryRightWing.tscn",
+          "spawn": "from_main"
+        }
+      ],
+      "furniture": [
+        {
+          "image": "res://assets/environments/library/furniture/shelf_upper.png",
+          "pos": [
+            168,
+            560
+          ],
+          "base": 818
+        },
+        {
+          "image": "res://assets/environments/library/furniture/shelf_upper.png",
+          "pos": [
+            899,
+            560
+          ],
+          "base": 818
+        },
+        {
+          "image": "res://assets/environments/library/furniture/shelf_lower.png",
+          "pos": [
+            161,
+            811
+          ],
+          "base": 1088
+        },
+        {
+          "image": "res://assets/environments/library/furniture/shelf_lower.png",
+          "pos": [
+            892,
+            811
+          ],
+          "base": 1088
+        },
+        {
+          "image": "res://assets/environments/library/furniture/table_upper.png",
+          "pos": [
+            369,
+            509
+          ],
+          "base": 688
+        },
+        {
+          "image": "res://assets/environments/library/furniture/table_upper.png",
+          "pos": [
+            679,
+            509
+          ],
+          "base": 688
+        },
+        {
+          "image": "res://assets/environments/library/furniture/table_lower.png",
+          "pos": [
+            359,
+            1005
+          ],
+          "base": 1200
+        },
+        {
+          "image": "res://assets/environments/library/furniture/table_lower.png",
+          "pos": [
+            675,
+            1005
+          ],
+          "base": 1200
+        },
+        {
+          "image": "res://assets/environments/library/furniture/globe_sheet.png",
+          "pos": [
+            483,
+            713
+          ],
+          "base": 931,
+          "frames": [
+            6,
+            2
+          ],
+          "fps": 8
+        }
+      ],
+      "notes": [
+        {
+          "id": "archive_door",
+          "pos": [
+            603,
+            525
+          ],
+          "label": "Look",
+          "lines": [
+            "The door under the balcony is locked. The archive beyond isn't open yet."
+          ]
+        },
+        {
+          "id": "west_way",
+          "pos": [
+            70,
+            850
+          ],
+          "label": "Look",
+          "lines": [
+            "The study and the reading lounge are this way, but they aren't open yet."
+          ]
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            40,
+            503,
+            1181,
+            785
+          ],
+          [
+            110,
+            285,
+            130,
+            225
+          ],
+          [
+            985,
+            285,
+            130,
+            225
+          ],
+          [
+            543,
+            470,
+            121,
+            40
+          ]
+        ],
+        "solid": [
+          [
+            375,
+            560,
+            160,
+            125
+          ],
+          [
+            685,
+            560,
+            160,
+            125
+          ],
+          [
+            365,
+            1062,
+            176,
+            135
+          ],
+          [
+            681,
+            1062,
+            176,
+            135
+          ],
+          [
+            168,
+            740,
+            155,
+            80
+          ],
+          [
+            899,
+            740,
+            155,
+            80
+          ],
+          [
+            161,
+            1010,
+            167,
+            80
+          ],
+          [
+            892,
+            1010,
+            167,
+            80
+          ]
+        ],
+        "ellipse": [
+          [
+            515,
+            805,
+            195,
+            125
+          ]
+        ]
+      }
+    },
+    "library_right_wing": {
+      "name": "Right Wing",
+      "picture": "res://assets/environments/library/right_wing_locked.webp",
+      "mask": "res://data/walkmasks/library_right_wing_locked.png",
+      "unlocked": {
+        "flag": "library_restricted_open",
+        "picture": "res://assets/environments/library/right_wing_open.webp",
+        "mask": "res://data/walkmasks/library_right_wing_open.png"
+      },
+      "size": [
+        1254,
+        1254
+      ],
+      "player_scale": 0.3,
+      "spawns": {
+        "from_main": [
+          120,
+          760
+        ],
+        "from_reception": [
+          470,
+          1035
+        ],
+        "from_restricted": [
+          615,
+          480
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            0,
+            420,
+            55,
+            660
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_right_wing"
+        },
+        {
+          "rect": [
+            400,
+            1110,
+            145,
+            65
+          ],
+          "scene": "res://scenes/LibraryReception.tscn",
+          "spawn": "from_right_wing"
+        },
+        {
+          "rect": [
+            440,
+            300,
+            350,
+            60
+          ],
+          "scene": "res://scenes/LibraryRestricted.tscn",
+          "spawn": "from_right_wing",
+          "requires": "library_restricted_open"
+        }
+      ],
+      "notes": [
+        {
+          "id": "restricted_gate",
+          "pos": [
+            615,
+            440
+          ],
+          "label": "Look",
+          "unless": "library_restricted_open",
+          "lines": [
+            "The gold gate is locked tight. A small brass plate reads: Restricted Section."
+          ]
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            0,
+            395,
+            1060,
+            708
+          ],
+          [
+            400,
+            1100,
+            145,
+            75
+          ]
+        ],
+        "solid": [
+          [
+            0,
+            330,
+            105,
+            85
+          ],
+          [
+            950,
+            380,
+            120,
+            50
+          ],
+          [
+            700,
+            560,
+            290,
+            230
+          ],
+          [
+            715,
+            900,
+            280,
+            195
+          ],
+          [
+            995,
+            880,
+            70,
+            200
+          ],
+          [
+            990,
+            760,
+            75,
+            90
+          ]
+        ],
+        "ellipse": []
+      },
+      "mask_open_shapes": {
+        "walk": [
+          [
+            0,
+            395,
+            1060,
+            708
+          ],
+          [
+            400,
+            1100,
+            145,
+            75
+          ],
+          [
+            440,
+            300,
+            350,
+            100
+          ]
+        ],
+        "solid": [
+          [
+            0,
+            330,
+            105,
+            85
+          ],
+          [
+            950,
+            380,
+            120,
+            50
+          ],
+          [
+            700,
+            560,
+            290,
+            230
+          ],
+          [
+            715,
+            900,
+            280,
+            195
+          ],
+          [
+            995,
+            880,
+            70,
+            200
+          ],
+          [
+            990,
+            760,
+            75,
+            90
+          ]
+        ],
+        "ellipse": []
+      }
+    },
+    "library_restricted": {
+      "name": "Restricted Section",
+      "picture": "res://assets/environments/library/restricted.webp",
+      "mask": "res://data/walkmasks/library_restricted.png",
+      "size": [
+        1447,
+        1087
+      ],
+      "player_scale": 0.27,
+      "spawns": {
+        "from_right_wing": [
+          725,
+          920
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            556,
+            1000,
+            339,
+            87
+          ],
+          "scene": "res://scenes/LibraryRightWing.tscn",
+          "spawn": "from_restricted"
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            75,
+            420,
+            1265,
+            414
+          ],
+          [
+            556,
+            834,
+            339,
+            253
+          ]
+        ],
+        "solid": [
+          [
+            545,
+            470,
+            355,
+            120
+          ],
+          [
+            160,
+            460,
+            140,
+            125
+          ],
+          [
+            170,
+            660,
+            95,
+            85
+          ],
+          [
+            1160,
+            470,
+            130,
+            275
+          ]
+        ],
+        "ellipse": []
+      }
+    },
+    "library_balcony": {
+      "name": "Balcony Stacks",
+      "picture": "res://assets/environments/library/balcony.webp",
+      "mask": "res://data/walkmasks/library_balcony.png",
+      "size": [
+        1774,
+        887
+      ],
+      "player_scale": 0.24,
+      "spawns": {
+        "from_main_left": [
+          230,
+          640
+        ],
+        "from_main_right": [
+          1545,
+          640
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            180,
+            715,
+            100,
+            61
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_balcony_left"
+        },
+        {
+          "rect": [
+            1490,
+            715,
+            105,
+            61
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_balcony_right"
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            60,
+            465,
+            1655,
+            141
+          ],
+          [
+            180,
+            606,
+            102,
+            170
+          ],
+          [
+            1484,
+            606,
+            116,
+            170
+          ]
+        ],
+        "solid": [
+          [
+            70,
+            410,
+            130,
+            150
+          ],
+          [
+            1580,
+            410,
+            120,
+            150
+          ]
+        ],
+        "ellipse": []
+      },
+      "furniture": [
+        {
+          "image": "res://assets/environments/library/furniture/balcony_railing.png",
+          "pos": [
+            240,
+            585
+          ],
+          "base": 829
+        }
+      ]
+    }
+  }
+}

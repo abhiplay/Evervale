@@ -1,8 +1,7 @@
 extends SceneTree
-## Checks the story's missions (MissionTracker, data/missions.json): M01 to M05 complete in order from what the game saves,
-## progress made early counts once the missions before it are done, a mission with no completion conditions never completes,
-## and the HUD objective follows the mission that is on, in the yard, in the house after the box talk, in the Town square
-## and in the café. Run: Godot --headless --path . -s res://tests/mission_tracker_test.gd
+## Checks the story's missions (MissionTracker, data/missions.json): M01 to M03 complete in order from what the game saves,
+## progress made early counts once the missions before it are done, and the HUD objective follows the mission that is on,
+## in the house, in the Town square and in the café. (M04 and later were retired; see docs/DESIGN_DELTA.md.) Run: Godot --headless --path . -s res://tests/mission_tracker_test.gd
 
 var failures: Array[String] = []
 var notices: Array[String] = []
@@ -29,7 +28,7 @@ func _initialize() -> void:
 
 	print("Mission data")
 	check(data.validate().is_empty(), "the story data has no broken references or unknown conditions")
-	for id in ["M01", "M02", "M03", "M04", "M05"]:
+	for id in ["M01", "M02", "M03"]:
 		var mission: Dictionary = data.missions[id]
 		check(not mission.completion_conditions.is_empty() and not mission.get("objective_steps", []).is_empty(),
 			"%s has completion conditions and objective steps" % id)
@@ -79,54 +78,24 @@ func _initialize() -> void:
 	save.state.world_state["cafe_welcome_done"] = true
 	tracker.update()
 	check(save.state.completed_missions.has("M03"), "Henry's welcome in the café completes M03")
-	check(_title() == "The loose board", "the objective moves on to the loose board")
-
-	print("The hidden box")
-	save.state.world_state["house_plank_found"] = true
-	tracker.update()
-	check(_description() == "Open the box you found. It's in your inventory.", "once found, the objective asks to open the box")
-	save.state.opened_items["hidden_box"] = true
-	tracker.update()
-	check(_description() == "Go home and show Oliver what was inside.", "once open, the objective asks to show Oliver")
-	check(not save.state.completed_missions.has("M04"), "M04 waits for the talk with Oliver")
-	save.state.world_state["box_talk_done"] = true
-	tracker.update()
-	check(save.state.completed_missions.has("M04"), "the talk with Oliver completes M04")
-	check(tracker.active_mission() == "M05", "M05 comes next")
-	check(_title() == "Settle in for the night", "the objective moves on to the night")
-	check(not save.state.completed_missions.has("M05"), "M05 waits for the 2:17 radio")
-
-	print("A mission with no ending yet")
-	save.state.completed_missions.append("M05")
-	tracker.update()
-	check(not save.state.completed_missions.has("M06"), "a mission without completion conditions never completes on its own")
-	check(tracker.active_mission() == "M06", "it is still the mission that is on")
+	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "Water the garden plot", "with M03 done A Garden of Our Own is on, starting with the garden plot")
 
 	print("Progress made early")
 	_new_state()
-	for flag in ["house_plank_found", "box_talk_done"]:
-		save.state.world_state[flag] = true
 	save.state.world_state["opening_stage"] = "done"
 	save.state.world_state["house_task"] = "done"
 	_moved_in()
-	save.state.opened_items["hidden_box"] = true
-	tracker.update()
-	check(save.state.completed_missions == ["M01"], "the box found early does not skip the town and the café")
 	tracker.note_talked_to("henry_collins")
 	tracker.note_visit("cafe")
 	save.state.world_state["cafe_welcome_done"] = true
 	tracker.update()
-	check(save.state.completed_missions == ["M01", "M02", "M03", "M04"], "it counts as soon as the café welcome is done")
-	check(tracker.active_mission() == "M05", "and the story moves on to the night")
-
-	print("In the house after the box talk")
+	check(save.state.completed_missions == ["M01", "M02", "M03"], "the town and the café count as soon as the missions before them are done")
+	check(tracker.active_mission() == "EV-MQ-002", "and A Garden of Our Own is the one on")
+	print("In the house after the town and the café")
 	_new_state()
 	save.state.world_state["opening_stage"] = "done"
 	save.state.world_state["house_task"] = "done"
 	_moved_in()
-	save.state.world_state["house_plank_found"] = true
-	save.state.world_state["box_talk_done"] = true
-	save.state.opened_items["hidden_box"] = true
 	var house = await _open("res://scenes/HomeFloor1.tscn")
 	check(_title() == "Meet the neighbours", "before the town, the house points to the town, not to the open box")
 	_close(house)
@@ -134,8 +103,8 @@ func _initialize() -> void:
 	save.state.world_state["visited_scenes"] = ["cafe"]
 	save.state.world_state["cafe_welcome_done"] = true
 	house = await _open("res://scenes/HomeFloor1.tscn")
-	check(save.state.completed_missions.has("M04"), "walking into the house completes what was already done")
-	check(_title() == "Settle in for the night", "after the town, the café and the box, the house shows the night")
+	check(save.state.completed_missions.has("M03"), "walking into the house completes what was already done")
+	check(tracker.active_mission() == "EV-MQ-002", "after the town and the café, the garden is the objective")
 	_close(house)
 
 	print("Town square")
@@ -154,7 +123,10 @@ func _initialize() -> void:
 	check(_title() == "Meet the neighbours", "arriving in town shows the town objective")
 	town.player.position = Vector2(760, 560)
 	town._update_nearby()
-	town._interact(town.nearby)
+	var talk := InputEventAction.new()
+	talk.action = "interact"
+	talk.pressed = true
+	town._unhandled_input(talk)
 	check(save.state.completed_missions.has("M02"), "talking to Henry completes M02")
 	check(_title() == "A warm welcome", "and the objective moves on to the café")
 	_close(town)
@@ -169,7 +141,7 @@ func _initialize() -> void:
 	cafe._unhandled_input(_interact_event())
 	check(cafe.scene_dialogue.is_open, "Henry says his welcome")
 	check(save.state.completed_missions.has("M03"), "Henry's welcome completes M03")
-	check(_title() == "The loose board", "the objective moves on to the loose board")
+	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "Water the garden plot", "with M03 done A Garden of Our Own is on, starting with the garden plot")
 	_close(cafe)
 
 	print("")
@@ -196,6 +168,15 @@ func _interact_event() -> InputEventAction:
 func _new_state() -> void:
 	save.state = save.new_game_state()
 	notices.clear()
+
+
+## The objective panel fades out when there is no mission on, so wait for it.
+func _hidden() -> bool:
+	for i in 120:
+		if not hud.objective_panel.visible:
+			return true
+		await process_frame
+	return not hud.objective_panel.visible
 
 
 func _title() -> String:

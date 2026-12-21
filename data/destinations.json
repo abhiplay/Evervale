@@ -1,8 +1,12 @@
 {
-  "_note": "Where the protagonist can be sent next (a mission objective step names one with \"destination\"). A destination is reached in the scenes listed under reached_in: the marker is hidden there. Elsewhere the marker floats at the nearest way in: the world map zone (world: a place id in locations.json), the entrance to its building (entrance_scene and exit_scene, a door in that scene), or the gate of the scene when only the world map leads to it. The label is the name shown on the marker.",
+  "_note": "Where the protagonist can be sent next (a mission objective step names one with \"destination\"). map_place is the place on the town map that gets the \"!\" marker when the destination is inside another place. A destination is reached in the scenes listed under reached_in: the marker is hidden there. Elsewhere the marker floats at the nearest way in: the world map zone (world: a place id in locations.json), the entrance to its building (entrance_scene and exit_scene, a door in that scene), or the gate of the scene when only the world map leads to it. The label is the name shown on the marker.",
   "town_square": {"name": "Town Square", "reached_in": ["town_square"], "world": "town_square"},
+  "home_garden": {"name": "Front garden", "reached_in": ["exterior_home"], "world": "home"},
+  "community_garden": {"name": "Community Garden", "reached_in": ["community_garden"], "world": "greenhouse"},
+  "forest": {"name": "Forest", "reached_in": ["forest", "woodland_W01", "woodland_W02", "woodland_W03"], "world": "forest"},
+  "woodland_w03": {"name": "Western Trail", "reached_in": ["woodland_W03", "woodland_W04", "woodland_W05"], "world": "forest"},
   "home": {"name": "Home", "reached_in": ["home_floor1", "bedroom_upstairs"], "world": "home", "entrance_scene": "exterior_home", "door": true},
-  "cafe": {"name": "Café", "reached_in": ["cafe"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Cafe.tscn"},
-  "bookshop": {"name": "Bookshop", "reached_in": ["bookstore"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Bookstore.tscn"},
-  "florist": {"name": "Florist", "reached_in": ["florist"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Florist.tscn"}
+  "cafe": {"map_place": "town_square", "name": "Café", "reached_in": ["cafe"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Cafe.tscn"},
+  "bookshop": {"map_place": "town_square", "name": "Bookshop", "reached_in": ["bookstore"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Bookstore.tscn"},
+  "florist": {"map_place": "town_square", "name": "Florist", "reached_in": ["florist"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Florist.tscn"}
 }

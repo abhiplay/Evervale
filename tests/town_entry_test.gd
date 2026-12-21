@@ -22,7 +22,7 @@ func _initialize() -> void:
 	town.player.position = Vector2(1527, 560)
 	town._update_nearby()
 	check(town.nearby.get("id", "") != "town_entry", "the Town sign offers no entry")
-	check(not town.dialogue_open, "the Town sign opens no message")
+	check(not town.scene_dialogue.is_open, "the Town sign opens no message")
 	town.get_parent().remove_child(town)
 	town.free()
 

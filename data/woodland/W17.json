@@ -1,0 +1,39 @@
+{
+  "id": "W17",
+  "name": "Ancient Tree Clearing",
+  "picture": "res://assets/environments/woodland/W17-ancient-tree-clearing.png",
+  "default_spawn": "from_W16",
+  "spawns": {
+    "from_W16": [70, 398],
+    "from_W19": [840, 800]
+  },
+  "walkable": [
+    [[0,372],[200,380],[330,400],[470,395],[545,425],[620,480],[720,520],[790,545],[880,555],[1000,558],[1000,700],[930,722],[895,740],[880,800],[877,941],[803,941],[795,800],[770,722],[745,684],[700,668],[585,652],[590,540],[570,490],[480,472],[340,470],[260,458],[120,428],[0,420]]
+  ],
+  "exits": [
+    { "id": "W17_to_W16", "to": "W16", "spawn": "from_W17", "rect": [0, 376, 24, 44],
+      "requires": "woodland_thorns_cleared",
+      "blocked_message": "Thorns and vines choke the arch on the far side. Oliver would need something to cut with." },
+    { "id": "W17_to_W19", "to": "W19", "spawn": "from_W17", "rect": [805, 917, 68, 24],
+      "requires": "woodland_hidden_trail_open",
+      "blocked_message": "I can not tell where this path goes. Not yet." }
+  ],
+  "blockers": [
+    { "id": "W17_W19_undergrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w17_thorn_fence_blocked.png", "cleared": "res://assets/environments/woodland/blockers/graded/w17_thorn_fence_cleared.png", "cleared_width": 146.1, "pos": [840,932], "width": 179.7}, "exit": "W17_to_W19",
+      "polygon": [[780,830],[900,830],[900,941],[780,941]],
+      "requires": "woodland_hidden_trail_open",
+      "message": "I can not tell where this path goes. Not yet." }
+  ],
+  "interactables": [
+    { "id": "W17_south_trail", "pos": [840, 812], "label": "The trail south",
+      "requires": "woodland_hidden_trail_open",
+      "lines": ["I can not tell where this path goes. Not yet."],
+      "lines_open": ["The trail south is clear now."] },
+    { "id": "W17_tree", "pos": [890, 567], "label": "The great tree",
+      "lines": ["An enormous old tree, its roots spread wide across the clearing. It feels older than the village."] },
+    { "id": "W17_slab", "pos": [955, 563], "label": "Flat stone",
+      "lines": ["A flat stone set among the roots, worn as if many people once stood here."] },
+    { "id": "W17_stones", "pos": [645, 595], "label": "Leaning stones",
+      "lines": ["A row of small standing stones, tilted with age."] }
+  ]
+}

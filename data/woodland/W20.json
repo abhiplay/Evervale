@@ -1,0 +1,60 @@
+{
+  "id": "W20",
+  "name": "Ancient Garden",
+  "picture": "res://assets/environments/woodland/W20-ancient-garden.png",
+  "default_spawn": "from_W19",
+  "spawns": {
+    "from_W19": [70, 415],
+    "from_W21": [878, 730]
+  },
+  "walkable": [
+    [[0,382],[150,400],[270,412],[335,412],[730,405],[730,455],[335,448],[270,442],[150,447],[0,436]],
+    [[1015,408],[1345,408],[1345,452],[1015,452]],
+    [[842,80],[912,80],[912,330],[842,330]],
+    [[838,540],[918,540],[925,941],[835,941]],
+    [[1024,438],[1016,484],[980,473],[986,439]],
+    [[1018,477],[993,518],[963,498],[982,467]],
+    [[998,512],[959,545],[938,518],[967,493]],
+    [[966,540],[917,561],[906,530],[943,514]],
+    [[925,559],[870,566],[871,533],[912,528]],
+    [[879,566],[824,559],[837,528],[878,533]],
+    [[832,561],[783,540],[806,514],[843,530]],
+    [[790,545],[751,512],[782,493],[811,518]],
+    [[756,518],[731,477],[767,467],[786,498]],
+    [[733,484],[725,438],[763,439],[769,473]],
+    [[725,445],[733,399],[769,410],[763,444]],
+    [[731,406],[756,365],[786,385],[767,416]],
+    [[751,371],[790,338],[811,365],[782,390]],
+    [[783,343],[832,322],[843,353],[806,369]],
+    [[824,324],[879,317],[878,350],[837,355]],
+    [[870,317],[925,324],[912,355],[871,350]],
+    [[917,322],[966,343],[943,369],[906,353]],
+    [[959,338],[998,371],[967,390],[938,365]],
+    [[993,365],[1018,406],[982,416],[963,385]],
+    [[1016,399],[1024,445],[986,444],[980,410]]
+  ],
+  "exits": [
+    { "id": "W20_to_W19", "to": "W19", "spawn": "from_W20", "rect": [0, 386, 25, 46] },
+    { "id": "W20_to_W21", "to": "W21", "spawn": "from_W20", "rect": [835, 915, 90, 26],
+      "requires": "woodland_hollow_open",
+      "blocked_message": "I can not tell where this path goes. Not yet." }
+  ],
+  "blockers": [
+    { "id": "W20_W21_sealed", "exit": "W20_to_W21",
+      "polygon": [[825,810],[935,810],[935,941],[825,941]],
+      "requires": "woodland_hollow_open",
+      "message": "I can not tell where this path goes. Not yet." }
+  ],
+  "interactables": [
+    { "id": "W20_south_path", "pos": [878, 790], "label": "The path south",
+      "requires": "woodland_hollow_open",
+      "lines": ["I can not tell where this path goes. Not yet."],
+      "lines_open": ["The path south is clear now."] },
+    { "id": "W20_fountain", "pos": [875, 547], "label": "Fountain",
+      "lines": ["A tiered stone fountain, long dry. The basin is full of old leaves."] },
+    { "id": "W20_north_arch", "pos": [877, 150], "label": "Wisteria arch",
+      "lines": ["A wisteria-hung arch stands at the far end of the garden path. Beyond it there is only thick forest."] },
+    { "id": "W20_east_arch", "pos": [1320, 430], "label": "Fallen rose arch",
+      "lines": ["Part of a rose arch, half collapsed. The roses have taken it over."] }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "W18",
+  "name": "Root-covered Path",
+  "picture": "res://assets/environments/woodland/W18-root-covered-path.png",
+  "default_spawn": "from_W16",
+  "spawns": {
+    "from_W16": [748, 70],
+    "from_W19": [1600, 410]
+  },
+  "walkable": [
+    [[700,0],[795,0],[800,100],[792,200],[798,300],[790,470],[830,525],[960,515],[1060,555],[1200,550],[1290,505],[1400,430],[1500,395],[1672,372],[1672,440],[1560,455],[1450,475],[1350,520],[1300,565],[1180,580],[1060,590],[1000,640],[975,690],[940,760],[930,900],[850,900],[850,860],[840,780],[800,730],[740,690],[690,640],[650,590],[645,520],[640,440],[650,350],[670,300],[680,200],[690,100]]
+  ],
+  "exits": [
+    { "id": "W18_to_W16", "to": "W16", "spawn": "from_W18", "rect": [700, 0, 90, 24] },
+    { "id": "W18_to_W19", "to": "W19", "spawn": "from_W18", "rect": [1648, 376, 24, 58] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W18_boulder", "pos": [880, 528], "label": "Mossy boulder",
+      "lines": ["A boulder wrapped in moss, roots running over it like knuckles."] },
+    { "id": "W18_creek", "pos": [680, 560], "label": "Sound of water",
+      "lines": ["I can hear a stream somewhere off to the west, past the rocks."] },
+    { "id": "W18_roots", "pos": [1380, 470], "label": "Tangled roots",
+      "lines": ["The roots of these trees are as thick as my arm. Watch your step."] }
+  ]
+}

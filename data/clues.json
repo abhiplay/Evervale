@@ -1,49 +1,9 @@
 {
-  "_note": "Clue journal entries from 01_evervale_story_bible.md section 6 and 04_evervale_world_and_systems.md section 8. Confidence starts at 'uncertain' and the journal shows what was found apart from what it means.",
+  "_note": "Clue journal entries. EV-CL-001 to 003 are found in Something in the Mud (EV-EVT-010); the rest of the set (EV-CL-004 to 008) is still to be added. See docs/DESIGN_DELTA.md.",
   "clues": [
-    {
-      "id": "CLUE-PHOTO-01",
-      "title": "Hidden Photograph",
-      "found_at": "home",
-      "found_by_mission": "M04",
-      "description_found": "A photograph from Arthur's hidden compartment.",
-      "description_meaning": "Someone who knows the town's old records may be able to name the people in it.",
-      "related_characters": ["arthur_hale", "elias_voss", "margaret_whitmore"],
-      "related_clues": ["CLUE-NOTE-01", "CLUE-KEY-01"],
-      "confidence": "uncertain"
-    },
-    {
-      "id": "CLUE-NOTE-01",
-      "title": "Handwritten Note",
-      "found_at": "home",
-      "found_by_mission": "M04",
-      "description_found": "A note with a date and the words \"before the lights go out.\"",
-      "description_meaning": "I don't know yet what the lights refers to.",
-      "related_characters": ["arthur_hale"],
-      "related_clues": ["CLUE-PHOTO-01"],
-      "confidence": "uncertain"
-    },
-    {
-      "id": "CLUE-KEY-01",
-      "title": "Brass Key",
-      "found_at": "home",
-      "found_by_mission": "M04",
-      "description_found": "A brass key.",
-      "description_meaning": "I don't know yet what this key opens.",
-      "related_characters": ["arthur_hale"],
-      "related_clues": ["CLUE-PHOTO-01"],
-      "confidence": "uncertain"
-    },
-    {
-      "id": "CLUE-MAP-01",
-      "title": "Map Fragment",
-      "found_at": "home",
-      "found_by_mission": "M04",
-      "description_found": "A fragment of an old Evervale map.",
-      "description_meaning": "Part of the town is missing from it.",
-      "related_characters": [],
-      "related_clues": [],
-      "confidence": "uncertain"
-    }
+    {"id": "EV-CL-001", "image": "res://assets/items/clue_footprints.png", "title": "Strange footprints", "found_at": "community_garden", "found_by_mission": "EV-MQ-002", "description_found": "Human-sized prints on the woodland verge. They lead away from the maintained path and stop where no path is visible.", "description_meaning": "Someone was here recently, and left by a way that is not marked.", "related_characters": [], "related_clues": ["EV-CL-002", "EV-CL-003"], "confidence": "uncertain"},
+    {"id": "EV-CL-002", "image": "res://assets/items/clue_fabric.png", "title": "Torn fabric and a folded paper", "found_at": "community_garden", "found_by_mission": "EV-MQ-002", "description_found": "A strip of dark fabric caught on a branch beside the prints, with a damp folded paper tucked into it. The cloth is edged with a stitched, repeating motif.", "description_meaning": "The stitching is distinctive. Worth remembering if it turns up again.", "related_characters": [], "related_clues": ["EV-CL-001", "EV-CL-003"], "confidence": "uncertain"},
+    {"id": "EV-CL-003", "image": "res://assets/items/clue_tree.png", "title": "Symbol carved in a tree", "found_at": "community_garden", "found_by_mission": "EV-MQ-002", "description_found": "A marker carved into the bark of a tree at about shoulder height. It is the same symbol as on the folded paper.", "description_meaning": "Markers like this may repeat along a route.", "related_characters": [], "related_clues": ["EV-CL-001", "EV-CL-002"], "confidence": "uncertain"},
+    {"id": "EV-CL-004", "image": "res://assets/items/journal_cover.png", "title": "Gardening journal", "found_at": "community_garden", "found_by_mission": "EV-MQ-003", "description_found": "The notebook of Arthur Hale's wife, kept in the old shed: plant notes, sketches of unusual roots, and the Hale surname beside a note about a garden that must never be allowed to die. A pressed flower with an unusual root pattern is kept between the pages.", "description_meaning": "The family who kept this garden wrote down how to look after it.", "related_characters": [], "related_clues": [], "confidence": "uncertain"}
   ]
 }

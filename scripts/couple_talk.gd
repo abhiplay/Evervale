@@ -1,0 +1,70 @@
+class_name CoupleTalk
+extends RefCounted
+## A talk between the player (Oliver) and his companion (Amelia) in the house. The companion walks in from the front door
+## and stands beside the player. Then the steps of the talk's data file play in order: a say step is a line of dialogue, and
+## a show step opens an item in the viewer, where the talk waits until it is closed. HomePets plays data/our_new_home.json
+## (CS-003) with it. The done flag and the cutscene id are saved at the end, so a talk plays once. (It was called BoxTalk
+## while it also played the retired hidden-box talk.)
+##
+## The data keys still say "oliver_enters_at", "oliver_route" and "oliver_beside_amelia"; they now describe the companion.
+
+signal step_started(index: int)
+
+const ROUTE_SECONDS := 2.0
+const SIDE_SECONDS := 1.2
+
+
+## Plays the whole talk on host, the house floor. The player is out of control until it has ended.
+## The cutscene id is added to the save's viewed cutscenes when the talk ends.
+func play(host: Node2D, data_path: String, done_flag: String, cutscene_id: String) -> void:
+	host.scripted = true
+	var player_facing: Vector2 = host.sprite.facing
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_path))
+	var companion := SceneWalkers.walker(host, PlayerCharacter.COMPANION_ANIMATIONS, PlayerCharacter.COMPANION_SIZE)
+	var enters: Array = data.oliver_enters_at
+	companion.position = Vector2(enters[0], enters[1])
+	host.add_figure(companion)
+	for point in data.oliver_route:
+		var target: Array = point
+		await SceneWalkers.walk_together(host, [[companion, Vector2(target[0], target[1])]], ROUTE_SECONDS)
+	var beside := _spot_beside(host, data.oliver_beside_amelia)
+	await SceneWalkers.walk_together(host, [[companion, beside]], SIDE_SECONDS)
+	SceneWalkers.face_each_other(host, host.player, companion)
+	var steps: Array = data.steps
+	for index in steps.size():
+		step_started.emit(index)
+		var step: Dictionary = steps[index]
+		if step.has("show"):
+			var item_id: String = step.show
+			HudEvents.item_view_requested.emit(item_id)
+			while HudEvents.screen_open:
+				await host.get_tree().process_frame
+		else:
+			var speaker: String = step.say
+			var lines: Array = step.lines
+			await host.scene_dialogue.say(speaker, lines)
+	companion.queue_free()
+	host.sprite.face(player_facing)
+	SaveSystem.state.world_state[done_flag] = true
+	if cutscene_id != "" and not SaveSystem.state.cutscenes_viewed.has(cutscene_id):
+		SaveSystem.state.cutscenes_viewed.append(cutscene_id)
+	SaveSystem.save_game()
+	MissionTracker.update()
+	host.scripted = false
+
+
+## The first of the offsets from the player that no wall or furniture covers. When none is free, the first offset anyway.
+func _spot_beside(host: Node2D, offsets: Array) -> Vector2:
+	var space := host.get_world_2d().direct_space_state
+	var fallback := Vector2.ZERO
+	for index in offsets.size():
+		var offset: Array = offsets[index]
+		var spot: Vector2 = host.player.position + Vector2(offset[0], offset[1])
+		if index == 0:
+			fallback = spot
+		var query := PhysicsPointQueryParameters2D.new()
+		query.position = spot
+		query.collide_with_bodies = true
+		if space.intersect_point(query).is_empty():
+			return spot
+	return fallback

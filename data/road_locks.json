@@ -1,0 +1,4 @@
+{
+  "_note": "Locks on the town map's roads (scripts/road_graph.gd). Each names the edge (kind \"edge\", the default) or node (kind \"node\") nearest to \"near\", a point [x, y] on the map picture, so a regenerated data/road_graph.json keeps them. The road stays shut until every condition in unlock_when holds (mission conditions, see scripts/mission_tracker.gd; a story event can open one by setting a flag, e.g. \"flag:road_west_trail\"). Walking toward a locked road says it is not accessible yet. The new map has no locked areas, so the list is empty; an example: {\"id\": \"north_gate\", \"near\": [1160, 200], \"unlock_when\": [\"flag:road_north_gate\"]}.",
+  "locks": []
+}

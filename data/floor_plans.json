@@ -4,39 +4,276 @@
     "home": {
       "name": "Home",
       "rooms": [
-        {"id": "ground_floor", "name": "Ground floor", "scene": "home_floor1", "box": [40, 120, 380, 190], "locked": false, "unlock": ""},
-        {"id": "bedroom", "name": "Upstairs bedroom", "scene": "bedroom_upstairs", "box": [300, 10, 220, 100], "locked": false, "unlock": ""}
+        {
+          "id": "ground_floor",
+          "name": "Ground floor",
+          "scene": "home_floor1",
+          "box": [
+            40,
+            120,
+            380,
+            190
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "bedroom",
+          "name": "Upstairs bedroom",
+          "scene": "bedroom_upstairs",
+          "box": [
+            300,
+            10,
+            220,
+            100
+          ],
+          "locked": false,
+          "unlock": ""
+        }
       ],
       "links": [
-        {"from": "ground_floor", "to": "bedroom", "kind": "stairs", "label": "Stairs", "at": [372, 115]},
-        {"from": "ground_floor", "to": "outside", "kind": "door", "label": "Front door", "at": [230, 312]}
+        {
+          "from": "ground_floor",
+          "to": "bedroom",
+          "kind": "stairs",
+          "label": "Stairs",
+          "at": [
+            372,
+            115
+          ]
+        },
+        {
+          "from": "ground_floor",
+          "to": "outside",
+          "kind": "door",
+          "label": "Front door",
+          "at": [
+            230,
+            312
+          ]
+        }
       ]
     },
     "cafe": {
       "name": "Café",
       "rooms": [
-        {"id": "cafe", "name": "Café", "scene": "cafe", "box": [120, 100, 320, 170], "locked": false, "unlock": ""}
+        {
+          "id": "cafe",
+          "name": "Café",
+          "scene": "cafe",
+          "box": [
+            120,
+            100,
+            320,
+            170
+          ],
+          "locked": false,
+          "unlock": ""
+        }
       ],
       "links": [
-        {"from": "cafe", "to": "outside", "kind": "door", "label": "Town Square", "at": [280, 282]}
+        {
+          "from": "cafe",
+          "to": "outside",
+          "kind": "door",
+          "label": "Town Square",
+          "at": [
+            280,
+            282
+          ]
+        }
       ]
     },
     "bookshop": {
       "name": "Bookshop",
       "rooms": [
-        {"id": "bookshop", "name": "Bookshop", "scene": "bookstore", "box": [120, 100, 320, 170], "locked": false, "unlock": ""}
+        {
+          "id": "bookshop",
+          "name": "Bookshop",
+          "scene": "bookstore",
+          "box": [
+            120,
+            100,
+            320,
+            170
+          ],
+          "locked": false,
+          "unlock": ""
+        }
       ],
       "links": [
-        {"from": "bookshop", "to": "outside", "kind": "door", "label": "Town Square", "at": [280, 282]}
+        {
+          "from": "bookshop",
+          "to": "outside",
+          "kind": "door",
+          "label": "Town Square",
+          "at": [
+            280,
+            282
+          ]
+        }
       ]
     },
     "florist": {
       "name": "Florist",
       "rooms": [
-        {"id": "florist", "name": "Florist", "scene": "florist", "box": [120, 100, 320, 170], "locked": false, "unlock": ""}
+        {
+          "id": "florist",
+          "name": "Florist",
+          "scene": "florist",
+          "box": [
+            120,
+            100,
+            320,
+            170
+          ],
+          "locked": false,
+          "unlock": ""
+        }
       ],
       "links": [
-        {"from": "florist", "to": "outside", "kind": "door", "label": "Town Square", "at": [280, 282]}
+        {
+          "from": "florist",
+          "to": "outside",
+          "kind": "door",
+          "label": "Town Square",
+          "at": [
+            280,
+            282
+          ]
+        }
+      ]
+    },
+    "library": {
+      "name": "Evervale Library",
+      "rooms": [
+        {
+          "id": "library_balcony",
+          "name": "Balcony Stacks",
+          "scene": "library_balcony",
+          "box": [
+            150,
+            8,
+            260,
+            56
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "library_main_hall",
+          "name": "Main Reading Hall",
+          "scene": "library_main_hall",
+          "box": [
+            150,
+            76,
+            260,
+            140
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "library_reception",
+          "name": "Reception",
+          "scene": "library_reception",
+          "box": [
+            150,
+            228,
+            260,
+            84
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "library_restricted",
+          "name": "Restricted Section",
+          "scene": "library_restricted",
+          "box": [
+            430,
+            8,
+            120,
+            80
+          ],
+          "locked": true,
+          "unlock": "library_restricted_open"
+        },
+        {
+          "id": "library_right_wing",
+          "name": "Right Wing",
+          "scene": "library_right_wing",
+          "box": [
+            430,
+            100,
+            120,
+            140
+          ],
+          "locked": false,
+          "unlock": ""
+        }
+      ],
+      "links": [
+        {
+          "from": "library_reception",
+          "to": "outside",
+          "kind": "door",
+          "label": "Front door",
+          "at": [
+            280,
+            318
+          ]
+        },
+        {
+          "from": "library_reception",
+          "to": "library_main_hall",
+          "kind": "door",
+          "label": "Main hall",
+          "at": [
+            280,
+            222
+          ]
+        },
+        {
+          "from": "library_main_hall",
+          "to": "library_balcony",
+          "kind": "stairs",
+          "label": "Stairs",
+          "at": [
+            280,
+            70
+          ]
+        },
+        {
+          "from": "library_main_hall",
+          "to": "library_right_wing",
+          "kind": "door",
+          "label": "Right wing",
+          "at": [
+            420,
+            150
+          ]
+        },
+        {
+          "from": "library_reception",
+          "to": "library_right_wing",
+          "kind": "door",
+          "label": "Right wing",
+          "at": [
+            420,
+            250
+          ]
+        },
+        {
+          "from": "library_right_wing",
+          "to": "library_restricted",
+          "kind": "door",
+          "label": "Gate",
+          "at": [
+            490,
+            94
+          ]
+        }
       ]
     }
   }

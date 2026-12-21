@@ -1,0 +1,20 @@
+{
+  "id": "W11",
+  "name": "Deep Forest",
+  "picture": "res://assets/environments/woodland/W11-deep-forest.png",
+  "default_spawn": "from_W10",
+  "spawns": {
+    "from_W10": [90, 480]
+  },
+  "walkable": [
+    [[0,440],[150,466],[300,505],[450,545],[600,568],[740,570],[790,520],[800,440],[830,400],[880,380],[950,400],[1000,450],[1100,480],[1250,440],[1350,400],[1450,360],[1500,330],[1540,345],[1500,400],[1380,460],[1250,510],[1100,550],[1000,590],[920,640],[900,720],[860,780],[790,760],[780,650],[740,640],[600,620],[450,600],[300,570],[150,545],[60,520],[0,495]]
+  ],
+  "exits": [
+    { "id": "W11_to_W10", "to": "W10", "spawn": "from_W11", "rect": [0, 444, 22, 48], "requires": "woodland_boulders_cleared", "blocked_message": "The way back is choked with boulders and thorns." }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W11_boulders", "pos": [900, 395], "label": "Boulder pile", "lines": ["Heavy mossy boulders, bound together with thorny roots. Nothing short of a tool would move them."] },
+    { "id": "W11_roots", "pos": [1000, 520], "label": "Twisted roots", "lines": ["The light is thin here and the roots twist like old rope."] }
+  ]
+}

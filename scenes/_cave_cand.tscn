@@ -1,0 +1,499 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_interior.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/environments/cave_interior.webp" id="t_0"]
+
+
+
+
+
+
+
+
+
+[node name="CaveInterior" type="Node2D"]
+script = ExtResource("1_script")
+metadata/static_scene = true
+
+[node name="Sprite_0" type="Sprite2D" parent="."]
+texture = ExtResource("t_0")
+centered = false
+z_index = -10
+
+[node name="Collision" type="Node2D" parent="."]
+
+[node name="Walls" type="Node2D" parent="Collision"]
+
+[node name="Rocks" type="Node2D" parent="Collision"]
+
+[node name="Water" type="Node2D" parent="Collision"]
+
+[node name="Void" type="Node2D" parent="Collision"]
+
+[node name="Wall_PoolOutcrop" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1296, 616, 1304, 616, 1304, 620, 1296, 620, 1296, 624, 1316.5, 624, 1316.5, 646, 1256, 646, 1256, 632, 1264, 632, 1264, 628, 1276, 628, 1276, 624, 1280, 624, 1280, 612, 1296, 612)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1140, 384, 1168, 384, 1168, 388, 1176, 388, 1176, 392, 1220, 392, 1220, 396, 1260, 396, 1259, 392, 1252, 392, 1252, 388, 1260, 388, 1260, 392, 1312, 392, 1312, 388, 1304, 388, 1304, 384, 1308, 384, 1308, 376, 1312, 376, 1312, 372, 1316, 372, 1316, 368, 1316.5, 368, 1316.5, 380, 1312, 380, 1312, 384, 1316.5, 384, 1316.5, 440, 1222, 440, 1222, 590, 1228, 590, 1228, 628, 1208, 628, 1208, 632, 1188, 632, 1188, 636, 1184, 636, 1184, 640, 1164, 640, 1164, 644, 1148, 644, 1148, 636, 1120, 636, 1120, 632, 1112, 632, 1112, 628, 1096, 628, 1096, 620, 1088, 620, 1088, 572, 1124, 572, 1124, 548, 1116, 548, 1116, 536, 1088, 536, 1088, 452, 1104, 452, 1108, 436, 1120, 436, 1124, 412, 1132, 412, 1132, 424, 1136, 424, 1136, 368, 1140, 368)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1316.5, 620, 1312, 620, 1312, 616, 1316, 616, 1316, 612, 1316.5, 612)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1322.5, 616, 1320, 616, 1320, 620, 1322.5, 620, 1322.5, 646, 1316.5, 646, 1316.5, 624, 1320, 624, 1319, 620, 1316.5, 620, 1316.5, 612, 1320, 612, 1320, 608, 1322.5, 608)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1322.5, 376, 1320, 376, 1320, 380, 1322.5, 380, 1322.5, 440, 1316.5, 440, 1316.5, 384, 1320, 384, 1320, 381, 1319, 381, 1319, 380, 1316.5, 380, 1316.5, 368, 1322.5, 368)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1324.5, 620, 1324.5, 646, 1322.5, 646, 1322.5, 620)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1324.5, 616, 1322.5, 616, 1322.5, 608, 1324, 608, 1324, 604, 1324.5, 604)
+
+[node name="Poly_08" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1324.5, 372, 1324, 372, 1324, 376, 1324.5, 376, 1324.5, 440, 1322.5, 440, 1322.5, 380, 1324, 380, 1324, 377, 1323, 377, 1323, 376, 1322.5, 376, 1322.5, 368, 1324, 368, 1324, 364, 1324.5, 364)
+
+[node name="Poly_09" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1330.5, 646, 1324.5, 646, 1324.5, 620, 1328, 620, 1328, 616, 1324.5, 616, 1324.5, 604, 1328, 604, 1328, 596, 1330.5, 596)
+
+[node name="Poly_10" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1330.5, 440, 1324.5, 440, 1324.5, 376, 1330.5, 376)
+
+[node name="Poly_11" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1330.5, 372, 1324.5, 372, 1324.5, 364, 1330.5, 364)
+
+[node name="Poly_12" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1348.5, 646, 1330.5, 646, 1330.5, 596, 1336, 596, 1336, 592, 1348, 592, 1348, 590, 1348.5, 590)
+
+[node name="Poly_13" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1348.5, 368, 1336, 368, 1336, 372, 1348.5, 372, 1348.5, 440, 1330.5, 440, 1330.5, 376, 1336, 376, 1336, 373, 1335, 373, 1335, 372, 1330.5, 372, 1330.5, 364, 1348.5, 364)
+
+[node name="Poly_14" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1568, 646, 1531, 646, 1528, 634, 1511, 618, 1493, 614, 1489, 576, 1494, 538, 1513, 520, 1529, 514, 1527, 497, 1479, 526, 1464, 541, 1447, 614, 1425, 616, 1410, 631, 1349, 646, 1348.5, 646, 1348.5, 590, 1382, 590, 1382, 440, 1348.5, 440, 1348.5, 372, 1360, 372, 1360, 369, 1359, 369, 1359, 368, 1348.5, 368, 1348.5, 364, 1360, 364, 1360, 368, 1392, 368, 1392, 352, 1396, 352, 1396, 348, 1412, 348, 1412, 346, 1568, 346)
+
+[node name="Poly_15" type="CollisionPolygon2D" parent="Collision/Walls/Wall_PoolOutcrop"]
+polygon = PackedVector2Array(1088, 352, 1092, 352, 1092, 356, 1096, 356, 1096, 360, 1100, 360, 1100, 364, 1104, 364, 1104, 368, 1108, 368, 1108, 371, 1109, 371, 1109, 372, 1112, 372, 1112, 376, 1116, 376, 1116, 380, 1120, 380, 1120, 384, 1124, 384, 1124, 388, 1112, 388, 1108, 372, 1092, 372, 1088, 356)
+
+[node name="Wall_NorthWestCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthWestCliffs"]
+polygon = PackedVector2Array(24, 320, 24, 24, 420, 24, 420, 212, 404, 212, 404, 208, 392, 208, 392, 204, 364, 204, 364, 184, 356, 184, 356, 172, 336, 172, 336, 168, 332, 168, 332, 164, 325, 164, 325, 84, 190, 84, 190, 274, 252, 274, 252, 296, 256, 296, 256, 312, 252, 312, 252, 316, 240, 316, 240, 320)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthWestCliffs"]
+polygon = PackedVector2Array(325, 220, 336, 220, 336, 236, 325, 236)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthWestCliffs"]
+polygon = PackedVector2Array(325, 272, 340, 272, 340, 264, 348, 264, 348, 260, 376, 260, 376, 252, 384, 252, 384, 248, 400, 248, 400, 244, 408, 244, 408, 240, 420, 240, 420, 320, 300, 320, 300, 308, 308, 308, 308, 296, 312, 296, 312, 288, 316, 288, 316, 284, 320, 284, 320, 280, 324, 280, 324, 274)
+
+[node name="Wall_TempleDoorNorth" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(688.5, 160, 676, 160, 676, 176, 680, 176, 680, 180, 688.5, 180, 688.5, 264, 688, 264, 688, 256, 684, 256, 684, 252, 668, 252, 668, 248, 664, 248, 664, 244, 648, 244, 648, 240, 640, 240, 640, 236, 628, 236, 628, 232, 620, 232, 620, 228, 616, 228, 616, 220, 604, 220, 604, 216, 596, 216, 596, 212, 636, 212, 636, 208, 632, 208, 632, 204, 624, 204, 624, 200, 620, 200, 620, 196, 616, 196, 616, 192, 608, 192, 608, 188, 604, 188, 604, 184, 596, 184, 596, 180, 592, 180, 592, 176, 584, 176, 584, 172, 580, 172, 580, 168, 572, 168, 572, 164, 468, 164, 468, 168, 464, 168, 464, 176, 460, 176, 460, 184, 456, 184, 456, 192, 452, 192, 452, 196, 456, 196, 456, 200, 460, 200, 460, 204, 464, 204, 464, 208, 456, 208, 456, 212, 444, 212, 444, 208, 428, 208, 428, 212, 420, 212, 420, 24, 688.5, 24)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(840, 312, 808, 312, 808, 316, 788, 316, 788, 312, 768, 312, 768, 308, 756, 308, 756, 304, 744, 304, 744, 288, 712, 288, 712, 284, 700, 284, 700, 268, 696, 268, 696, 264, 688.5, 264, 688.5, 180, 692, 180, 692, 184, 700, 184, 700, 172, 696, 172, 696, 168, 700, 168, 700, 160, 688.5, 160, 688.5, 24, 840, 24)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(444, 240, 446.5, 240, 446.5, 288, 440, 288, 440, 284, 432, 284, 432, 308, 428, 308, 428, 312, 440, 312, 440, 300, 444, 300, 444, 296, 446.5, 296, 446.5, 320, 420, 320, 420, 240, 440, 240, 440, 236, 444, 236)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(500, 224, 520, 224, 520, 228, 528, 228, 528, 232, 532, 232, 532, 236, 540, 236, 540, 248, 568, 248, 568, 252, 580, 252, 580, 256, 584, 256, 584, 260, 576, 260, 576, 264, 584, 264, 584, 268, 596, 268, 596, 272, 592, 272, 592, 276, 619, 276, 619, 272, 604, 272, 604, 268, 620, 268, 620, 272, 624.5, 272, 624.5, 276, 620, 276, 620, 280, 624.5, 280, 624.5, 285, 560, 285, 560, 284, 552, 284, 552, 280, 536, 280, 536, 276, 524, 276, 524, 285, 512, 285, 512, 284, 508, 284, 508, 280, 512, 280, 512, 272, 508, 272, 508, 268, 504, 268, 504, 260, 496, 260, 496, 276, 492, 276, 492, 284, 488, 284, 488, 276, 484, 276, 484, 272, 480, 272, 480, 285, 478, 320, 446.5, 320, 446.5, 296, 448, 296, 448, 292, 452, 292, 452, 312, 464, 312, 464, 308, 460, 308, 460, 288, 446.5, 288, 446.5, 240, 452, 240, 452, 236, 456, 236, 456, 228, 464, 228, 464, 224, 472, 224, 472, 220, 500, 220)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(628, 276, 636, 276, 636, 280, 628, 280, 628, 284, 640, 285, 624.5, 285, 624.5, 280, 627, 280, 627, 279, 628, 279, 628, 277, 627, 277, 627, 276, 624.5, 276, 624.5, 272, 628, 272)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Walls/Wall_TempleDoorNorth"]
+polygon = PackedVector2Array(653, 312, 676, 312, 676, 320, 653, 320)
+
+[node name="Wall_NorthCentreCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(942.5, 52, 905, 52, 905, 157, 920, 157, 920, 168, 936, 168, 936, 172, 920, 172, 920, 176, 939, 176, 940, 172, 942.5, 172, 942.5, 176, 940, 176, 940, 180, 942.5, 180, 942.5, 264, 932, 264, 932, 284, 928, 284, 928, 288, 920, 288, 920, 292, 912, 292, 912, 296, 904, 296, 904, 300, 892, 300, 892, 304, 884, 304, 884, 308, 872, 308, 872, 300, 868, 300, 868, 304, 848, 304, 848, 308, 840, 308, 840, 24, 942.5, 24)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(1260, 172, 1148, 172, 1148, 188, 1144, 188, 1144, 220, 1140, 288, 1136, 288, 1136, 284, 1132, 284, 1132, 280, 1120, 280, 1120, 276, 1088, 276, 1088, 272, 1109, 272, 1109, 254, 1056, 254, 1056, 240, 1052, 240, 1052, 236, 1048, 236, 1048, 216, 1052, 216, 1052, 212, 1056, 212, 1056, 216, 1060, 216, 1060, 212, 1064, 212, 1064, 208, 1076, 208, 1076, 204, 1080, 204, 1080, 200, 1116, 200, 1116, 172, 1112, 172, 1112, 168, 1100, 168, 1100, 156, 1065, 156, 1065, 52, 942.5, 52, 942.5, 24, 1260, 24)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(948, 184, 944, 184, 944, 188, 960, 188, 960, 200, 952, 200, 952, 216, 948, 216, 948, 240, 956, 240, 956, 252, 948, 252, 948, 264, 942.5, 264, 942.5, 180, 944, 180, 944, 176, 942.5, 176, 942.5, 172, 948, 172)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(944, 157, 960, 157, 960, 160, 964, 160, 964, 168, 948, 168, 948, 164, 944, 164)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(1048, 304, 1052, 304, 1052, 308, 1048, 308)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthCentreCliffs"]
+polygon = PackedVector2Array(996, 288, 1000, 288, 1000, 292, 1004, 292, 1004, 300, 1008, 300, 1008, 308, 996, 308)
+
+[node name="Wall_NorthEastCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthEastCliffs"]
+polygon = PackedVector2Array(1260, 24, 1300, 24, 1300, 172, 1260, 172)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthEastCliffs"]
+polygon = PackedVector2Array(1615, 24, 1646, 24, 1646, 320, 1436, 320, 1436, 300, 1448, 300, 1448, 296, 1456, 296, 1456, 288, 1460, 288, 1460, 284, 1464, 284, 1464, 272, 1476, 272, 1476, 268, 1468, 268, 1468, 264, 1472, 264, 1472, 260, 1476, 260, 1476, 248, 1480, 248, 1480, 244, 1492, 244, 1492, 240, 1615, 240)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_NorthEastCliffs"]
+polygon = PackedVector2Array(1384, 256, 1392, 256, 1392, 292, 1384, 292)
+
+[node name="Wall_WestCrystalCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestCrystalCliffs"]
+polygon = PackedVector2Array(24, 320, 240, 320, 240, 336, 236, 336, 236, 340, 232, 340, 232, 352, 224, 352, 224, 356, 220, 356, 220, 372, 212, 372, 212, 376, 204, 376, 204, 388, 200, 388, 200, 392, 196, 392, 196, 400, 188, 400, 188, 424, 192, 424, 192, 440, 212, 440, 212, 448, 248, 448, 248, 444, 268, 444, 268, 440, 292, 440, 292, 412, 284, 412, 284, 408, 280, 408, 280, 404, 272, 404, 272, 376, 276, 376, 276, 368, 280, 368, 280, 348, 284, 348, 284, 336, 288, 336, 288, 324, 300, 324, 300, 320, 420, 320, 420, 440, 416, 440, 416, 436, 380, 436, 380, 440, 364, 440, 364, 444, 356, 444, 356, 468, 395, 468, 396, 464, 400, 464, 400, 468, 396, 468, 396, 472, 416, 472, 416, 476, 420, 476, 420, 624, 408, 624, 408, 616, 404, 616, 404, 615, 410, 615, 410, 500, 225, 500, 225, 615, 288, 615, 288, 640, 24, 640)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestCrystalCliffs"]
+polygon = PackedVector2Array(372, 460, 392, 460, 392, 464, 372, 464)
+
+[node name="Wall_WestMidCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestMidCliffs"]
+polygon = PackedVector2Array(420, 320, 478, 320, 478, 356, 468, 356, 468, 384, 456, 384, 456, 388, 448, 388, 448, 396, 432, 396, 432, 420, 428, 420, 428, 440, 420, 440)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestMidCliffs"]
+polygon = PackedVector2Array(653, 320, 688, 320, 688, 332, 704, 332, 704, 336, 708, 336, 708, 340, 712, 340, 712, 344, 728, 344, 728, 348, 732, 348, 732, 356, 752, 356, 752, 360, 756, 360, 756, 376, 764, 376, 764, 392, 768, 392, 768, 404, 756, 404, 756, 408, 748, 408, 748, 416, 736, 416, 736, 420, 732, 420, 732, 424, 720, 424, 720, 428, 716, 428, 716, 436, 712, 436, 712, 440, 692, 440, 692, 444, 653, 444)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestMidCliffs"]
+polygon = PackedVector2Array(840, 532, 832, 532, 832, 528, 824, 528, 824, 520, 816, 520, 816, 504, 804, 504, 804, 452, 808, 452, 808, 448, 812, 448, 812, 444, 828, 444, 828, 428, 832, 428, 832, 424, 840, 424)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestMidCliffs"]
+polygon = PackedVector2Array(420, 476, 452, 476, 452, 480, 508, 480, 508, 484, 520, 484, 520, 488, 536, 488, 536, 492, 544, 492, 544, 496, 552, 496, 552, 504, 560, 504, 560, 508, 572, 508, 572, 512, 576, 512, 576, 524, 572, 524, 572, 564, 564, 564, 564, 568, 560, 568, 560, 572, 556, 572, 556, 576, 552, 576, 552, 580, 548, 580, 548, 588, 544, 588, 544, 596, 540, 596, 540, 604, 536, 604, 536, 608, 532, 608, 532, 612, 516, 612, 516, 616, 508, 616, 508, 620, 500, 620, 500, 624, 440, 624, 440, 628, 428, 628, 428, 624, 420, 624)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_WestMidCliffs"]
+polygon = PackedVector2Array(560, 640, 560, 632, 568, 632, 568, 628, 580, 628, 580, 616, 584, 616, 584, 612, 588, 612, 588, 608, 592, 608, 592, 600, 596, 600, 596, 596, 600, 596, 600, 588, 604, 588, 604, 584, 612, 584, 612, 580, 620, 580, 620, 572, 624, 572, 624, 560, 632, 560, 632, 556, 636, 556, 636, 548, 640, 548, 640, 544, 644, 544, 644, 536, 648, 536, 648, 532, 652, 532, 652, 528, 656, 528, 656, 524, 664, 524, 664, 520, 672, 520, 672, 512, 676, 512, 676, 504, 680, 504, 680, 500, 704, 500, 704, 496, 720, 496, 720, 492, 724, 492, 724, 488, 736, 488, 736, 492, 756, 492, 756, 496, 768, 496, 768, 524, 772, 524, 772, 560, 764, 560, 764, 580, 768, 580, 768, 584, 744, 584, 744, 588, 772, 588, 772, 600, 776, 600, 776, 608, 828, 608, 827, 604, 808, 604, 808, 592, 812, 592, 812, 596, 816, 596, 816, 600, 824, 600, 824, 596, 840, 596, 840, 600, 828, 600, 828, 604, 840, 604, 840, 640)
+
+[node name="Wall_CentreSouthCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(1056, 336, 1060, 336, 1060, 340, 1068, 340, 1068, 344, 1076, 344, 1076, 348, 1068, 348, 1068, 356, 1056, 356)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(980, 340, 976, 340, 976, 348, 956, 348, 956, 332, 960, 332, 960, 328, 968, 328, 968, 332, 972, 332, 972, 328, 976, 328, 976, 332, 980, 332)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(1084, 352, 1088, 352, 1088, 356)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(936, 372, 932, 384, 924, 384, 924, 388, 920, 388, 920, 384, 908, 384, 908, 392, 904, 392, 904, 404, 892, 404, 892, 400, 888, 400, 888, 404, 884, 404, 884, 408, 876, 408, 876, 412, 868, 412, 868, 416, 864, 416, 864, 420, 856, 420, 856, 440, 852, 440, 852, 504, 856, 504, 856, 492, 868, 492, 868, 500, 896, 500, 896, 508, 912, 508, 912, 516, 960, 516, 968, 508, 996, 508, 996, 500, 1016, 500, 1016, 492, 1024, 492, 1024, 484, 1036, 484, 1036, 476, 1048, 476, 1048, 468, 1056, 468, 1060, 452, 1088, 452, 1088, 536, 1080, 536, 1080, 532, 1076, 532, 1076, 536, 1068, 536, 1068, 532, 1072, 532, 1072, 528, 1076, 528, 1076, 524, 1080, 524, 1080, 508, 1048, 508, 1048, 512, 1004, 512, 1004, 516, 1000, 516, 1000, 520, 964, 520, 964, 524, 952, 524, 952, 520, 928, 520, 928, 528, 912, 528, 912, 536, 840, 536, 840, 420, 844, 420, 844, 412, 848, 412, 848, 408, 860, 408, 860, 400, 868, 400, 868, 396, 892, 396, 892, 392, 876, 392, 876, 388, 880, 388, 880, 384, 888, 384, 888, 380, 892, 380, 892, 376, 900, 376, 900, 372, 904, 372, 904, 368, 916, 368, 916, 364, 928, 364, 928, 360, 924, 360, 924, 356, 928, 356, 928, 352, 944, 352, 944, 360, 940, 360, 940, 364, 936, 364)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(1088, 620, 1072, 620, 1072, 616, 1068, 616, 1068, 612, 1060, 612, 1060, 604, 1056, 604, 1056, 592, 1048, 592, 1048, 548, 1060, 548, 1060, 540, 1072, 540, 1072, 572, 1088, 572)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(880, 596, 888, 596, 888, 600, 884, 600, 884, 604, 888, 604, 888, 608, 891, 608, 892, 604, 896, 604, 896, 608, 892, 608, 892, 612, 899, 612, 900, 608, 908, 608, 908, 604, 914.5, 604, 914.5, 612, 900, 612, 900, 616, 914.5, 616, 914.5, 640, 840, 640, 840, 604, 852, 604, 852, 600, 860, 600, 860, 592, 880, 592)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(916, 608, 928, 608, 928, 612, 932, 612, 932, 616, 928, 616, 928, 620, 944, 620, 944, 628, 952, 628, 952, 632, 968, 632, 968, 640, 914.5, 640, 914.5, 616, 927, 616, 927, 615, 928, 615, 928, 613, 927, 613, 927, 612, 914.5, 612, 914.5, 604, 916, 604)
+
+[node name="Poly_08" type="CollisionPolygon2D" parent="Collision/Walls/Wall_CentreSouthCliffs"]
+polygon = PackedVector2Array(864, 580, 872, 580, 872, 584, 880, 584, 880, 588, 860, 588, 860, 584, 864, 584)
+
+[node name="Wall_EastWaterfallCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_EastWaterfallCliffs"]
+polygon = PackedVector2Array(1436, 320, 1646, 320, 1646, 640, 1568, 640, 1568, 346, 1412, 346, 1412, 344, 1424, 344, 1424, 332, 1428, 332, 1428, 328, 1436, 328)
+
+[node name="Wall_SouthWestCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(75, 830, 232, 830, 232, 836, 272, 836, 272, 832, 240, 832, 240, 830, 250, 830, 250, 824, 256, 824, 256, 828, 260, 828, 260, 824, 264, 824, 264, 816, 268, 816, 268, 812, 272, 812, 272, 820, 284, 820, 284, 824, 292, 824, 292, 828, 284, 828, 284, 832, 296, 832, 296, 828, 312, 828, 312, 832, 316, 832, 316, 836, 296, 836, 296, 840, 316, 840, 316, 848, 320, 848, 320, 844, 324, 844, 324, 848, 336, 848, 336, 844, 338.5, 844, 338.5, 852, 320, 852, 320, 856, 338.5, 856, 338.5, 917, 24, 917, 24, 640, 75, 640)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(348, 848, 356, 848, 356, 852, 360, 852, 360, 856, 356, 856, 356, 860, 360, 860, 360, 864, 364, 864, 364, 868, 368, 868, 368, 872, 420, 872, 420, 917, 338.5, 917, 338.5, 856, 355, 856, 355, 855, 356, 855, 356, 853, 355, 853, 355, 852, 338.5, 852, 338.5, 844, 348, 844)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(250, 640, 288, 640, 288, 672, 280, 672, 280, 680, 272, 680, 272, 684, 268, 684, 268, 692, 250, 692)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(420, 796, 416, 796, 416, 800, 412, 800, 412, 816, 388, 816, 388, 808, 340, 808, 340, 804, 332, 804, 332, 800, 320, 800, 320, 744, 340, 744, 340, 728, 348, 728, 348, 720, 352, 720, 352, 716, 384, 716, 384, 712, 388, 712, 388, 704, 408, 704, 408, 700, 420, 700, 420, 708, 412, 708, 412, 716, 408, 716, 408, 724, 420, 724)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(420, 816, 416, 816, 416, 812, 420, 812)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(340, 652, 352, 652, 352, 664, 340, 664)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthWestCliffs"]
+polygon = PackedVector2Array(392, 864, 396, 864, 396, 868, 392, 868)
+
+[node name="Wall_SouthCrystalPit" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthCrystalPit"]
+polygon = PackedVector2Array(560, 640, 840, 640, 840, 917, 420, 917, 420, 872, 428, 872, 428, 848, 480, 848, 480, 844, 452, 844, 452, 840, 456, 840, 456, 836, 468, 836, 468, 832, 472, 832, 472, 796, 476, 796, 476, 756, 456, 756, 456, 772, 452, 772, 452, 780, 448, 780, 448, 796, 440, 796, 440, 808, 436, 808, 436, 824, 432, 824, 432, 836, 428, 836, 428, 840, 436, 840, 436, 836, 440, 836, 440, 832, 444, 832, 444, 824, 452, 824, 452, 836, 448, 836, 448, 844, 424, 844, 424, 824, 420, 824, 420, 808, 424, 808, 424, 804, 428, 804, 428, 796, 420, 796, 420, 724, 432, 724, 432, 720, 424, 720, 424, 716, 420, 716, 420, 696, 424, 696, 424, 692, 436, 692, 436, 688, 440, 688, 440, 692, 468, 692, 468, 688, 488, 688, 488, 684, 516, 684, 516, 668, 536, 668, 536, 664, 548, 664, 548, 652, 556, 652, 556, 648, 560, 648)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthCrystalPit"]
+polygon = PackedVector2Array(464, 812, 468, 812, 468, 820, 460, 820, 460, 816, 464, 816)
+
+[node name="Wall_ForestDoorCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_ForestDoorCliffs"]
+polygon = PackedVector2Array(840, 640, 968, 640, 968, 644, 984, 644, 984, 652, 1004, 652, 1004, 656, 1016, 656, 1016, 660, 1032, 660, 1032, 668, 1040, 668, 1040, 672, 1052, 672, 1052, 676, 1060, 676, 1060, 680, 1084, 680, 1084, 684, 1096, 684, 1096, 688, 1108, 688, 1108, 692, 1136, 692, 1136, 700, 1144, 700, 1144, 708, 1164, 708, 1164, 716, 1176, 716, 1176, 720, 1180, 720, 1180, 740, 1184, 740, 1184, 752, 1180, 752, 1180, 772, 1164, 772, 1164, 792, 1156, 792, 1156, 796, 1152, 796, 1152, 800, 1148, 800, 1148, 804, 1140, 804, 1140, 816, 1112, 816, 1112, 828, 1104, 828, 1104, 832, 1084, 832, 1084, 828, 1056, 828, 1056, 820, 1050, 820, 1050, 735, 885, 735, 885, 820, 904, 820, 904, 828, 908, 828, 908, 832, 912, 832, 912, 840, 904, 840, 904, 860, 900, 860, 900, 872, 904, 872, 904, 876, 908, 876, 908, 880, 900, 880, 900, 884, 940, 884, 940, 900, 944, 900, 944, 908, 956, 908, 956, 916, 960, 917, 840, 917)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_ForestDoorCliffs"]
+polygon = PackedVector2Array(1256, 646, 1260, 646, 1260, 688, 1244, 688, 1244, 664, 1252, 664, 1252, 660, 1256, 660)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_ForestDoorCliffs"]
+polygon = PackedVector2Array(1016, 917, 1020, 916, 1020, 908, 1024, 908, 1024, 904, 1028, 904, 1028, 896, 1032, 896, 1032, 892, 1044, 892, 1044, 888, 1052, 888, 1052, 884, 1060, 884, 1060, 876, 1068, 876, 1068, 880, 1064, 880, 1064, 884, 1088, 884, 1088, 880, 1080, 880, 1080, 876, 1092, 876, 1092, 868, 1100, 868, 1100, 864, 1144, 864, 1144, 860, 1132, 860, 1132, 856, 1136, 856, 1136, 840, 1148, 840, 1148, 844, 1144, 844, 1144, 848, 1156, 848, 1156, 844, 1164, 844, 1164, 840, 1168, 840, 1168, 836, 1172, 836, 1172, 832, 1196, 832, 1196, 820, 1200, 820, 1200, 816, 1212, 816, 1212, 812, 1232, 812, 1232, 800, 1240, 800, 1240, 796, 1260, 796, 1260, 917)
+
+[node name="Wall_SouthEastPoolCliffs" type="StaticBody2D" parent="Collision/Walls"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthEastPoolCliffs"]
+polygon = PackedVector2Array(1312, 675, 1324, 705, 1351, 732, 1379, 748, 1441, 758, 1488, 757, 1530.5, 725.55, 1530.5, 776, 1520, 776, 1520, 796, 1512, 796, 1512, 824, 1530.5, 824, 1530.5, 917, 1260, 917, 1260, 796, 1276, 796, 1276, 792, 1308, 792, 1308, 796, 1325, 796, 1325, 806, 1368, 806, 1368, 828, 1376, 828, 1376, 844, 1407, 844, 1407, 840, 1384, 840, 1384, 836, 1388, 836, 1388, 832, 1404, 832, 1404, 836, 1408, 836, 1408, 840, 1412, 840, 1412, 844, 1408, 844, 1408, 848, 1412, 848, 1412, 852, 1416, 852, 1416, 856, 1440, 856, 1440, 852, 1468, 852, 1468, 840, 1480, 840, 1480, 806, 1500, 806, 1500, 800, 1488, 800, 1488, 796, 1468, 796, 1468, 792, 1460, 792, 1460, 788, 1456, 788, 1456, 784, 1440, 784, 1440, 780, 1424, 780, 1424, 776, 1352, 776, 1352, 768, 1324, 768, 1324, 756, 1312, 756, 1312, 736, 1288, 736, 1288, 728, 1284, 728, 1284, 724, 1272, 724, 1272, 716, 1264, 716, 1264, 712, 1260, 712, 1260, 646, 1349, 646)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthEastPoolCliffs"]
+polygon = PackedVector2Array(1646, 917, 1530.5, 917, 1530.5, 824, 1544, 824, 1544, 816, 1548, 816, 1548, 788, 1544, 788, 1544, 776, 1530.5, 776, 1530.5, 725.55, 1538, 720, 1550, 697, 1531, 646, 1568, 646, 1568, 640, 1646, 640)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Walls/Wall_SouthEastPoolCliffs"]
+polygon = PackedVector2Array(1460, 844, 1464, 844, 1464, 848, 1460, 848)
+
+[node name="Rock_CentralCluster" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_CentralCluster"]
+polygon = PackedVector2Array(1056, 254, 1109, 254, 1109, 272, 1076, 272, 1076, 268, 1045, 268, 1045, 258, 1056, 258)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_CentralCluster"]
+polygon = PackedVector2Array(1048, 308, 1044, 308, 1044, 312, 1052, 312, 1052, 336, 1056, 336, 1056, 356, 1068, 356, 1068, 348, 1072, 348, 1072, 352, 1080, 352, 1080, 348, 1084, 348, 1084, 352, 1088, 356, 1092, 372, 1108, 372, 1112, 388, 1108, 388, 1108, 392, 1124, 392, 1124, 400, 1128, 400, 1128, 408, 1132, 408, 1132, 412, 1124, 412, 1120, 436, 1108, 436, 1104, 452, 1060, 452, 1056, 468, 1048, 468, 1048, 476, 1036, 476, 1036, 484, 1024, 484, 1024, 492, 1016, 492, 1016, 500, 996, 500, 996, 508, 968, 508, 960, 516, 912, 516, 912, 508, 896, 508, 896, 500, 868, 500, 868, 492, 856, 492, 856, 480, 864, 480, 864, 472, 876, 472, 876, 464, 888, 464, 888, 456, 892, 456, 892, 448, 896, 448, 896, 424, 900, 424, 900, 416, 904, 416, 904, 408, 912, 408, 912, 400, 920, 400, 920, 408, 928, 408, 928, 400, 932, 400, 932, 396, 928, 396, 928, 392, 936, 392, 936, 388, 932, 388, 932, 384, 936, 372, 940, 372, 940, 376, 944, 376, 944, 368, 948, 368, 948, 360, 952, 360, 952, 352, 980, 352, 980, 348, 976, 348, 976, 340, 980, 340, 980, 344, 984, 344, 984, 336, 988, 336, 988, 320, 992, 320, 992, 312, 1004, 312, 1004, 320, 1008, 320, 1008, 328, 1012, 328, 1012, 336, 1016, 336, 1016, 328, 1020, 328, 1020, 312, 1024, 312, 1024, 304, 1028, 304, 1028, 296, 1048, 296)
+
+[node name="Rock_NorthEastBoulder" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_NorthEastBoulder"]
+polygon = PackedVector2Array(1176, 172, 1304, 172, 1304, 180, 1308, 184, 1308, 228, 1328, 228, 1328, 232, 1356, 232, 1356, 228, 1372, 228, 1372, 236, 1384, 236, 1384, 298, 1365, 298, 1364, 302, 1361, 302, 1361, 306, 1353, 306, 1353, 310, 1349, 310, 1349, 314, 1341, 314, 1341, 318, 1325, 318, 1325, 322, 1321, 322, 1321, 326, 1317, 326, 1317, 330, 1301, 330, 1301, 334, 1281, 334, 1281, 338, 1273, 338, 1273, 342, 1217, 342, 1217, 346, 1211, 346, 1211, 342, 1203, 342, 1203, 338, 1191, 338, 1191, 334, 1183, 334, 1183, 330, 1171, 330, 1171, 326, 1151, 326, 1151, 322, 1147, 322, 1147, 318, 1143, 318, 1143, 302, 1140, 302, 1140, 288, 1144, 220, 1172, 220, 1172, 216, 1176, 216)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_NorthEastBoulder"]
+polygon = PackedVector2Array(1392, 364, 1384, 364, 1384, 362, 1387, 362, 1387, 360, 1392, 360)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_NorthEastBoulder"]
+polygon = PackedVector2Array(1336, 364, 1336, 362, 1351, 362, 1351, 360, 1369, 360, 1369, 362, 1372, 362, 1372, 364)
+
+[node name="Rock_TorchNookNorthWest" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorthWest"]
+polygon = PackedVector2Array(248.5, 88, 224, 88, 224, 100, 220, 100, 220, 132, 248, 132, 248, 144, 248.5, 144, 248.5, 172, 244, 172, 244, 176, 224, 176, 224, 144, 192, 144, 192, 208, 200, 208, 200, 228, 204, 228, 204, 244, 200, 244, 200, 268, 228, 268, 228, 252, 248.5, 252, 248.5, 274, 190, 274, 190, 84, 248.5, 84)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorthWest"]
+polygon = PackedVector2Array(252, 274, 248.5, 274, 248.5, 252, 252, 252)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorthWest"]
+polygon = PackedVector2Array(325, 164, 320, 164, 320, 116, 316, 116, 316, 112, 292, 112, 292, 132, 284, 132, 284, 156, 288, 156, 288, 172, 248.5, 172, 248.5, 144, 272, 144, 272, 120, 276, 120, 276, 88, 248.5, 88, 248.5, 84, 325, 84)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorthWest"]
+polygon = PackedVector2Array(325, 236, 324, 236, 324, 240, 320, 240, 320, 244, 308, 244, 308, 240, 304, 240, 304, 228, 324, 228, 324, 220, 325, 220)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorthWest"]
+polygon = PackedVector2Array(324, 274, 324, 272, 325, 272)
+
+[node name="Rock_TorchNookCrates" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(538.5, 400, 536, 400, 536, 404, 512, 404, 512, 400, 504, 400, 504, 384, 508, 384, 508, 380, 512, 380, 512, 376, 538.5, 376)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(524, 296, 538.5, 296, 538.5, 328, 536, 328, 536, 332, 538.5, 332, 538.5, 352, 500, 352, 500, 356, 478, 356, 478, 320, 480, 285, 480, 296, 484, 296, 484, 292, 488, 292, 488, 288, 492, 288, 492, 292, 500, 292, 500, 296, 520, 296, 520, 292, 516, 292, 516, 288, 512, 288, 512, 285, 524, 285)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(542.5, 324, 540, 324, 540, 328, 542.5, 328, 542.5, 400, 538.5, 400, 538.5, 376, 540, 376, 540, 352, 538.5, 352, 538.5, 332, 540, 332, 540, 329, 539, 329, 539, 328, 538.5, 328, 538.5, 296, 542.5, 296)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(556.5, 320, 544, 320, 544, 324, 556.5, 324, 556.5, 360, 552, 360, 552, 384, 556.5, 384, 556.5, 396, 552, 396, 552, 400, 542.5, 400, 542.5, 328, 544, 328, 544, 325, 543, 325, 543, 324, 542.5, 324, 542.5, 296, 556.5, 296)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(640, 288, 644, 288, 644, 292, 648, 292, 648, 304, 652, 304, 652, 312, 653, 312, 653, 444, 652, 448, 636, 448, 636, 436, 612, 436, 612, 432, 596, 432, 596, 428, 584, 428, 584, 424, 580, 424, 580, 420, 588, 420, 588, 416, 592, 416, 592, 412, 596, 412, 596, 408, 600, 408, 600, 412, 608, 412, 608, 408, 604, 408, 604, 392, 608, 392, 608, 384, 612, 384, 612, 376, 616, 376, 616, 372, 628, 372, 628, 368, 632, 368, 632, 360, 636, 360, 636, 348, 632, 348, 632, 340, 628, 340, 628, 336, 624, 336, 624, 344, 620, 344, 620, 348, 616, 348, 616, 352, 612, 352, 612, 336, 600, 336, 600, 328, 604, 328, 604, 324, 600, 324, 600, 320, 596, 320, 596, 316, 592, 316, 592, 352, 572, 352, 572, 356, 568, 356, 568, 360, 556.5, 360, 556.5, 324, 568, 324, 568, 320, 556.5, 320, 556.5, 296, 564, 296, 564, 288, 560, 288, 560, 285, 640, 285)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(564, 396, 556.5, 396, 556.5, 384, 564, 384)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(608, 356, 612, 356, 612, 372, 608, 372, 608, 380, 604, 380, 604, 384, 596, 384, 596, 364, 600, 364, 600, 360, 608, 360)
+
+[node name="Poly_08" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookCrates"]
+polygon = PackedVector2Array(592, 388, 600, 388, 600, 392, 592, 392)
+
+[node name="Rock_TorchNookNorth" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorth"]
+polygon = PackedVector2Array(924.5, 108, 916, 108, 916, 116, 912, 116, 912, 132, 916, 132, 916, 124, 920, 124, 920, 116, 924.5, 116, 924.5, 144, 920, 144, 920, 157, 905, 157, 905, 52, 924.5, 52)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookNorth"]
+polygon = PackedVector2Array(1065, 156, 1060, 156, 1060, 140, 1032, 140, 1032, 144, 1004, 144, 1004, 140, 984, 140, 984, 144, 980, 144, 980, 140, 952, 140, 952, 144, 948, 144, 948, 148, 952, 148, 952, 152, 956, 152, 956, 156, 960, 157, 944, 157, 944, 152, 940, 152, 940, 148, 928, 148, 928, 144, 924.5, 144, 924.5, 116, 928, 116, 928, 124, 936, 124, 936, 92, 932, 92, 932, 88, 928, 88, 928, 108, 924.5, 108, 924.5, 52, 1065, 52)
+
+[node name="Rock_MineArchNorthEast" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1418.5, 88, 1416, 88, 1416, 92, 1418.5, 92, 1418.5, 168, 1412, 168, 1412, 172, 1408, 172, 1408, 176, 1352, 176, 1352, 172, 1348, 172, 1348, 128, 1344, 128, 1344, 112, 1340, 112, 1340, 80, 1332, 80, 1332, 84, 1328, 84, 1328, 112, 1324, 112, 1324, 128, 1320, 128, 1320, 136, 1316, 136, 1316, 140, 1312, 140, 1312, 128, 1308, 128, 1308, 164, 1304, 164, 1304, 172, 1300, 172, 1300, 18, 1418.5, 18)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1430.5, 20, 1428, 20, 1428, 40, 1430.5, 40, 1430.5, 84, 1420, 84, 1420, 88, 1430.5, 88, 1430.5, 168, 1418.5, 168, 1418.5, 92, 1420, 92, 1420, 89, 1419, 89, 1419, 88, 1418.5, 88, 1418.5, 18, 1430.5, 18)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1442.5, 88, 1440, 88, 1440, 92, 1442.5, 92, 1442.5, 168, 1430.5, 168, 1430.5, 88, 1439, 88, 1439, 87, 1440, 87, 1440, 84, 1430.5, 84, 1430.5, 40, 1442.5, 40)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1442.5, 20, 1430.5, 20, 1430.5, 18, 1442.5, 18)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1446.5, 92, 1444, 92, 1444, 96, 1446.5, 96, 1446.5, 168, 1442.5, 168, 1442.5, 92, 1443, 92, 1443, 91, 1444, 91, 1444, 88, 1442.5, 88, 1442.5, 40, 1446.5, 40)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1446.5, 20, 1442.5, 20, 1442.5, 18, 1446.5, 18)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1450.5, 96, 1448, 96, 1448, 100, 1450.5, 100, 1450.5, 172, 1448, 172, 1448, 168, 1446.5, 168, 1446.5, 96, 1447, 96, 1447, 95, 1448, 95, 1448, 92, 1446.5, 92, 1446.5, 40, 1450.5, 40)
+
+[node name="Poly_08" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1450.5, 20, 1446.5, 20, 1446.5, 18, 1450.5, 18)
+
+[node name="Poly_09" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1464.5, 100, 1452, 100, 1452, 104, 1464.5, 104, 1464.5, 176, 1456, 176, 1456, 172, 1450.5, 172, 1450.5, 100, 1451, 100, 1451, 99, 1452, 99, 1452, 96, 1450.5, 96, 1450.5, 40, 1464.5, 40)
+
+[node name="Poly_10" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1464.5, 28, 1464, 28, 1464, 20, 1450.5, 20, 1450.5, 18, 1464.5, 18)
+
+[node name="Poly_11" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1482.5, 88, 1476, 88, 1476, 92, 1482.5, 92, 1482.5, 172, 1468, 172, 1468, 176, 1464.5, 176, 1464.5, 104, 1476, 104, 1476, 100, 1464.5, 100, 1464.5, 40, 1482.5, 40)
+
+[node name="Poly_12" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1482.5, 36, 1480, 36, 1480, 32, 1476, 32, 1476, 28, 1464.5, 28, 1464.5, 18, 1482.5, 18)
+
+[node name="Poly_13" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1568.5, 44, 1568, 44, 1568, 48, 1564, 48, 1564, 88, 1528, 88, 1528, 92, 1568.5, 92, 1568.5, 240, 1492, 240, 1492, 232, 1508, 232, 1507, 228, 1500, 228, 1500, 224, 1508, 224, 1508, 228, 1512, 228, 1512, 220, 1524, 220, 1524, 192, 1520, 192, 1520, 188, 1516, 188, 1516, 180, 1504, 180, 1504, 176, 1500, 176, 1500, 172, 1482.5, 172, 1482.5, 92, 1488, 92, 1488, 89, 1487, 89, 1487, 88, 1482.5, 88, 1482.5, 40, 1488, 40, 1488, 64, 1492, 64, 1492, 84, 1488, 84, 1488, 88, 1496, 88, 1496, 84, 1500, 84, 1500, 80, 1504, 80, 1504, 76, 1500, 76, 1500, 72, 1504, 72, 1504, 68, 1524, 67, 1524, 64, 1508, 64, 1508, 56, 1512, 56, 1512, 52, 1516, 52, 1516, 56, 1524, 56, 1524, 60, 1528, 60, 1528, 68, 1524, 68, 1524, 72, 1528, 72, 1528, 80, 1532, 80, 1532, 68, 1536, 68, 1536, 40, 1524, 40, 1524, 36, 1520, 36, 1520, 40, 1512, 40, 1512, 36, 1508, 36, 1508, 28, 1488, 28, 1488, 32, 1484, 32, 1484, 36, 1482.5, 36, 1482.5, 18, 1568.5, 18)
+
+[node name="Poly_14" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1615, 240, 1568.5, 240, 1568.5, 92, 1608, 92, 1608, 88, 1600, 88, 1600, 64, 1592, 64, 1592, 72, 1596, 72, 1596, 88, 1580, 88, 1580, 84, 1584, 84, 1584, 48, 1576, 48, 1576, 44, 1568.5, 44, 1568.5, 18, 1615, 18)
+
+[node name="Poly_15" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1304, 180, 1308, 180, 1308, 168, 1312, 168, 1312, 164, 1316, 164, 1316, 168, 1320, 168, 1320, 188, 1324, 188, 1324, 192, 1328, 192, 1328, 188, 1332, 188, 1332, 196, 1336, 196, 1336, 204, 1340, 204, 1340, 212, 1348, 212, 1348, 216, 1360, 216, 1360, 224, 1356, 224, 1356, 232, 1328, 232, 1328, 228, 1308, 228, 1308, 184)
+
+[node name="Poly_16" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_MineArchNorthEast"]
+polygon = PackedVector2Array(1436, 32, 1440, 32, 1440, 36, 1436, 36)
+
+[node name="Rock_TorchNookSouthWest" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookSouthWest"]
+polygon = PackedVector2Array(310.5, 544, 308, 544, 308, 548, 310.5, 548, 310.5, 608, 288, 608, 288, 615, 225, 615, 225, 500, 310.5, 500)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookSouthWest"]
+polygon = PackedVector2Array(316.5, 540, 312, 540, 312, 544, 316.5, 544, 316.5, 608, 310.5, 608, 310.5, 548, 312, 548, 312, 545, 311, 545, 311, 544, 310.5, 544, 310.5, 500, 316.5, 500)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookSouthWest"]
+polygon = PackedVector2Array(326.5, 536, 320, 536, 320, 540, 326.5, 540, 326.5, 608, 316.5, 608, 316.5, 544, 320, 544, 320, 541, 319, 541, 319, 540, 316.5, 540, 316.5, 500, 326.5, 500)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookSouthWest"]
+polygon = PackedVector2Array(336.5, 540, 332, 540, 332, 544, 336.5, 544, 336.5, 608, 326.5, 608, 326.5, 540, 331, 540, 331, 539, 332, 539, 332, 536, 326.5, 536, 326.5, 500, 336.5, 500)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookSouthWest"]
+polygon = PackedVector2Array(410, 615, 404, 615, 404, 612, 400, 612, 400, 608, 336.5, 608, 336.5, 544, 340, 544, 340, 540, 336.5, 540, 336.5, 500, 410, 500)
+
+[node name="Rock_TorchNookMineCart" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(88.5, 692, 76, 692, 76, 724, 88.5, 724, 88.5, 830, 75, 830, 75, 640, 88.5, 640)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(92, 736, 94.5, 736, 94.5, 740, 92, 740, 92, 744, 94.5, 744, 94.5, 830, 88.5, 830, 88.5, 724, 92, 724)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(94.5, 692, 88.5, 692, 88.5, 640, 94.5, 640)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(96, 740, 98.5, 740, 98.5, 744, 96, 744, 96, 748, 98.5, 748, 98.5, 830, 94.5, 830, 94.5, 744, 95, 744, 95, 743, 96, 743, 96, 741, 95, 741, 95, 740, 94.5, 740, 94.5, 736, 96, 736)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(98.5, 732, 96, 732, 96, 720, 98.5, 720)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(98.5, 704, 96, 704, 96, 692, 94.5, 692, 94.5, 640, 98.5, 640)
+
+[node name="Poly_07" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(114.5, 784, 112, 784, 112, 792, 108, 792, 108, 796, 112, 796, 112, 812, 114.5, 812, 114.5, 816, 112, 816, 112, 820, 114.5, 820, 114.5, 830, 98.5, 830, 98.5, 748, 100, 748, 100, 744, 98.5, 744, 98.5, 740, 100, 740, 100, 732, 98.5, 732, 98.5, 720, 100, 720, 100, 704, 98.5, 704, 98.5, 640, 114.5, 640)
+
+[node name="Poly_08" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(130.5, 820, 116, 820, 116, 824, 130.5, 824, 130.5, 830, 114.5, 830, 114.5, 820, 115, 820, 115, 819, 116, 819, 116, 816, 114.5, 816, 114.5, 812, 130.5, 812)
+
+[node name="Poly_09" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(130.5, 752, 116, 752, 116, 768, 120, 768, 120, 772, 124, 772, 124, 776, 130.5, 776, 130.5, 784, 128, 784, 128, 788, 116, 788, 116, 784, 114.5, 784, 114.5, 640, 130.5, 640)
+
+[node name="Poly_10" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(140, 804, 148, 804, 148, 816, 144, 816, 144, 820, 168, 820, 168, 824, 144, 824, 144, 828, 192, 828, 192, 824, 200, 824, 200, 828, 216, 828, 216, 824, 232, 824, 232, 830, 130.5, 830, 130.5, 824, 143, 824, 143, 823, 144, 823, 144, 821, 143, 821, 143, 820, 130.5, 820, 130.5, 812, 132, 812, 132, 800, 140, 800)
+
+[node name="Poly_11" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(132, 784, 130.5, 784, 130.5, 776, 132, 776)
+
+[node name="Poly_12" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(250, 692, 240, 692, 240, 696, 232, 696, 232, 692, 224, 692, 224, 696, 180, 696, 180, 668, 140, 668, 140, 712, 136, 712, 136, 716, 152, 716, 152, 712, 168, 712, 168, 720, 172, 720, 172, 728, 184, 728, 184, 740, 192, 740, 192, 752, 216, 752, 216, 764, 236, 764, 236, 776, 200, 776, 200, 784, 184, 784, 184, 776, 176, 776, 176, 756, 172, 756, 172, 752, 164, 752, 164, 744, 160, 744, 160, 736, 136, 736, 136, 740, 132, 740, 132, 752, 130.5, 752, 130.5, 640, 250, 640)
+
+[node name="Poly_13" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(240, 830, 240, 828, 244, 828, 244, 824, 250, 824, 250, 830)
+
+[node name="Poly_14" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(140, 756, 144, 756, 144, 760, 140, 760)
+
+[node name="Poly_15" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookMineCart"]
+polygon = PackedVector2Array(124, 792, 128, 792, 128, 796, 124, 796)
+
+[node name="Rock_TorchNookForestDoor" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookForestDoor"]
+polygon = PackedVector2Array(904, 820, 885, 820, 885, 735, 1050, 735, 1050, 820, 1048, 820, 1048, 808, 1040, 808, 1040, 804, 984, 804, 984, 808, 956, 808, 956, 812, 904, 812)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookForestDoor"]
+polygon = PackedVector2Array(932, 816, 936, 816, 936, 820, 932, 820)
+
+[node name="Rock_TorchNookPoolSide" type="StaticBody2D" parent="Collision/Rocks"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1233.5, 575, 1228, 575, 1228, 576, 1233.5, 576, 1233.5, 584, 1232, 584, 1232, 588, 1228, 588, 1228, 590, 1222, 590, 1222, 440, 1233.5, 440)
+
+[node name="Poly_02" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1266.5, 492, 1264, 492, 1264, 496, 1266.5, 496, 1266.5, 552, 1252, 552, 1252, 556, 1248, 556, 1248, 560, 1252, 560, 1252, 568, 1244, 568, 1244, 576, 1240, 576, 1240, 580, 1236, 580, 1236, 584, 1233.5, 584, 1233.5, 576, 1239, 576, 1239, 575, 1233.5, 575, 1233.5, 440, 1266.5, 440)
+
+[node name="Poly_03" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1280.5, 488, 1268, 488, 1268, 492, 1280.5, 492, 1280.5, 552, 1266.5, 552, 1266.5, 496, 1268, 496, 1268, 493, 1267, 493, 1267, 492, 1266.5, 492, 1266.5, 440, 1280.5, 440)
+
+[node name="Poly_04" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1294.5, 492, 1292, 492, 1292, 496, 1294.5, 496, 1294.5, 552, 1280.5, 552, 1280.5, 492, 1291, 492, 1291, 491, 1292, 491, 1292, 488, 1280.5, 488, 1280.5, 440, 1294.5, 440)
+
+[node name="Poly_05" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1308.5, 496, 1296, 496, 1296, 500, 1308.5, 500, 1308.5, 548, 1296, 548, 1296, 552, 1294.5, 552, 1294.5, 496, 1295, 496, 1295, 495, 1296, 495, 1296, 492, 1294.5, 492, 1294.5, 440, 1308.5, 440)
+
+[node name="Poly_06" type="CollisionPolygon2D" parent="Collision/Rocks/Rock_TorchNookPoolSide"]
+polygon = PackedVector2Array(1382, 590, 1348, 590, 1348, 584, 1352, 584, 1352, 580, 1360, 580, 1360, 588, 1364, 588, 1364, 572, 1368, 572, 1368, 568, 1356, 568, 1356, 560, 1344, 560, 1344, 548, 1308.5, 548, 1308.5, 500, 1320, 500, 1320, 496, 1308.5, 496, 1308.5, 440, 1382, 440)
+
+[node name="Water_Pool" type="StaticBody2D" parent="Collision/Water"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Water/Water_Pool"]
+polygon = PackedVector2Array(1447, 614, 1493, 614, 1511, 618, 1528, 634, 1531, 646, 1550, 697, 1538, 720, 1488, 757, 1441, 758, 1379, 748, 1351, 732, 1324, 705, 1312, 675, 1349, 646, 1410, 631, 1425, 616)
+
+[node name="Water_Fall" type="StaticBody2D" parent="Collision/Water"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Water/Water_Fall"]
+polygon = PackedVector2Array(1493, 614, 1447, 614, 1464, 541, 1479, 526, 1527, 497, 1529, 514, 1513, 520, 1494, 538, 1489, 576)
+
+[node name="Void_OuterRim" type="StaticBody2D" parent="Collision/Void"]
+
+[node name="Poly_01" type="CollisionPolygon2D" parent="Collision/Void/Void_OuterRim"]
+polygon = PackedVector2Array(24, 24, 24, 917, 960, 917, 960, 920, 968, 920, 968, 924, 972, 924, 972, 920, 976, 920, 976, 924, 980, 924, 980, 928, 976, 928, 976, 932, 8, 932, 8, 8, 1660, 8, 1660, 932, 1016, 932, 1016, 928, 1024, 928, 1024, 924, 1012, 924, 1012, 920, 1016, 920, 1016, 917, 1646, 917, 1646, 24, 1615, 24, 1615, 18, 1300, 18, 1300, 24)
+
+[node name="Spawn_from_entrance" type="Marker2D" parent="."]
+position = Vector2(1070, 858)
+
+[node name="Spawn_from_temple_stairs" type="Marker2D" parent="."]
+position = Vector2(600, 248)
+
+[node name="Spawn_default" type="Marker2D" parent="."]
+position = Vector2(1070, 858)
+
+[node name="Exit_0" type="Marker2D" parent="."]
+position = Vector2(999, 889)
+metadata/area = Rect2(972, 862, 54, 54)
+metadata/scene = "res://scenes/CaveEntrance.tscn"
+metadata/spawn = "from_interior"
+
+[node name="Exit_1" type="Marker2D" parent="."]
+position = Vector2(518, 177)
+metadata/area = Rect2(491, 150, 54, 54)
+metadata/scene = "res://scenes/TempleInterior.tscn"
+metadata/spawn = "from_cave_stairs"
+
+

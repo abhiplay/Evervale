@@ -1,7 +1,7 @@
 class_name DestinationMarker
 extends Node2D
-## The destination marker: a floating label over the way in to where the protagonist must go next. A green pin glows under
-## the name, and the marker bobs gently. It follows the current objective (the "destination" of its step in
+## The destination marker: a floating label over the way in to where the protagonist must go next. A gem pin (icon_map_pin.png) stands under
+## the name, its glow pulsing, and the marker bobs gently. It follows the current objective (the "destination" of its step in
 ## data/missions.json, named and placed in data/destinations.json), so it appears when an objective needs a place, moves
 ## when the next one does, and goes when the place is reached. Scenes add one each; a world-map marker is placed on the
 ## place's zone, and an interior marker at its door, or at the scene's gate when only the world map leads there.
@@ -14,7 +14,13 @@ const OUTLINE_COLOUR := Color(0.04, 0.03, 0.02, 0.95)
 const PLATE_COLOUR := Color(0.06, 0.05, 0.04, 0.55)
 const FONT_SIZE := 22
 ## The label sits this far above the way in, and the pin's glow pulses.
-const LABEL_HEIGHT := 64.0
+const LABEL_HEIGHT := 104.0
+const PIN_ART := "res://assets/ui/hud/Icons/icon_map_pin.png"
+## The pin is drawn at this scale of its 84x104 picture, its point standing on the way in (a little of the picture is glow below it).
+const PIN_SCALE := 0.8
+const PIN_POINT_INSET := 6.0
+## On the world map the pin's point stands this far above the place's name (which the map itself draws).
+const MAP_NAME_GAP := 22.0
 const BOB := 6.0
 const BOB_SECONDS := 1.3
 const PULSE_SECONDS := 1.6
@@ -25,6 +31,7 @@ var _label := ""
 var _base := Vector2.ZERO
 var _bob: Tween
 var _time := 0.0
+var _pin: Texture2D
 
 
 func _init(host: Node2D, on_map: bool) -> void:
@@ -36,6 +43,8 @@ func _init(host: Node2D, on_map: bool) -> void:
 
 
 func _ready() -> void:
+	if ResourceLoader.exists(PIN_ART):
+		_pin = load(PIN_ART) as Texture2D
 	HudEvents.objective_changed.connect(_on_objective_changed)
 	HudEvents.objective_cleared.connect(refresh)
 	refresh()
@@ -81,9 +90,15 @@ static func resolve(host: Node2D, on_map: bool, destination: String) -> Dictiona
 	if on_map:
 		if not entry.has("world"):
 			return {}
-		var zone = GameData.locations.get(entry.world, {}).get("zone", null)
+		var place: Dictionary = GameData.locations.get(entry.world, {})
+		var zone = place.get("zone", null)
 		if zone == null:
 			return {}
+		# The map already writes the place's name over its building, so the pin stands just above that name (its "label"
+		# point); with no label point it stands on the top of the zone.
+		var label = place.get("label", [])
+		if label is Array and label.size() == 2:
+			return {"position": Vector2(label[0], label[1] - MAP_NAME_GAP), "label": entry.name}
 		return {"position": Vector2(zone[0] + zone[2] / 2.0, zone[1]), "label": entry.name}
 	var entrance = _inside_entrance(host, entry, scene_id)
 	if entrance != null:
@@ -122,14 +137,19 @@ func _start_bobbing() -> void:
 
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_time * TAU / PULSE_SECONDS)
-	# The pin: a soft glow, the green capsule standing on the way in, and a small dot where it stands.
-	draw_circle(Vector2(0, -30), 22.0 + 4.0 * pulse, Color(PIN_GLOW, PIN_GLOW.a * (0.6 + 0.4 * pulse)))
-	draw_circle(Vector2(0, -44), 7.0, PIN_COLOUR)
-	draw_circle(Vector2(0, -16), 7.0, PIN_COLOUR)
-	draw_rect(Rect2(-7, -44, 14, 28), PIN_COLOUR)
-	draw_rect(Rect2(-2.5, -41, 3, 20), Color(1, 1, 1, 0.45))
+	# The pin: a soft pulsing glow behind the gem pin, whose point stands on the way in, and a small dot where it stands.
+	var pin_size := (_pin.get_size() if _pin != null else Vector2(84, 104)) * PIN_SCALE
+	var pin_rect := Rect2(Vector2(-pin_size.x / 2.0, -pin_size.y + PIN_POINT_INSET * PIN_SCALE), pin_size)
+	draw_circle(pin_rect.get_center() - Vector2(0, pin_size.y * 0.1), pin_size.x * (0.42 + 0.08 * pulse), Color(PIN_GLOW, PIN_GLOW.a * (0.5 + 0.5 * pulse)))
+	if _pin != null:
+		draw_texture_rect(_pin, pin_rect, false)
+	else:
+		draw_circle(Vector2(0, -30), 9.0, PIN_COLOUR)
 	draw_circle(Vector2.ZERO, 3.5, OUTLINE_COLOUR)
-	# The name, on a dark plate with an outline, so it reads over any background.
+	# The name, on a dark plate with an outline, so it reads over any background. Not on the world map: the map already
+	# writes every place's name, so a second one would repeat it.
+	if _on_map:
+		return
 	var font := ThemeDB.fallback_font
 	var width := font.get_string_size(_label, HORIZONTAL_ALIGNMENT_CENTER, -1, FONT_SIZE).x
 	var plate := Rect2(-width / 2.0 - 12.0, -LABEL_HEIGHT - FONT_SIZE, width + 24.0, FONT_SIZE + 14.0)

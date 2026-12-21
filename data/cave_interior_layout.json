@@ -1,0 +1,74 @@
+{
+	"_note": "Layout of the modular Hollow Cave interior (scripts/cave_interior_modular.gd). Pieces live in assets/environments/cave/modular/ (cut from the Figma 'Cave Interior' section). tests/bake_cave_modular.gd bakes the flat layers (void, dirt, rim ring, decals, light pools) to the picture and derives data/cave_modular_collision.json from the same file; cave_interior.gd places the props (y-sorted by foot), the water and the exits at run time. All numbers are picture pixels (1670x941). A prop's pos is its foot on the floor; solid [w,h] is a footprint w wide and h deep standing on pos.",
+	"image_size": [1670, 941],
+	"picture": "res://assets/environments/cave_interior_modular.png",
+	"collision": "res://data/cave_modular_collision.json",
+	"void_color": "#070504",
+	"vignette": 0.5,
+	"wall_margin": 3,
+	"ring": {"image": "cave_rim_ring_full.png", "pos": [125, 0], "scale": 0.92, "seal": 2, "mul": [0.85, 0.8, 0.85], "seeds": [[769, 276]], "cuts": [[310, 770, 110, 100]]},
+	"dirt": {"image": "floor_dirt_seamless.png", "scale": 0.6, "dilate": 22, "mul": [0.6, 0.52, 0.52]},
+	"floor_extra": [[335, 740, 70, 170]],
+	"open": [[335, 740, 70, 170]],
+	"blocked": [[1290, 520, 110, 82]],
+	"blocked_ellipses": [[1140, 686, 88, 46], [1345, 620, 66, 20]],
+	"decals": [
+		{"image": "flora_pond_stone_ring.png", "pos": [1140, 735], "scale": 0.42, "mul": [0.85, 0.85, 0.9]},
+		{"image": "flora_waterfall_a.png", "pos": [1345, 642], "scale": 0.42, "mul": [0.85, 0.85, 0.9]},
+		{"image": "mine_rail_segment.png", "pos": [520, 748], "scale": 0.28, "mul": [0.7, 0.62, 0.6]}
+	],
+	"fades": [{"rect": [300, 820, 140, 130], "start": 836, "feather": 26}],
+	"lights": [
+		{"pos": [700, 160], "radius": 120, "color": [255, 150, 60], "strength": 0.4},
+		{"pos": [1120, 175], "radius": 120, "color": [255, 150, 60], "strength": 0.4},
+		{"pos": [390, 575], "radius": 120, "color": [255, 150, 60], "strength": 0.4},
+		{"pos": [1230, 720], "radius": 130, "color": [255, 150, 60], "strength": 0.4},
+		{"pos": [1080, 395], "radius": 140, "color": [255, 160, 70], "strength": 0.45},
+		{"pos": [370, 800], "radius": 110, "color": [255, 160, 70], "strength": 0.5},
+		{"pos": [1330, 195], "radius": 100, "color": [60, 150, 255], "strength": 0.3},
+		{"pos": [480, 205], "radius": 100, "color": [160, 90, 255], "strength": 0.3}
+	],
+	"grades": {
+		"rock": [0.82, 0.76, 0.82],
+		"wood": [0.78, 0.7, 0.68],
+		"flora": [0.72, 0.78, 0.74],
+		"glow": [1.0, 1.0, 1.0]
+	},
+	"spawns": {
+		"default": [385, 770],
+		"from_entrance": [1280, 715],
+		"from_temple_stairs": [322, 664]
+	},
+	"exits": [
+		{"rect": [320, 830, 100, 90], "scene": "res://scenes/CaveEntrance.tscn", "spawn": "from_interior"},
+		{"rect": [296, 684, 50, 52], "scene": "res://scenes/TempleInterior.tscn", "spawn": "from_cave_stairs", "requires": "temple_stairs_open"}
+	],
+	"props": [
+		{"id": "gate", "image": "mine_timber_frame_lantern.png", "pos": [370, 850], "scale": 0.28, "grade": "wood"},
+		{"id": "crystal_purple", "image": "flora_crystal_purple.png", "pos": [480, 240], "scale": 0.28, "grade": "glow", "solid": [50, 12], "shadow": [80, 14]},
+		{"id": "crystal_blue", "image": "flora_crystal_blue.png", "pos": [1330, 235], "scale": 0.3, "grade": "glow", "solid": [50, 12], "shadow": [80, 14]},
+		{"id": "lantern_n", "image": "flora_lantern_brass.png", "pos": [700, 200], "scale": 0.3, "grade": "glow", "solid": [18, 8], "shadow": [34, 8]},
+		{"id": "lantern_ne", "image": "flora_lantern_brass.png", "pos": [1120, 215], "scale": 0.3, "grade": "glow", "solid": [18, 8], "shadow": [34, 8]},
+		{"id": "lantern_w", "image": "flora_lantern_brass.png", "pos": [390, 615], "scale": 0.3, "grade": "glow", "solid": [18, 8], "shadow": [34, 8]},
+		{"id": "lantern_pool", "image": "flora_lantern_brass.png", "pos": [1230, 760], "scale": 0.3, "grade": "glow", "solid": [18, 8], "shadow": [34, 8]},
+		{"id": "gallows", "image": "lit_gallows_lantern_post.png", "pos": [1080, 440], "scale": 0.27, "grade": "glow", "solid": [24, 10], "shadow": [60, 12]},
+		{"id": "spire_big", "image": "rock_13_spires_huge_single.png", "pos": [700, 410], "scale": 0.42, "grade": "rock", "solid": [84, 16], "shadow": [120, 22]},
+		{"id": "spire_trio", "image": "rock_22_spires_trio.png", "pos": [900, 330], "scale": 0.4, "grade": "rock", "solid": [72, 14], "shadow": [90, 16]},
+		{"id": "boulders_e", "image": "rock_18_boulders_moss.png", "pos": [1180, 370], "scale": 0.34, "grade": "rock", "solid": [44, 12], "shadow": [60, 12]},
+		{"id": "cart", "image": "mine_cart_gold.png", "pos": [590, 625], "scale": 0.22, "grade": "wood", "solid": [86, 14], "shadow": [96, 14]},
+		{"id": "crates", "image": "mine_crates_pair.png", "pos": [470, 640], "scale": 0.2, "grade": "wood", "solid": [88, 14], "shadow": [92, 14]},
+		{"id": "barrel", "image": "mine_barrel_large.png", "pos": [535, 600], "scale": 0.2, "grade": "wood", "solid": [34, 12], "shadow": [44, 10]},
+		{"id": "sack", "image": "mine_sack.png", "pos": [425, 665], "scale": 0.17, "grade": "wood", "solid": [30, 10], "shadow": [40, 10]},
+		{"id": "bush_pool", "image": "flora_bush_medium.png", "pos": [1030, 650], "scale": 0.24, "grade": "flora", "solid": [34, 8]},
+		{"id": "bush_ne", "image": "flora_bush_large.png", "pos": [1250, 280], "scale": 0.26, "grade": "flora", "solid": [48, 8]},
+		{"id": "plant_nw", "image": "flora_plant_a.png", "pos": [420, 275], "scale": 0.26, "grade": "flora"},
+		{"id": "leafy_c", "image": "flora_leafy_a.png", "pos": [620, 310], "scale": 0.3, "grade": "flora"}
+	],
+	"water": {
+		"shader": "res://shaders/cave_water.gdshader",
+		"z_index": -9,
+		"pond": {"mode": 0, "ellipse": [1140, 683, 52, 24], "params": {"wobble_px": 0.8, "caustic_strength": 0.3, "ring_centre": [1140, 688], "ring_speed": 0.2, "ring_radius": 40.0, "ring_width": 2.0, "ring_squash": 0.45, "ring_strength": 0.15, "glint_cell": 9.0, "glint_strength": 0.7}},
+		"fall_pool": {"mode": 0, "ellipse": [1345, 620, 66, 17], "params": {"wobble_px": 0.8, "caustic_strength": 0.25, "ring_centre": [1345, 609], "ring_speed": 0.25, "ring_radius": 45.0, "ring_width": 2.0, "ring_squash": 0.4, "ring_strength": 0.3, "glint_cell": 9.0, "glint_strength": 0.7}},
+		"fall": {"mode": 1, "polygon": [[1325, 562], [1335, 562], [1337, 584], [1349, 584], [1352, 552], [1360, 548], [1372, 552], [1372, 606], [1325, 606]], "params": {"flow_speed": 2.4, "strength": 0.5, "foam_y": 604.0, "foam_strength": 0.35, "fall_fade": [610, 598]}}
+	}
+}

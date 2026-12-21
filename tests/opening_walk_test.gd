@@ -52,7 +52,7 @@ func _sample(scene: Node) -> void:
 				continue
 			if walker.animations_path == "res://data/evelyn_animations.json":
 				_yard_evelyn = node.position
-			elif walker.animations_path == "res://data/oliver_animations.json":
+			elif walker.animations_path == "res://data/character_animations.json":  # Amelia is the companion now; Oliver is the player
 				_yard_oliver = node.position
 
 
@@ -82,7 +82,7 @@ func _initialize() -> void:
 	check(_min_gap >= 0.0, "the closest two figures get in the opening is %.1f px" % _min_gap)
 	check(_yard_player.distance_to(Vector2(748, 380)) < 12.0, "Amelia reaches the front door (%.1f px away)" % _yard_player.distance_to(Vector2(748, 380)))
 	check(_yard_evelyn.distance_to(Vector2(718, 380)) < 12.0, "Evelyn reaches her place by the door (%.1f px away)" % _yard_evelyn.distance_to(Vector2(718, 380)))
-	check(_yard_oliver.distance_to(Vector2(778, 380)) < 12.0, "Oliver reaches his place by the door (%.1f px away)" % _yard_oliver.distance_to(Vector2(778, 380)))
+	check(_yard_oliver.distance_to(Vector2(778, 380)) < 12.0, "The companion (Amelia) reaches her place by the door (%.1f px away)" % _yard_oliver.distance_to(Vector2(778, 380)))
 	# Freed figures leave the tree at the end of a frame, so give them a few frames to go.
 	for i in 3:
 		await process_frame

@@ -18,7 +18,7 @@ from pathlib import Path
 LAYOUTS = Path(r"C:\Users\USER37\AppData\Local\Temp\claude\580beaddd45035b4\706b6a2c-a895-48fd-8729-9870ac3d8642\scratchpad\layouts")
 BACKUPS = Path(r"C:\Users\USER37\AppData\Local\Temp\claude\580beaddd45035b4\706b6a2c-a895-48fd-8729-9870ac3d8642\scratchpad\scenes_before")
 SCENES = Path("scenes")
-SKIP = {"Forest", "TownSquare"}   # open in the Godot editor
+SKIP = {"Forest", "TownSquare", "WorldMap"}   # open in the Godot editor; the map's collision is its walk mask
 NL = "\n"
 
 
@@ -81,7 +81,6 @@ FURNITURE = {
 # Scenes whose solids are polygons (the file's "loops", in picture pixels) instead of rectangles.
 POLYGON_SOLIDS = {
     "Forest": "data/forest_collision_polygons.json",
-    "WorldMap": "data/world_map_collision_blocks.json",
 }
 ALPHA_MIN = 128          # a pixel is part of a piece at least this opaque (as the café tables)
 HULL_TOLERANCE_PX = 1.5  # simplification of each outline (as the café tables)

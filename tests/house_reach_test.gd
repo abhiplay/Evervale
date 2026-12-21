@@ -35,9 +35,9 @@ func _initialize() -> void:
 	await _check_floor("res://scenes/HomeFloor1.tscn", "home_floor1", save.state.world_state, want_map)
 	print("Upstairs")
 	await _check_floor("res://scenes/BedroomUpstairs.tscn", "bedroom_upstairs", save.state.world_state, want_map)
-	print("Ground floor, settled (after the box talk)")
+	print("Ground floor, settled (after the Our New Home talk)")
 	save.state.world_state["house_task"] = "done"
-	save.state.world_state["box_talk_done"] = true
+	save.state.cutscenes_viewed.append("CS-003")
 	await _check_settled(save.state.world_state)
 
 	print("")
@@ -78,7 +78,7 @@ func _check_settled(world: Dictionary) -> void:
 	root.add_child(scene)
 	for i in 3:
 		await process_frame
-	check(scene.settled, "the house is settled once the box talk is over")
+	check(scene.settled, "the house is settled once the Our New Home talk is over")
 	var grid := _walkable_grid(scene, world)
 	var starts: Array = []
 	for spawn_name in scene.SPAWNS:
@@ -88,7 +88,7 @@ func _check_settled(world: Dictionary) -> void:
 		check(_reached_spots(grid, reached, exit.rect.grow(24)) > 0, "the %s can be walked to" % exit.scene.get_file().get_basename())
 	check(_reached_spots(grid, reached, Rect2(Vector2(500, 790) - Vector2(60, 60), Vector2(120, 120))) > 0, "the radio can be walked up to")
 	check(_reached_spots(grid, reached, Rect2(985, 675, 325, 195)) > 0, "the kitchen can be walked into")
-	check(_reached_spots(grid, reached, Rect2(scene.SETTLED_SPOT - Vector2(8, 8), Vector2(16, 16))) > 0, "where Amelia stands after the box talk is reachable")
+	check(_reached_spots(grid, reached, Rect2(scene.SETTLED_SPOT - Vector2(8, 8), Vector2(16, 16))) > 0, "where the player stands after the Our New Home talk is reachable")
 	var pets: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/home_pets.json"))
 	for pet in pets.pets:
 		var spot := Vector2(pet.settled_pos[0], pet.settled_pos[1])

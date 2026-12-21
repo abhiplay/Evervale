@@ -1,0 +1,36 @@
+{
+  "_note": "A Name from the Past (EV-MQ-004): the three small favours for residents. Doing favours_needed of them proves Oliver is a neighbour (flag hale_path_done); the third stays available and is only a kindness. given_flag is set when the giver asks (their lines_when entry in data/people.json), done_flag when the favour is finished (the entry of the person or thing that finishes it). Each finished favour pays trust once: add_affinity(giver, trust), recorded in world_state.favours_paid before it is paid. world_state.favours_done counts the finished favours. scripts/favours.gd keeps these in step.",
+  "favours_needed": 2,
+  "favours": [
+    {
+      "id": "fav_message",
+      "title": "A note for Rose",
+      "giver": "henry_collins",
+      "given_flag": "fav_message_given",
+      "done_flag": "favour_fav_message_done",
+      "trust": 5,
+      "optional": false,
+      "where": "Henry in the Cafe asks; Rose in the Town Square receives the note"
+    },
+    {
+      "id": "fav_poster",
+      "title": "The lost-cat poster",
+      "giver": "rose_west",
+      "given_flag": "fav_poster_given",
+      "done_flag": "favour_fav_poster_done",
+      "trust": 5,
+      "optional": false,
+      "where": "Rose in the Town Square asks; the Townswoman in the Town Square owns the poster"
+    },
+    {
+      "id": "fav_lamp",
+      "title": "The flickering lamp",
+      "giver": "townsman_business",
+      "given_flag": "fav_lamp_given",
+      "done_flag": "favour_fav_lamp_done",
+      "trust": 5,
+      "optional": false,
+      "where": "The Townsman in the Town Square asks; the lamp post by the bench is the thing to inspect"
+    }
+  ]
+}

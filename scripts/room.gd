@@ -10,16 +10,6 @@ const ROOM_SCENES := {
 	"temple_courtyard": "res://scenes/TempleCourtyard.tscn",
 	"cave_interior": "res://scenes/CaveInterior.tscn",
 }
-## The dialogue box artwork (assets/ui/dialogue_box.png) and where things sit on it, in
-## artwork pixels: the text panel, and the centres of the play, skip and hide icons.
-const DIALOGUE_ART := "res://assets/ui/dialogue_box.png"
-const DIALOGUE_ART_SIZE := Vector2(1953, 586)
-const DIALOGUE_WIDTH := 740.0
-const TEXT_RECT := Rect2(0.275, 0.37, 0.62, 0.45)
-const BUTTON_PLAY := Vector2(1284, 537)
-const BUTTON_SKIP := Vector2(1391, 537)
-const BUTTON_HIDE := Vector2(1502, 537)
-const BUTTON_TOUCH_SIZE := 110.0
 const SPEED := 180.0
 const PLAYER_SCALE := 0.16
 const INTERACT_RADIUS := 64.0
@@ -41,10 +31,14 @@ var nearby_item: Dictionary = {}
 ## The exit the player arrived through. It stays off until the player steps away.
 var locked_exit := ""
 var transitioning := false
-var dialogue_lines: Array[String] = []
-var dialogue_open := false
-var dialogue_panel: Control
-var dialogue_label: Label
+## The conversation screen (SceneDialogue), shared with the other scenes.
+var scene_dialogue: SceneDialogue
+## True while a line is on screen.
+var dialogue_open: bool:
+	get:
+		return scene_dialogue != null and scene_dialogue.is_open
+## SceneDialogue looks for this to find the room it belongs to. Rooms have no scripted scenes.
+var scripted := false
 var _prompt_text := ""
 var fade: ColorRect
 var tv_glow: ColorRect
@@ -218,25 +212,22 @@ func _build_player() -> void:
 	shape.position = Vector2(0, -6)
 	player.add_child(shape)
 	sprite = CharacterSprite.new()
-	sprite.character_scale = PLAYER_SCALE
+	sprite.animations_path = PlayerCharacter.ANIMATIONS
+	sprite.character_scale = PLAYER_SCALE * PlayerCharacter.SIZE
 	player.add_child(sprite)
 	add_child(player)
 
-	camera = Camera2D.new()
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(data.size[0])
-	camera.limit_bottom = int(data.size[1])
-	player.add_child(camera)
+	camera = FitCamera.new(Vector2(data.size[0], data.size[1]))
+	add_child(camera)
 	camera.make_current()
 
 
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	_build_dialogue_box(layer)
+	scene_dialogue = SceneDialogue.new()
+	layer.add_child(scene_dialogue)
+	scene_dialogue.talk_changed.connect(func(is_open: bool): HudEvents.dialogue_changed.emit(is_open))
 	fade = ColorRect.new()
 	fade.color = Color.BLACK
 	fade.modulate.a = 0.0
@@ -301,8 +292,16 @@ func _physics_process(_delta: float) -> void:
 
 ## Moves the player with the given direction. Also used by the headless tests.
 func move_player(dir: Vector2) -> void:
-	player.velocity = dir * SPEED
-	player.move_and_slide()
+	# The walking pace setting (HudEvents.walk_multiplier) scales the speed. A fast step is made as several move_and_slide
+	# calls of about 3 px each, so the feet stop at a wall however fast he goes.
+	var pace := HudEvents.walk_multiplier()
+	var speed := SPEED * pace
+	var pieces := maxi(ceili(pace), 1)
+	for _i in pieces:
+		player.velocity = dir * speed / pieces
+		player.move_and_slide()
+	player.velocity = dir * speed
+	sprite.speed_scale = pace
 	sprite.update_movement(dir)
 
 
@@ -370,7 +369,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact"):
 		return
 	if dialogue_open:
-		_advance_dialogue()
+		scene_dialogue.advance()
 	elif not nearby_exit.is_empty() and not transitioning:
 		_go_through(nearby_exit)
 	elif not nearby_item.is_empty() and not transitioning:
@@ -412,85 +411,5 @@ func _go_through(opening: Dictionary) -> void:
 	get_tree().change_scene_to_file(ROOM_SCENES[opening.to_room])
 
 
-## The dialogue box: the artwork at the bottom of the screen, with the text laid over its
-## dark panel and invisible buttons over the play, skip and hide icons drawn into the artwork.
-func _build_dialogue_box(layer: CanvasLayer) -> void:
-	var view := get_viewport().get_visible_rect().size
-	var scale_factor := DIALOGUE_WIDTH / DIALOGUE_ART_SIZE.x
-	var box_size := DIALOGUE_ART_SIZE * scale_factor
-	dialogue_panel = Control.new()
-	dialogue_panel.visible = false
-	dialogue_panel.size = box_size
-	dialogue_panel.position = Vector2((view.x - box_size.x) / 2.0, view.y - box_size.y - 12.0)
-	layer.add_child(dialogue_panel)
-
-	var art := TextureRect.new()
-	art.texture = load(DIALOGUE_ART)
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_SCALE
-	art.size = box_size
-	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dialogue_panel.add_child(art)
-
-	dialogue_label = Label.new()
-	dialogue_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_label.add_theme_font_size_override("font_size", 16)
-	dialogue_label.add_theme_color_override("font_color", Color("#f3e3c3"))
-	dialogue_label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
-	dialogue_label.add_theme_constant_override("shadow_offset_x", 1)
-	dialogue_label.add_theme_constant_override("shadow_offset_y", 1)
-	dialogue_label.position = Vector2(TEXT_RECT.position.x * box_size.x, TEXT_RECT.position.y * box_size.y)
-	dialogue_label.size = Vector2(TEXT_RECT.size.x * box_size.x, TEXT_RECT.size.y * box_size.y)
-	dialogue_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dialogue_panel.add_child(dialogue_label)
-
-	_add_dialogue_button(BUTTON_PLAY, scale_factor, _advance_dialogue, DialogueIcon.Kind.PLAY)
-	_add_dialogue_button(BUTTON_SKIP, scale_factor, _skip_dialogue, DialogueIcon.Kind.SKIP)
-	_add_dialogue_button(BUTTON_HIDE, scale_factor, _toggle_dialogue_art, DialogueIcon.Kind.HIDE)
-
-
-func _add_dialogue_button(centre: Vector2, scale_factor: float, action: Callable, icon_kind: DialogueIcon.Kind) -> void:
-	var button := Button.new()
-	button.flat = true
-	var side := BUTTON_TOUCH_SIZE * scale_factor
-	button.size = Vector2(side, side)
-	button.position = centre * scale_factor - Vector2(side, side) / 2.0
-	button.focus_mode = Control.FOCUS_NONE
-	button.pressed.connect(action)
-	dialogue_panel.add_child(button)
-	var icon := DialogueIcon.new(icon_kind)
-	icon.size = Vector2(side, side)
-	button.add_child(icon)
-
-
-func _skip_dialogue() -> void:
-	if dialogue_open:
-		dialogue_lines.clear()
-		_advance_dialogue()
-
-
-func _toggle_dialogue_art() -> void:
-	# Hides the box so the scene can be seen; the dialogue stays open and E still advances it.
-	dialogue_label.visible = not dialogue_label.visible
-	dialogue_panel.modulate.a = 1.0 if dialogue_label.visible else 0.25
-
-
 func _show_dialogue(lines: Array) -> void:
-	dialogue_lines.clear()
-	for line in lines:
-		dialogue_lines.append(str(line))
-	dialogue_open = true
-	HudEvents.dialogue_changed.emit(true)
-	dialogue_panel.visible = true
-	dialogue_label.text = dialogue_lines[0]
-	dialogue_lines.remove_at(0)
-
-
-func _advance_dialogue() -> void:
-	if dialogue_lines.is_empty():
-		dialogue_open = false
-		dialogue_panel.visible = false
-		HudEvents.dialogue_changed.emit(false)
-		return
-	dialogue_label.text = dialogue_lines[0]
-	dialogue_lines.remove_at(0)
+	scene_dialogue.say("", lines)

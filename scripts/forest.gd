@@ -21,3 +21,9 @@ func _init() -> void:
 	HAS_DOOR = false
 	MAP_PLACE = "forest"
 	SCENE_ID = "forest"
+
+
+func _ready() -> void:
+	super()
+	add_child(load("res://scripts/forest_flowers.gd").new(self))  # the quest flowers (A Garden of Our Own)
+	add_child(load("res://scripts/coco_follower.gd").new(self))  # Coco follows Oliver while the quest is on

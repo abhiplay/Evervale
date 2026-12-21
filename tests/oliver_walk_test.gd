@@ -1,5 +1,5 @@
 extends SceneTree
-## Checks: Oliver's walk has all eight directions, each with eight frames, and his sprite plays the
+## Checks: Oliver's walk has all eight directions, each with eight frames of 300 x 667 and a standing pose, and his sprite plays the
 ## right direction. Run: Godot --headless --path . -s res://tests/oliver_walk_test.gd
 
 var failures: Array[String] = []
@@ -26,6 +26,8 @@ func _initialize() -> void:
 		check(sprite.sprite_frames.has_animation(n), "%s exists" % n)
 		if sprite.sprite_frames.has_animation(n):
 			check(sprite.sprite_frames.get_frame_count(n) == 8, "%s has eight frames" % n)
+			check(sprite.sprite_frames.get_frame_texture(n, 0).get_size() == Vector2(300, 667), "%s frames are 300 x 667" % n)
+			check(sprite.sprite_frames.has_animation(n + "_idle") and sprite.sprite_frames.get_frame_count(n + "_idle") == 1, "%s has a one-frame standing pose" % n)
 	sprite.update_movement(Vector2(0, 1))
 	check(sprite.animation == "walk_south", "walking down plays walk_south")
 	sprite.update_movement(Vector2(-1, -1).normalized())

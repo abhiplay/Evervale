@@ -6,17 +6,30 @@ extends CanvasLayer
 ## hide on the title screen. Autoloaded as Hud.
 
 const TITLE_SCENE := "res://scenes/StartScreen.tscn"
+const WORLD_MAP_SCENE := "res://scenes/WorldMap.tscn"
 const MARGIN := 14
+## Whether the top-right buttons and the bottom-left quick slots are shown. Off: the Esc menu replaces the buttons.
+const SHOW_CORNER_BUTTONS := false
+## Whether the place name and the Current Objective text (top left) are shown. Off: the Esc menu shows the objective.
+const SHOW_PLACE_AND_OBJECTIVE := false
 
 var location: LocationPanel
 var objective_panel: ObjectivePanel
 var navigation: NavigationBar
 var quick_slots: QuickItemSlots
+var _talk_open := false
 var prompt: InteractionPrompt
 var notifications: NotificationSystem
 var inventory: InventoryScreen
+var journal: Control
 var viewer: ItemViewer
+## The evidence photo the viewer is showing, "" when it shows none.
+var _photo_id := ""
 var floor_map: FloorMap
+var puzzle_screen: Control
+## The pause and navigation menu (pause_menu.gd), on its own layer that keeps running while the game is paused.
+var pause_menu: Control
+var _pause_layer: CanvasLayer
 var _corners: Control
 
 
@@ -50,6 +63,13 @@ func _ready() -> void:
 	_add_region(_corners, bottom_left)
 	bottom_left.add_child(_shrink_start(quick_slots))
 
+	# The corner buttons and the quick slots stay built (tests and their signals use them) but are not shown while exploring:
+	# the Esc menu holds Journal, Inventory, Map and Settings, and J and I still open the journal and the inventory.
+	top_right.visible = SHOW_CORNER_BUTTONS
+	bottom_left.visible = SHOW_CORNER_BUTTONS
+	# The place name and the Current Objective text are hidden too; the Esc menu's first page shows the objective.
+	top_left.visible = SHOW_PLACE_AND_OBJECTIVE
+
 	var bottom_centre := VBoxContainer.new()
 	bottom_centre.alignment = BoxContainer.ALIGNMENT_END
 	bottom_centre.add_theme_constant_override("separation", 8)
@@ -65,10 +85,21 @@ func _ready() -> void:
 	add_child(screens)
 	inventory = InventoryScreen.new()
 	screens.add_child(inventory)
+	journal = load("res://scripts/ui/journal_screen.gd").new()
+	screens.add_child(journal)
 	viewer = ItemViewer.new()
 	screens.add_child(viewer)
 	floor_map = FloorMap.new()
 	screens.add_child(floor_map)
+	puzzle_screen = load("res://scripts/ui/symbol_puzzle.gd").new()
+	screens.add_child(puzzle_screen)
+	# The pause menu has a layer of its own, above the screens, that runs while the tree is paused.
+	_pause_layer = CanvasLayer.new()
+	_pause_layer.layer = 22
+	_pause_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_pause_layer)
+	pause_menu = load("res://scripts/ui/pause_menu.gd").new()
+	_pause_layer.add_child(pause_menu)
 
 	HudEvents.location_changed.connect(_on_location_changed)
 	HudEvents.objective_changed.connect(objective_panel.show_objective)
@@ -79,6 +110,9 @@ func _ready() -> void:
 	HudEvents.screen_requested.connect(_on_screen_requested)
 	HudEvents.item_open_requested.connect(_open_item)
 	HudEvents.item_view_requested.connect(_view_item)
+	HudEvents.photo_view_requested.connect(_view_photo)
+	HudEvents.puzzle_requested.connect(puzzle_screen.show_puzzle)
+	viewer.point_examined.connect(_on_photo_point)
 	HudEvents.dialogue_changed.connect(_on_dialogue_changed)
 	HudEvents.places_changed.connect(objective_panel.show_places)
 	quick_slots.slot_activated.connect(_on_slot_activated)
@@ -89,14 +123,45 @@ func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	# The HUD steps aside while a conversation is on the full-screen stage.
 	_corners.visible = scene != null and scene.scene_file_path != TITLE_SCENE and not HudEvents.dialogue_stage
+	# The quick slots leave the screen on the world map, and while a talk box is up.
+	quick_slots.visible = not _talk_open and (scene == null or scene.scene_file_path != WORLD_MAP_SCENE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_I):
+	# Esc opens the pause menu when the game is free. A screen that is open has already closed on this Esc and handled it (they sit
+	# lower in the tree, so they see it first), so it never reaches here; the checks cover the rest. While the menu is open the
+	# tree is paused, so this is not called, and the menu handles Esc itself.
+	if event.is_action_pressed("ui_cancel"):
+		if _can_pause():
+			get_viewport().set_input_as_handled()
+			pause_menu.open()
 		return
-	if _corners.visible and not inventory.visible and not viewer.visible and not HudEvents.screen_open:
+	if not (event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_I, KEY_J]):
+		return
+	# Same rules for both hotkeys: nothing opens over a dialogue, a scripted scene or another screen. The journal closes
+	# itself on J (journal_screen.gd), so an open journal never reaches here.
+	if _corners.visible and not inventory.visible and not journal.visible and not viewer.visible and not HudEvents.screen_open:
 		get_viewport().set_input_as_handled()
-		inventory.show_inventory()
+		if event.keycode == KEY_I:
+			inventory.show_inventory()
+		else:
+			journal.show_journal()
+
+
+## The pause menu opens only over free play: not on the title screen, not over a dialogue, another screen, or a scripted scene.
+func _can_pause() -> bool:
+	if not _corners.visible or HudEvents.screen_open or HudEvents.dialogue_stage or _talk_open or pause_menu.is_open:
+		return false
+	if inventory.visible or journal.visible or viewer.visible or floor_map.visible or puzzle_screen.visible or _photo_id != "":
+		return false
+	var scene := get_tree().current_scene
+	if scene != null:
+		if scene.get("scripted") == true or scene.get("transitioning") == true:
+			return false
+		var talk = scene.get("scene_dialogue")
+		if talk != null and talk.is_open:
+			return false
+	return true
 
 
 ## Puts a container over the whole screen, inset by the margin, so its contents sit in one corner.
@@ -131,6 +196,8 @@ func _on_screen_requested(screen_id: String) -> void:
 	if screen_id == "inventory":
 		if not inventory.visible:
 			inventory.show_inventory()
+	elif screen_id == "journal":
+		_on_journal_requested()
 	elif screen_id == "map":
 		_on_map_requested()
 	else:
@@ -160,7 +227,7 @@ func _on_slot_activated(_slot_index: int) -> void:
 
 ## The quick slots leave the screen while a talk box is up, so they do not cover it.
 func _on_dialogue_changed(is_open: bool) -> void:
-	quick_slots.visible = not is_open
+	_talk_open = is_open
 
 
 ## Opening a box puts what is inside into the inventory, and takes the box out of it. The notice says what was added.
@@ -186,3 +253,38 @@ func _view_item(item_id: String) -> void:
 		viewer.show_item(entry)
 		await viewer.closed
 	HudEvents.screen_open = false
+
+
+## Opens the photo viewer on a discovered evidence photo (data/evidence.json): the photo, its back, its zoom points and its
+## text alternative. Looking at a zoom point examines it; closing the viewer examines the photo. A photo that is not
+## discovered, or one that is already on show, is ignored. The input hold it found is kept, so it works over the journal.
+func _view_photo(photo_id: String) -> void:
+	var record: Dictionary = GameData.evidence.get(photo_id, {})
+	if record.is_empty() or viewer.visible or _photo_id != "" or not SaveSystem.state.evidence.has(photo_id):
+		return
+	var item := record.duplicate()
+	item["type"] = "photo"
+	item["examined"] = SaveSystem.evidence_points(photo_id).duplicate()
+	var was_open := HudEvents.screen_open
+	HudEvents.screen_open = true
+	_photo_id = photo_id
+	viewer.show_item(item)
+	await viewer.closed
+	_photo_id = ""
+	SaveSystem.examine_evidence(photo_id)
+	HudEvents.screen_open = was_open
+	if journal.visible:
+		journal._focus_selected.call_deferred()
+
+
+func _on_photo_point(point_id: String) -> void:
+	if _photo_id != "":
+		SaveSystem.examine_evidence(_photo_id, point_id)
+
+
+## The Journal button: closes the journal if it is open, otherwise opens it unless another screen holds the game's input.
+func _on_journal_requested() -> void:
+	if journal.visible:
+		journal.hide_journal()
+	elif not HudEvents.screen_open and not viewer.visible:
+		journal.show_journal()

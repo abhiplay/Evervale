@@ -190,17 +190,17 @@ metadata/cutout = true
 [node name="Item_worktable" type="StaticBody2D" parent="." unique_id=773464188]
 
 [node name="Shape" type="CollisionPolygon2D" parent="Item_worktable" unique_id=1677829607]
-polygon = PackedVector2Array(336, 418, 372, 429, 438, 454, 441, 534, 437, 580, 394, 612, 362, 613, 296, 580, 293, 535, 296, 455, 304, 440, 320, 425)
+polygon = PackedVector2Array(349, 426, 379, 429, 381, 451, 438, 454, 441, 534, 437, 580, 410, 582, 399, 615, 356, 614, 352, 582, 296, 580, 293, 535, 296, 455, 305, 449, 336, 451)
 
 [node name="Item_shelf_upper" type="StaticBody2D" parent="." unique_id=1710691204]
 
 [node name="Shape" type="CollisionPolygon2D" parent="Item_shelf_upper" unique_id=950502627]
-polygon = PackedVector2Array(973, 480, 965, 484, 854, 497, 823, 497, 704, 483, 688, 443, 695, 367, 703, 356, 716, 349, 836, 306, 951, 338, 964, 346, 976, 358, 984, 372, 985, 435)
+polygon = PackedVector2Array(973, 480, 965, 484, 858, 477, 821, 479, 704, 483, 700, 443, 695, 367, 703, 356, 716, 349, 840, 360, 954, 355, 968, 361, 975, 372, 977, 384, 975, 435)
 
 [node name="Item_shelf_lower" type="StaticBody2D" parent="." unique_id=551414941]
 
 [node name="Shape" type="CollisionPolygon2D" parent="Item_shelf_lower" unique_id=1108220639]
-polygon = PackedVector2Array(982, 579, 963, 637, 716, 638, 711, 636, 697, 605, 693, 575, 706, 545, 736, 515, 752, 510, 823, 500, 918, 502, 938, 512, 967, 544, 975, 556)
+polygon = PackedVector2Array(982, 579, 963, 637, 716, 638, 711, 636, 697, 605, 693, 575, 706, 545, 724, 543, 749, 538, 812, 538, 917, 540, 950, 543, 967, 544, 975, 556)
 
 [node name="Item_fridge" type="StaticBody2D" parent="." unique_id=695774655]
 

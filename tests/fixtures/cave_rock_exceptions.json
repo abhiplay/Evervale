@@ -1,0 +1,22 @@
+{
+ "_note": "Hand-set polygons (picture pixels of assets/environments/cave_interior.webp) for the torch-lit rock walls of the torch nooks, which are warm brown like dirt and fool the colour test in tests/cave_floor_mask.gd. Each polygon covers the lit wall down to its base line (where the wall meets the dirt) and nothing below it.",
+ "rock": [
+  {"id": "gantry_beam_and_struts", "polygon": [[1340,40],[1490,40],[1490,100],[1440,110],[1400,125],[1372,130],[1340,110]]},
+  {"id": "gantry_post_left", "polygon": [[1370,100],[1392,100],[1392,178],[1368,178]]},
+  {"id": "gantry_post_right", "polygon": [[1452,80],[1472,80],[1474,158],[1450,158]]},
+  {"id": "nook_lantern_crates", "polygon": [[466,296],[592,296],[592,354],[470,356]]},
+  {"id": "nook_torch_north", "polygon": [[930,36],[1075,36],[1075,142],[1020,144],[940,142]]},
+  {"id": "nook_torch_west", "polygon": [[236,486],[445,486],[445,606],[380,610],[300,610],[240,606]]},
+  {"id": "wall_lantern_rails", "polygon": [[100,640],[140,640],[140,700],[142,740],[128,752],[100,760]]},
+  {"id": "nook_torch_south", "polygon": [[880,690],[1050,690],[1050,806],[1000,806],[960,812],[900,812],[895,830],[880,830]]},
+  {"id": "nook_torch_pool", "polygon": [[1228,420],[1385,420],[1385,538],[1345,546],[1300,552],[1262,552],[1232,556]]},
+  {"id": "nook_torch_northwest", "polygon": [[196,84],[322,84],[322,176],[290,186],[262,190],[236,196],[200,196]], "reason": "torch-lit rock wall and column above and left of the north-west torch (the temple-side loop): warm brown like dirt, not floor; the dirt starts about y 186-196"}
+ ],
+ "floor": [
+  {"id": "door_apron_and_band", "polygon": [[470,164],[572,164],[596,180],[622,198],[640,212],[540,212],[470,214],[456,194]]},
+  {"id": "neck_mouth_pebbles", "polygon": [[1034,244],[1064,244],[1066,262],[1075,278],[1070,296],[1040,296],[1030,286],[1030,262]]},
+  {"id": "dark_dirt_east_of_cluster", "polygon": [[1000,196],[1047,196],[1047,235],[1055,262],[1064,274],[1100,277],[1130,283],[1142,300],[1150,330],[1152,392],[1128,392],[1112,372],[1090,352],[1068,342],[1060,332],[1052,306],[1046,288],[1034,276],[1028,288],[1018,296],[1010,296],[1002,292],[1000,260]]},
+  {"id": "nw_loop_south_neck", "polygon": [[272,398],[300,398],[300,422],[316,425],[345,426],[345,436],[300,436],[272,436]], "reason": "shaded dirt where the north-west loop meets the crossroads, south of the crate nook: the 9x9 majority filter erodes it (dark, 12-18 px band between the plateau foot and the lower rock)"},
+  {"id": "nw_loop_east_neck", "polygon": [[440,210],[472,206],[490,206],[490,221],[472,224],[440,226]], "reason": "shaded dirt band (12-18 px) between the temple-side ledge steps and the crate-nook plateau that joins the north-west loop to the dirt in front of the temple door"}
+ ]
+}

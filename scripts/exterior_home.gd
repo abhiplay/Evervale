@@ -88,8 +88,10 @@ func _ready() -> void:
 	HudEvents.location_changed.emit(UiData.location_name(MAP_PLACE), UiData.chapter_title())
 	# The people of this scene (data/people.json).
 	add_child(ScenePeople.new(self))
-	# The destination of the current objective, when this scene is on the way to it.
-	add_child(DestinationMarker.new(self, false))
+	# The destination pin shows on the world map only (world_map.gd), not in the scenes, so no marker is added here.
+	if SCENE_ID == "exterior_home":
+		add_child(load("res://scripts/garden_quest.gd").new(self)) # A Garden of Our Own: plot, sockets, finale
+		add_child(load("res://scripts/coco_follower.gd").new(self)) # Coco follows Oliver while the quest is on
 	# Walking into a place can complete a mission (the café), and the objective follows the mission that is on now.
 	MissionTracker.update()
 
@@ -237,20 +239,15 @@ func _build_player() -> void:
 	player.add_child(CharacterSprite.feet_collider(PLAYER_SCALE))
 
 	sprite = CharacterSprite.new()
-	sprite.character_scale = PLAYER_SCALE
+	sprite.animations_path = PlayerCharacter.ANIMATIONS
+	sprite.character_scale = PLAYER_SCALE * PlayerCharacter.SIZE
 	player.add_child(sprite)
 	(_depth_root if DEPTH_SORTED else self).add_child(player)
 	click_walker = ClickWalker.new(player, Rect2(Vector2.ZERO, IMAGE_SIZE))
 	add_child(click_walker)
 
-	camera = Camera2D.new()
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 6.0
-	camera.limit_left = 0
-	camera.limit_top = 0
-	camera.limit_right = int(IMAGE_SIZE.x)
-	camera.limit_bottom = int(IMAGE_SIZE.y)
-	player.add_child(camera)
+	camera = FitCamera.new(IMAGE_SIZE)
+	add_child(camera)
 	camera.make_current()
 
 
@@ -383,8 +380,16 @@ func _physics_process(delta: float) -> void:
 
 ## Moves the player with the given direction. Also used by the headless tests.
 func move_player(dir: Vector2, _delta: float) -> void:
-	player.velocity = dir * PLAYER_SPEED
-	player.move_and_slide()
+	# The walking pace setting (HudEvents.walk_multiplier) scales the speed. A fast step is made in pieces of at most about
+	# 3 px (the whole step as several move_and_slide calls), so the feet stop at a wall however fast he goes.
+	var pace := HudEvents.walk_multiplier()
+	var speed := PLAYER_SPEED * pace
+	var pieces := maxi(ceili(pace), 1)
+	for _i in pieces:
+		player.velocity = dir * speed / pieces
+		player.move_and_slide()
+	player.velocity = dir * speed
+	sprite.speed_scale = pace
 	sprite.update_movement(dir)
 
 
@@ -434,6 +439,16 @@ func _click_blocked() -> bool:
 func click_target(point: Vector2) -> Dictionary:
 	var best := {}
 	var best_d := INF
+	# A click on a person's body (above their feet) picks that person before the foot points of anything nearer.
+	for item in interactables:
+		if not item.has("character"):
+			continue
+		var feet: Vector2 = item.pos
+		if Rect2(feet.x - 32.0, feet.y - 130.0, 64.0, 95.0).has_point(point) and point.distance_to(feet) < best_d:
+			best_d = point.distance_to(feet)
+			best = {"pos": feet, "interact": true}
+	if not best.is_empty():
+		return best
 	for item in interactables:
 		var pos: Vector2 = item.pos
 		var area := Rect2(pos.x - 50.0, pos.y - 130.0, 100.0, 160.0)
@@ -448,6 +463,11 @@ func click_target(point: Vector2) -> Dictionary:
 			var spot = child.click_target(point)
 			if spot != null:
 				return {"pos": spot, "interact": true}
+	# A click on a door aims for the middle of its rect, so stopping a few pixels short of the point (ClickWalker.arrive)
+	# still ends inside the rect, and the door opens.
+	for exit in EXITS:
+		if exit.rect.has_point(point):
+			return {"pos": Vector2(point.x, exit.rect.get_center().y), "interact": false}
 	return {"pos": point, "interact": false}
 
 

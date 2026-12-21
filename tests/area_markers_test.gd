@@ -63,11 +63,11 @@ func _initialize() -> void:
 	save.state.world_state["house_task"] = "done"
 	insp._refresh()
 	await process_frame
-	check(_marks(house) == 0, "once the look around is done, the marks go, and the board waits for the town")
+	check(_marks(house) == 0, "once the look around is done, the marks go")
 	save.state.completed_missions = ["M01", "M02", "M03"]
 	insp._refresh()
 	await process_frame
-	check(_marks(house) == 1 and house.has_node("Marker_plank"), "back from the café, only the loose board has a mark")
+	check(_marks(house) == 0 and not house.has_node("Marker_plank"), "and they stay gone later (the loose board was retired)")
 	house.get_parent().remove_child(house)
 	house.free()
 

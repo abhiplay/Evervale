@@ -1,15 +1,16 @@
 extends SceneTree
-## Checks that the character can walk the roads of the town map: a route exists from Home to
-## every place, and walking it actually reaches the place. Run:
-## Godot --headless --path . -s res://tests/map_walk_test.gd
+## Checks Oliver on the town map (assets/map/town_map.webp, roads in data/road_graph.json): a click walks him along the
+## shortest open road route, one frame at a time and never off the painted roads; a new click replaces the walk from where
+## he stands; he stops at the point chosen and shows a prompt at a place without going in; locked roads and places refuse;
+## his position is saved and restored; missions unlock places, a "!" marks the objective's place, and map events arrive once.
+## Run: Godot --headless --path . -s res://tests/map_walk_test.gd
 
-const CELL := 4.0
-const BODY := Vector2(18, 12)
+const SPEED_PER_FRAME := 180.0 / 60.0
 
 var failures: Array[String] = []
-var solids: Array[Rect2] = []
-var width := 1673
-var height := 940
+var save
+var roads: Image
+var prompts: Array[String] = []
 
 
 func check(condition: bool, message: String) -> void:
@@ -20,58 +21,184 @@ func check(condition: bool, message: String) -> void:
 
 func _initialize() -> void:
 	await process_frame
-	var save = root.get_node("/root/SaveSystem")
-	save.state = save.new_game_state()
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/world_map_collision.json"))
-	for s in parsed.solids:
-		var r: Array = s.rect
-		solids.append(Rect2(r[0], r[1], r[2], r[3]))
+	save = root.get_node("/root/SaveSystem")
+	roads = Image.load_from_file(ProjectSettings.globalize_path("res://assets/map/town_map_roads.png"))
+	root.get_node("/root/HudEvents").interaction_changed.connect(func(text: String): prompts.append(text))
+	_fresh()
+	var map = await _open()
 
-	var map = load("res://scenes/WorldMap.tscn").instantiate()
-	map.get_node("..") if false else null
-	root.add_child(map)
-	for i in 3:
-		await process_frame
+	print("The map")
+	check(map.has_node("Oliver") and map.has_node("RoadNavigation") and map.has_node("LocationTriggers") and map.has_node("WorldMapUI"), "Oliver, the road navigation, the location triggers and the UI are in the scene")
+	var located := 0
+	for location in root.get_node("/root/GameData").locations.values():
+		if location.get("zone") != null:
+			located += 1
+	check(map.zones.size() == located and located >= 14, "every place with a zone is on the map (%d)" % located)
+	check(map.get_node("LocationTriggers").get_child_count() == located, "and each has a gate trigger")
+	check(map.click_at(Vector2(800, 650)) == "ignored" and map.click_at(Vector2(320, 800)) == "ignored" and map.click_at(Vector2(700, 90)) == "ignored", "a click on the plaza, a building or the forest does nothing: only roads are clickable")
+	check(not map.is_walking(), "and he does not move")
+	check(map.click_at(Vector2(808, 712)) == "walking", "a click on a road walks")
+	map.route_points = PackedVector2Array()
+	check(map.here == "home" and not map.transitioning, "a new game puts Oliver at Home's entrance, without going in")
+	check(prompts.is_empty() or prompts.back() == "", "and no prompt asks for a key")
+	check(_on_road(map.player.position), "he stands on a road")
+	_close(map)
 
-	print("Routes from Home")
-	var start: Vector2 = _nearest_free(map.player.position, 30.0)
-	var reached := 0
-	var total := 0
+	print("Walking to a place")
+	_fresh()
+	save.state.completed_missions = ["M01"]
+	map = await _open()
+	var start: Vector2 = map.player.position
+	prompts.clear()
+	check(map.walk_to_place(map.zone_by_id("library")) == "walking" and map.is_walking(), "walking to the Library's gate starts a walk")
+	var always_on_road := true
+	var max_step := 0.0
+	var last: Vector2 = map.player.position
+	var frames := 0
+	while map.is_walking() and frames < 2000:
+		await physics_frame
+		frames += 1
+		max_step = maxf(max_step, map.player.position.distance_to(last))
+		last = map.player.position
+		if not _on_road(map.player.position):
+			always_on_road = false
+	check(not map.is_walking() and frames > 60, "he walks there over many frames (%d), not in one jump" % frames)
+	check(always_on_road, "and every step of the way is on a painted road")
+	check(max_step <= SPEED_PER_FRAME + 0.5, "never faster than his walking speed (%.1f px a frame)" % max_step)
+	check(map.player.position.distance_to(start) > 300.0, "he is well away from where he started")
+	check(map.here == "library", "he stopped at the Library's gate")
+	check(map.transitioning and save.state.current_location == "library" and save.state.pending_spawn == "from_map", "and goes in by himself on arriving, with no key to press")
+	check(save.state.map_position.is_empty(), "the map forgets where he stood, so he comes back at the gate")
+	_close(map)
+
+	print("Clicking terrain")
+	_fresh()
+	save.state.completed_missions = ["M01"]
+	map = await _open()
+	var forest_click := Vector2(700, 90)
+	check(map.click_at(forest_click) == "ignored" and map.walk_to(forest_click) == "walking", "a click on the forest does nothing, but asked to, the map finds the nearest road point")
+	check(map.target_point.distance_to(forest_click) > 20.0 and _on_road(map.target_point), "to a road point, not into the forest")
+	frames = 0
+	var stayed := true
+	while map.is_walking() and frames < 3000:
+		await physics_frame
+		frames += 1
+		if not _on_road(map.player.position):
+			stayed = false
+	check(stayed and not map.is_walking(), "he arrives and stayed on the roads")
+	check(map.player.position.distance_to(map.target_point) < 1.0, "exactly at the point chosen")
+	_close(map)
+
+	print("Changing the route while walking")
+	_fresh()
+	save.state.completed_missions = ["M01", "M02", "M03"]
+	map = await _open()
+	map.walk_to_place(map.zone_by_id("lighthouse"))
+	var first_target: Vector2 = map.target_point
+	for i in 90:
+		await physics_frame
+	var mid: Vector2 = map.player.position
+	check(map.is_walking() and mid.distance_to(start) > 50.0, "he is on his way to the Lighthouse")
+	check(map.walk_to_place(map.zone_by_id("greenhouse")) == "walking" and map.target_point != first_target, "a new click chooses a new target while he walks")
+	check(map.route_points[0].distance_to(mid) < 2.0, "the new route starts from where he stands, with no jump back")
+	last = map.player.position
+	max_step = 0.0
+	frames = 0
+	while map.is_walking() and frames < 3000:
+		await physics_frame
+		frames += 1
+		max_step = maxf(max_step, map.player.position.distance_to(last))
+		last = map.player.position
+	check(map.here == "greenhouse" and max_step <= SPEED_PER_FRAME + 0.5, "he ends at the new place, never teleporting (%.1f px a frame at most)" % max_step)
+	_close(map)
+
+	print("Nothing is locked on the new map")
+	_fresh()
+	map = await _open()
+	var any_locked := false
 	for zone in map.zones:
-		if zone.id == "home":
-			continue
-		total += 1
-		var z: Array = zone.zone
-		var target := _nearest_free_in(Rect2(z[0], z[1], z[2], z[3]))
-		var path := _route(start, target)
-		if path.is_empty():
-			print("  ... no road route to %s" % zone.name)
-			continue
-		reached += 1
-	check(reached == total, "every place on the map has a road route from Home (%d of %d)" % [reached, total])
+		if not map.is_unlocked(zone.id):
+			any_locked = true
+	check(not any_locked, "every place is open from the start")
+	var shut_roads := 0
+	for i in map.road_graph.edges.size():
+		if not map.road_graph.edge_open(i):
+			shut_roads += 1
+	check(shut_roads == 0, "and every road")
+	for id in ["town_square", "library", "college", "lake", "lighthouse", "beach", "viewpoint", "farm", "greenhouse", "riverbank", "residential", "forest", "forest_cabin"]:
+		check(map.walk_to_place(map.zone_by_id(id)) in ["walking", "here"], "walking to the gate of %s works" % id)
+		map.route_points = PackedVector2Array()
+	_close(map)
 
-	print("Walking the road to the Library")
-	map.locked_zone = ""
-	map.player.position = start
-	var library_zone: Dictionary = {}
-	for zone in map.zones:
-		if zone.id == "library":
-			library_zone = zone
-	var lz: Array = library_zone.zone
-	var target_lib := _nearest_free_in(Rect2(lz[0], lz[1], lz[2], lz[3]))
-	var path_lib := _route(start, target_lib)
-	var entered := ""
-	for step in path_lib:
-		var guard := 0
-		while map.player.position.distance_to(step) > 6.0 and guard < 240:
-			map.move_player((step - map.player.position).normalized())
-			await process_frame
-			guard += 1
-		if map.locked_zone == "library":
-			entered = "library"
-			break
-	check(entered == "library" or Rect2(lz[0], lz[1], lz[2], lz[3]).grow(4).has_point(map.player.position),
-		"walking the road reaches the Library")
+	print("Locks still work when the data asks for them")
+	_fresh()
+	map = await _open()
+	map.zone_by_id("town_square").unlock_when = ["mission_complete:M01"]
+	check(not map.is_unlocked("town_square"), "a place with unlock_when stays locked until the mission is done")
+	check(map.enter_place(map.zone_by_id("town_square")) == "locked" and not map.transitioning, "it cannot be entered at its gate")
+	check(map.message_label.visible and map.message_label.text.contains("not open"), "and says it is not open yet")
+	save.state.completed_missions = ["M01"]
+	check(map.is_unlocked("town_square"), "and it opens once the mission is done")
+	map.road_graph._apply_lock({"id": "test_gate", "near": [1160, 200], "unlock_when": ["flag:test_gate_open"]})
+	map.message_label.visible = false
+	check(map.walk_to(Vector2(1160, 200)) == "locked" and not map.is_walking(), "a click on a locked road does not walk")
+	check(map.message_label.visible and map.message_label.text == "This path is not accessible yet.", "and says the path is not accessible yet")
+	save.state.world_state["test_gate_open"] = true
+	check(map.walk_to(Vector2(1160, 200)) == "walking", "the road opens when its flag is set")
+	_close(map)
+
+	print("Places that cannot be entered")
+	_fresh()
+	map = await _open()
+	check(map.enter_place(map.zone_by_id("lake")) == "unbuilt" and not map.transitioning, "an open place with no scene says it is not built yet (Lake)")
+	check(map.enter_place(map.zone_by_id("forest")) == "went", "a built place goes (the Forest)")
+	_close(map)
+	print("Saving his place")
+	_fresh()
+	save.state.completed_missions = ["M01"]
+	map = await _open()
+	map.walk_to_place(map.zone_by_id("town_square"))
+	var half := 0
+	while map.is_walking() and half < 60:
+		await physics_frame
+		half += 1
+	var stopped: Vector2 = map.player.position
+	_close(map)
+	check(save.state.map_position.size() == 2 and Vector2(save.state.map_position[0], save.state.map_position[1]).distance_to(stopped) < 0.2, "leaving the map in mid-walk saves where he was")
+	map = await _open()
+	check(map.player.position.distance_to(stopped) < 1.0 and not map.is_walking(), "reopening the map puts him back there, standing")
+	_close(map)
+
+	print("Story markers")
+	_fresh()
+	map = await _open()
+	check(map.marked.is_empty(), "no objective names a place during the opening, so there is no marker")
+	_close(map)
+	_fresh()
+	save.state.completed_missions = ["M01"]
+	map = await _open()
+	check(map.marked == ["town_square"], "Meet the neighbours puts a marker on the Town Square (%s)" % str(map.marked))
+	_close(map)
+	_fresh()
+	save.state.completed_missions = ["M01", "M02"]
+	map = await _open()
+	check(map.marked == ["town_square"], "the Cafe objective marks the Town Square, where the cafe is (%s)" % str(map.marked))
+	_close(map)
+
+	print("Map events")
+	_fresh()
+	map = await _open()
+	check(save.state.world_state.get("map_events_seen", []).is_empty(), "no message before the move-in is done")
+	_close(map)
+	_fresh()
+	save.state.completed_missions = ["M01"]
+	map = await _open()
+	check(save.state.world_state.map_events_seen == ["evelyn_welcome"], "a message from Evelyn arrives once A New Beginning is done")
+	check(save.state.world_state.messages.size() == 1, "and it is kept in the message log")
+	_close(map)
+	map = await _open()
+	check(save.state.world_state.messages.size() == 1, "opening the map again does not repeat it")
+	_close(map)
 
 	print("")
 	if failures.is_empty():
@@ -81,77 +208,34 @@ func _initialize() -> void:
 	quit(0 if failures.is_empty() else 1)
 
 
-## The closest standable point to p, searched outwards up to max_radius.
-func _nearest_free(p: Vector2, max_radius: float) -> Vector2:
-	if _free(p):
-		return p
-	for r in range(1, int(max_radius) + 1):
-		for a in 16:
-			var q := p + Vector2(cos(a * TAU / 16.0), sin(a * TAU / 16.0)) * r
-			if _free(q):
-				return q
-	return p
+func _fresh() -> void:
+	save.state = save.new_game_state()
+	save.state.current_location = "home"
 
 
-## The standable point in a zone closest to its centre.
-func _nearest_free_in(zone: Rect2) -> Vector2:
-	var centre := zone.get_center()
-	var best := centre
-	var best_d := INF
-	var y := zone.position.y
-	while y <= zone.end.y:
-		var x := zone.position.x
-		while x <= zone.end.x:
-			var q := Vector2(x, y)
-			if _free(q) and q.distance_to(centre) < best_d:
-				best = q
-				best_d = q.distance_to(centre)
-			x += 2.0
-		y += 2.0
-	return best
+func _open() -> Node:
+	var map: Node = load("res://scenes/WorldMap.tscn").instantiate()
+	root.add_child(map)
+	current_scene = map
+	for i in 3:
+		await physics_frame
+	return map
 
 
-func _free(feet: Vector2) -> bool:
-	var body := Rect2(feet.x - BODY.x / 2.0, feet.y - BODY.y, BODY.x, BODY.y).grow(-0.5)
-	if body.position.x < 0 or body.position.y < 0 or body.end.x > width or body.end.y > height:
-		return false
-	for solid in solids:
-		if body.intersects(solid):
-			return false
-	return true
+## Frees the map before its fade finishes, so the test stays on the map instead of changing scene.
+func _close(map) -> void:
+	if is_instance_valid(map):
+		map.get_parent().remove_child(map)
+		map.free()
+	current_scene = null
 
 
-## Breadth-first search over the walkable cells. Returns a list of feet positions.
-func _route(from: Vector2, to: Vector2) -> Array:
-	var cw := int(width / CELL)
-	var ch := int(height / CELL)
-	var start := Vector2i(int(from.x / CELL), int(from.y / CELL))
-	var goal := Vector2i(int(to.x / CELL), int(to.y / CELL))
-	var prev := {}
-	var queue: Array[Vector2i] = [start]
-	prev[start] = start
-	var found := false
-	var head := 0
-	while head < queue.size():
-		var c: Vector2i = queue[head]
-		head += 1
-		if c == goal:
-			found = true
-			break
-		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-			var n: Vector2i = c + d
-			if n.x < 0 or n.y < 0 or n.x >= cw or n.y >= ch or prev.has(n):
-				continue
-			if not _free(Vector2(n.x * CELL + CELL / 2.0, n.y * CELL + CELL / 2.0)):
-				continue
-			prev[n] = c
-			queue.append(n)
-	if not found:
-		return []
-	var out: Array = []
-	var cur := goal
-	while cur != start:
-		out.append(Vector2(cur.x * CELL + CELL / 2.0, cur.y * CELL + CELL / 2.0))
-		cur = prev[cur]
-	out.reverse()
-	return out
+## True when the point is on a painted road (or within a few pixels of one: the painted stripes on crossings are black).
+func _on_road(p: Vector2) -> bool:
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var x := int(p.x) + dx
+			var y := int(p.y) + dy
+			if x >= 0 and y >= 0 and x < roads.get_width() and y < roads.get_height() and roads.get_pixel(x, y).r > 0.5:
+				return true
+	return false

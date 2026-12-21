@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://b3l7j3ss0t1y2"]
+
+[ext_resource type="Script" uid="uid://uxogl54kt8nk" path="res://scripts/library_room.gd" id="1_script"]
+
+[node name="LibraryReception" type="Node2D" unique_id=248985289]
+script = ExtResource("1_script")
+room_id = "library_reception"

@@ -29,7 +29,7 @@ func _initialize() -> void:
 	cave.set_physics_process(false)
 
 	print("Before the event")
-	walk_to(cave, Vector2(330, 715))
+	walk_to(cave, Vector2(518, 177))
 	check(not cave.transitioning, "the hidden path does not open before the event")
 	cave.get_parent().remove_child(cave)
 	cave.free()
@@ -41,7 +41,7 @@ func _initialize() -> void:
 	for i in 3:
 		await process_frame
 	cave.set_physics_process(false)
-	walk_to(cave, Vector2(330, 715))
+	walk_to(cave, Vector2(518, 177))
 	check(cave.transitioning, "after the event, walking up the hidden path goes to the temple")
 	cave.get_parent().remove_child(cave)
 	cave.free()

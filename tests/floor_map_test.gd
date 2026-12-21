@@ -29,12 +29,12 @@ func _initialize() -> void:
 	check(PLAN.room_id_for_scene("home_floor1") == "ground_floor", "the ground floor is the home plan's ground floor room")
 	check(PLAN.is_indoor("cafe") and PLAN.is_indoor("bookstore") and PLAN.is_indoor("florist"), "the café, bookshop and florist have plans")
 	check(not PLAN.is_indoor("exterior_home") and not PLAN.is_indoor("town_square") and not PLAN.is_indoor("world_map"), "outdoor scenes have no plan")
-	var no_locks := true
+	var only_library_locks := true
 	for plan_id in data.plans:
 		for room in data.plans[plan_id].rooms:
-			if room.get("locked", false):
-				no_locks = false
-	check(no_locks, "no room is locked yet (the locks come with the tricks and events)")
+			if room.get("locked", false) and plan_id != "library":
+				only_library_locks = false
+	check(only_library_locks, "only the library has locked rooms (the house's locks come with the tricks and events)")
 
 	print("Every room is a real scene, and every link is to its own plan")
 	for plan_id in data.plans:
@@ -43,7 +43,8 @@ func _initialize() -> void:
 		for room in plan.rooms:
 			room_ids.append(room.id)
 			var scene = load(_scene_path(room.scene)).instantiate()
-			check(scene.get("SCENE_ID") == room.scene, "%s: %s is the scene %s" % [plan_id, room.id, room.scene])
+			var scene_id = scene.get("room_id") if scene.get("room_id") else scene.get("SCENE_ID")
+			check(scene_id == room.scene, "%s: %s is the scene %s" % [plan_id, room.id, room.scene])
 			scene.free()
 		for link in plan.links:
 			check(link.from in room_ids and (link.to == "outside" or link.to in room_ids), "%s: a link from %s goes to a room of the plan or outside" % [plan_id, link.from])
@@ -72,5 +73,7 @@ func _scene_path(scene_id: String) -> String:
 	var names := {
 		"home_floor1": "HomeFloor1", "bedroom_upstairs": "BedroomUpstairs", "cafe": "Cafe",
 		"bookstore": "Bookstore", "florist": "Florist",
+		"library_reception": "LibraryReception", "library_main_hall": "LibraryMainHall", "library_right_wing": "LibraryRightWing",
+		"library_balcony": "LibraryBalcony", "library_restricted": "LibraryRestricted",
 	}
 	return "res://scenes/%s.tscn" % names[scene_id]

@@ -1,0 +1,30 @@
+{
+  "id": "W10",
+  "name": "Ancient Watchpoint",
+  "picture": "res://assets/environments/woodland/W10-ancient-watchpoint.png",
+  "default_spawn": "from_W08",
+  "spawns": {
+    "from_W06": [90, 372],
+    "from_W11": [1570, 390],
+    "from_W08": [830, 860]
+  },
+  "walkable": [
+    [[0,342],[200,372],[400,386],[520,380],[600,360],[640,350],[640,395],[600,395],[555,392],[520,430],[400,442],[200,432],[0,400]],
+    [[600,362],[650,340],[740,304],[850,290],[960,304],[1000,342],[1036,386],[1110,388],[1110,420],[1036,420],[1000,430],[1000,520],[920,545],[852,550],[852,590],[805,590],[805,548],[775,530],[740,530],[700,530],[650,512],[646,395],[600,395]],
+    [[805,560],[852,560],[852,700],[852,941],[805,941],[805,700]],
+    [[1100,396],[1180,410],[1300,392],[1450,372],[1672,342],[1672,408],[1500,425],[1380,433],[1300,446],[1230,450],[1180,445],[1100,452]]
+  ],
+  "exits": [
+    { "id": "W10_to_W06", "to": "W06", "spawn": "from_W10", "rect": [0, 346, 22, 50], "requires": "woodland_deep_open", "blocked_message": "The trail back is overgrown. The way on is not clear yet." },
+    { "id": "W10_to_W11", "to": "W11", "spawn": "from_W10", "rect": [1650, 346, 22, 56], "requires": "woodland_boulders_cleared", "blocked_message": "The trail is choked with mossy boulders and tangled roots further on. I would need a tool to shift them." },
+    { "id": "W10_to_W08", "to": "W08", "spawn": "from_W10", "rect": [805, 918, 47, 23] }
+  ],
+  "blockers": [
+    { "id": "W10_boulder_pile", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w10_boulder_pile_blocked.png", "pos": [1530,465.8], "width": 287.7}, "exit": "W10_to_W11", "polygon": [[1560,330],[1672,330],[1672,420],[1560,420]], "requires": "woodland_boulders_cleared", "message": "Mossy boulders and tangled roots choke the trail ahead. I would need a miner's tool." }
+  ],
+  "interactables": [
+    { "id": "W10_stones", "pos": [850, 420], "label": "Standing stones", "lines": ["A ring of weathered standing stones, half swallowed by moss. Whoever set them here wanted a view in every direction."] },
+    { "id": "W10_wall", "pos": [760, 500], "label": "Low stone wall", "lines": ["Broken stretches of a low wall curve between the stones."] },
+    { "id": "W10_east_trail", "pos": [1450, 398], "label": "Eastern trail", "lines": ["The eastern trail runs on clear for a while, then it is choked with mossy boulders and roots. A pickaxe might shift them."] }
+  ]
+}

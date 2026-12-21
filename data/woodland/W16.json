@@ -1,0 +1,33 @@
+{
+  "id": "W16",
+  "name": "Overgrown Passage",
+  "picture": "res://assets/environments/woodland/W16-overgrown-passage.png",
+  "default_spawn": "from_W15",
+  "spawns": {
+    "from_W15": [60, 426],
+    "from_W17": [1590, 425],
+    "from_W18": [880, 860]
+  },
+  "walkable": [
+    [[0,382],[190,384],[330,416],[560,418],[612,436],[624,520],[646,574],[710,576],[900,566],[1060,572],[1200,572],[1290,540],[1400,478],[1480,428],[1500,392],[1672,392],[1672,456],[1500,458],[1470,494],[1400,528],[1310,578],[1200,598],[1040,592],[900,592],[890,610],[888,700],[905,800],[920,941],[836,941],[830,860],[802,780],[786,700],[776,640],[720,624],[680,606],[622,584],[588,500],[560,470],[330,470],[200,475],[0,468]]
+  ],
+  "exits": [
+    { "id": "W16_to_W15", "to": "W15", "spawn": "from_W16", "rect": [0, 390, 24, 70] },
+    { "id": "W16_to_W18", "to": "W18", "spawn": "from_W16", "rect": [836, 917, 84, 24] },
+    { "id": "W16_to_W17", "to": "W17", "spawn": "from_W16", "rect": [1648, 396, 24, 56],
+      "requires": "woodland_thorns_cleared",
+      "blocked_message": "Thorns and vines choke the arch and the path beyond it. Oliver would need something to cut with." }
+  ],
+  "blockers": [
+    { "id": "W16_W17_thorns", "exit": "W16_to_W17",
+      "polygon": [[1160,560],[1190,553],[1220,546],[1250,539],[1290,530],[1400,470],[1490,380],[1490,500],[1400,540],[1300,600],[1270,603],[1240,606],[1210,608],[1185,610],[1160,612]],
+      "requires": "woodland_thorns_cleared",
+      "message": "Thorns and vines choke the arch and the path beyond it. Oliver would need something to cut with." }
+  ],
+  "interactables": [
+    { "id": "W16_arch", "pos": [850, 600], "label": "Vine-choked arch",
+      "lines": ["A great stone arch, swallowed by vines and thorns. Something was built here once."] },
+    { "id": "W16_ruins", "pos": [500, 445], "label": "Fallen stones",
+      "lines": ["Old cut stones lie half buried in the brambles. A wall once ran along here."] }
+  ]
+}

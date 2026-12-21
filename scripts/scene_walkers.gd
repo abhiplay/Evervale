@@ -1,7 +1,7 @@
 class_name SceneWalkers
 extends RefCounted
 ## Walking figures for the scripted scenes: a figure with its own walk sheets (Oliver, Evelyn), and figures that walk
-## together to their targets. Used by OpeningSequence, BoxTalk and the florist. Every figure is in the group "figures" and
+## together to their targets. Used by OpeningSequence, CoupleTalk and the florist. Every figure is in the group "figures" and
 ## has a feet collision, so each one knows where the others are and walks around them rather than through them.
 
 ## The gap kept between the feet of two figures while they walk, in pixels.

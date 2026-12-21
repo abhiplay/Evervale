@@ -1,18 +1,405 @@
 {
-  "_note": "Who stands where in each scene (ScenePeople). scene is the scene's SCENE_ID; pos is where the person's feet are, in picture pixels, on open floor. show_if / hide_if are MissionTracker conditions checked when the scene opens, so a person never vanishes while Amelia is talking to them. look: placeholder draws a stand-in figure (PlaceholderPerson) until the character's art exists; none means the scene already draws them (Evelyn in Florist.tscn's script). Talking counts as meeting the character (talked_to), and sets flag when one is given. speaker names the portrait (only Amelia, Oliver and Evelyn have portraits so far). Lines are placeholders until the real words are added; Evelyn stays guarded, as her secret waits for Mission 10.",
+  "_note": "Who stands where in each scene (ScenePeople). scene is the scene's SCENE_ID; pos is where the person's feet are, in picture pixels, on open floor. show_if / hide_if are MissionTracker conditions checked when the scene opens, so a person never vanishes while Amelia is talking to them. look: placeholder draws a stand-in figure (PlaceholderPerson) until the character's art exists; look: sprite draws the person from sprite (the sheet base path made by scripts/build_npc_sheets.py, see NpcSprite); wander: a radius in picture pixels inside which the person walks about (NpcWander), 0 or none for a person who stays put; ambient people are drawn only, with nothing to talk to; none means the scene already draws them (Evelyn in Florist.tscn's script). Talking counts as meeting the character (talked_to), and sets flag when one is given. speaker names the portrait (Amelia, Oliver, Evelyn and Henry have portraits). Lines are placeholders until the real words are added; Evelyn stays guarded, as her secret waits for Mission 10. Talkable townsfolk and named elders who are not library characters (Elder Ashby, the Townsman, the Townswoman, the square lamp) are ambient with talkable: true. lines_when (A Name from the Past) is a list of {if, lines, flag, also, notice, speaker}: the first entry whose if (a condition, or a list that must all hold; a leading ! negates one) holds and whose flag is not yet set is said instead of lines; talking sets flag, then each flag in also, and the notice is shown once flag is first set, after the dialogue closes; an entry without a flag repeats.",
   "people": [
-    {"scene": "town_square", "id": "henry_collins", "name": "Henry", "pos": [760, 560], "label": "Talk", "look": "placeholder", "colour": "#7a4e2d",
-     "hide_if": "mission_complete:M02",
-     "lines": ["Henry smiles and remembers your name. \"You must be the new neighbours!\"",
-               "\"Come by the café any time. I'll keep a seat by the window.\""]},
-    {"scene": "town_square", "id": "rose_west", "name": "Rose", "pos": [1290, 560], "label": "Talk", "look": "placeholder", "colour": "#b5677a",
-     "lines": ["Rose waves from the florist's door. \"Need anything? I'll have it in by Friday.\""]},
-    {"scene": "cafe", "id": "henry_collins", "name": "Henry", "pos": [1120, 400], "label": "Talk", "look": "placeholder", "colour": "#7a4e2d",
-     "show_if": "mission_complete:M02", "speaker": "Henry", "flag": "cafe_welcome_done",
-     "lines": ["You came! Sit anywhere you like. The window seats get the best light in the afternoon.",
-               "First coffee for new neighbours is on the house. Welcome to Evervale."]},
-    {"scene": "florist", "id": "evelyn_hale", "name": "Evelyn", "pos": [1070, 425], "label": "Talk", "look": "none", "speaker": "Evelyn",
-     "lines": [{"text": "Amelia! How are you both settling in?", "emotion": "smile"},
-               {"text": "If anything in the house needs fixing, just tell me. It stood empty for a long time.", "emotion": "neutral"}]}
+    {
+      "scene": "town_square",
+      "id": "henry_collins",
+      "name": "Henry",
+      "pos": [
+        760,
+        560
+      ],
+      "label": "Talk",
+      "look": "sprite",
+      "hide_if": "mission_complete:M02",
+      "lines": [
+        "Henry smiles and remembers your name. \"You must be the new neighbours!\"",
+        "\"Come by the café any time. I'll keep a seat by the window.\""
+      ],
+      "sprite": "res://assets/characters/npcs/henry"
+    },
+    {
+      "scene": "town_square",
+      "id": "henry_collins",
+      "name": "Henry",
+      "pos": [
+        760,
+        560
+      ],
+      "label": "Talk",
+      "look": "sprite",
+      "show_if": "flag:garden_quest_given",
+      "hide_if": "flag:henry_shed_told",
+      "speaker": "Henry",
+      "flag": "henry_shed_told",
+      "update_after_dialogue": true,
+      "reminder_lines": [
+        {"text": "The shed is beyond the south road, it is on your map now. Mind the mud on the path.", "emotion": "smile"}
+      ],
+      "lines": [
+        {"text": "Wildflowers and an old watering can? Then you want the community garden shed, beyond the south road.", "emotion": "thinking"},
+        {"text": "It has stood empty for years, but a key was left in the lock for the neighbours. It is unlocked for you two.", "emotion": "neutral"},
+        {"text": "I have put it on your map. Mind the mud on the path, it never quite dries.", "emotion": "smile"}
+      ],
+      "sprite": "res://assets/characters/npcs/henry"
+    },
+    {
+      "scene": "town_square",
+      "id": "rose_west",
+      "name": "Rose",
+      "pos": [
+        1290,
+        560
+      ],
+      "label": "Talk",
+      "look": "sprite",
+      "lines": [
+        "Rose waves from the florist's door. \"Need anything? I'll have it in by Friday.\""
+      ],
+      "speaker": "Rose",
+      "lines_when": [
+        {
+          "if": ["flag:fav_message_given", "!flag:favour_fav_message_done"],
+          "flag": "favour_fav_message_done",
+          "notice": "Favour done: a note for Rose",
+          "lines": [
+            "A note from Henry? Henry and his lists. Tell him the peonies come in on Friday.",
+            "Thank you for carrying it across the square. That was kind, and I will not forget it."
+          ]
+        },
+        {
+          "if": ["mission_complete:EV-MQ-003", "flag:elder_spoken", "flag:shed_journal_read"],
+          "flag": "rose_hale_told",
+          "also": ["hale_path_done"],
+          "lines": [
+            "You found the old journal in the shed? Then you have seen the Hale garden's pages.",
+            "Arthur's wife kept that garden behind the community plots. Every bed labelled in her small, neat hand. I used to carry water for her when I was little.",
+            "It was the loveliest corner of the village. Then the family was gone, and the beds went wild. Nobody can say quite when it happened.",
+            "If you want the old names, Ashby by the bench knows them best. Tell her I said you are good neighbours."
+          ]
+        },
+        {
+          "if": ["flag:elder_spoken"],
+          "flag": "memory_rose_heard",
+          "also": ["fav_poster_given"],
+          "lines": [
+            "The Hales? Arthur, the botanist, with his notebooks and his muddy boots. And his wife's garden. And the little girl with the bow in her hair, always at his heels.",
+            "Henry says there were no children at all, can you believe it? I know what I remember.",
+            "While you are asking about, could you do me a kindness?",
+            "A lost-cat poster came my way with no name on it, and I cannot find the owner. The lady in the shorts, walking about the square, might know whose it is."
+          ]
+        },
+        {
+          "if": ["flag:fav_poster_given", "!flag:favour_fav_poster_done"],
+          "lines": [
+            "The lost-cat poster, if you can. I think the lady in the shorts, walking about the square, might know whose it is."
+          ]
+        }
+      ],
+      "sprite": "res://assets/characters/npcs/rose"
+    },
+    {
+      "scene": "cafe",
+      "id": "henry_collins",
+      "name": "Henry",
+      "pos": [
+        1120,
+        400
+      ],
+      "label": "Talk",
+      "look": "sprite",
+      "show_if": "mission_complete:M02",
+      "speaker": "Henry",
+      "flag": "cafe_welcome_done",
+      "lines": [
+        {"text": "You came! Sit anywhere you like. The window seats get the best light in the afternoon.", "emotion": "smile"},
+        {"text": "First coffee for new neighbours is on the house. Welcome to Evervale.", "emotion": "smile"}
+      ],
+      "lines_when": [
+        {
+          "if": ["flag:elder_spoken"],
+          "flag": "memory_henry_heard",
+          "also": ["fav_message_given"],
+          "lines": [
+            {"text": "The Hales? Before my time, I am afraid. Left in a hurry, the story goes.", "emotion": "thinking"},
+            {"text": "No children, I think. Just Arthur and his wife, and a great deal of mud on the garden path.", "emotion": "neutral"},
+            {"text": "Since you are asking around, would you take this note over to Rose in the square? It is about Friday's flowers. I cannot leave the counter.", "emotion": "smile"}
+          ]
+        },
+        {
+          "if": ["flag:fav_message_given", "!flag:favour_fav_message_done"],
+          "lines": [
+            {"text": "My note is for Rose, in the Town Square. Over by the florist's door. Thank you, truly.", "emotion": "smile"}
+          ]
+        }
+      ],
+      "sprite": "res://assets/characters/npcs/henry"
+    },
+    {
+      "scene": "florist",
+      "id": "evelyn_hale",
+      "name": "Evelyn",
+      "pos": [
+        1070,
+        425
+      ],
+      "label": "Talk",
+      "look": "none",
+      "speaker": "Evelyn",
+      "lines": [
+        {
+          "text": "Amelia! How are you both settling in?",
+          "emotion": "smile"
+        },
+        {
+          "text": "If anything in the house needs fixing, just tell me. It stood empty for a long time.",
+          "emotion": "neutral"
+        }
+      ]
+    },
+    {
+      "scene": "town_square",
+      "id": "townsman_business",
+      "name": "Townsman",
+      "pos": [
+        1190,
+        610
+      ],
+      "label": "Talk",
+      "ambient": true,
+      "talkable": true,
+      "speaker": "Townsman",
+      "lines": [
+        "The man tips his hat and goes on with his errands."
+      ],
+      "lines_when": [
+        {
+          "if": ["flag:elder_spoken"],
+          "flag": "memory_townsman_heard",
+          "also": ["memory_lapse_seen", "fav_lamp_given"],
+          "lines": [
+            "The Hales? Quiet folk. Arthur and his wife, and that was all of them. There was never a daughter, I would stake my hat on it.",
+            "I knew every child on this street by name. Every one. There was the Miller boy, and the little... the little...",
+            "Now what was I saying? Strange. It was right here a moment ago. Old age, that is all.",
+            "Say, would you do me a turn? The lamp over there has been flickering since the week before last. Have a look at it for me?"
+          ]
+        },
+        {
+          "if": ["flag:fav_lamp_given", "!flag:favour_fav_lamp_done"],
+          "lines": [
+            "The lamp by the bench, if you would. It flickers something terrible. I would look myself, but my knees."
+          ]
+        }
+      ],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/town_male_business_a",
+      "wander": 90
+    },
+    {
+      "scene": "town_square",
+      "id": "townswoman_shorts",
+      "name": "Townswoman",
+      "pos": [
+        420,
+        610
+      ],
+      "label": "Talk",
+      "ambient": true,
+      "talkable": true,
+      "speaker": "Townswoman",
+      "lines": [
+        "The woman gives you a friendly nod and carries on with her walk."
+      ],
+      "lines_when": [
+        {
+          "if": ["flag:fav_poster_given", "!flag:favour_fav_poster_done"],
+          "flag": "favour_fav_poster_done",
+          "notice": "Favour done: the lost-cat poster",
+          "lines": [
+            "Oh, that poster is mine! Marmalade slipped out on Tuesday. Orange, with a crooked tail, you cannot miss him.",
+            "Rose kept it for me? How kind. Please tell her thank you, and that he came home this morning."
+          ]
+        }
+      ],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/town_female_shorts",
+      "wander": 110
+    },
+    {
+      "scene": "town_square",
+      "id": "elder_ashby",
+      "name": "Elder Ashby",
+      "pos": [
+        610,
+        640
+      ],
+      "label": "Talk",
+      "ambient": true,
+      "talkable": true,
+      "speaker": "Elder Ashby",
+      "show_if": "mission_complete:EV-MQ-003",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/elder_ashby",
+      "lines": [
+        "Names matter in Evervale. We keep them, and they keep us. Do come and sit with me whenever you like."
+      ],
+      "lines_when": [
+        {
+          "if": ["mission_complete:EV-MQ-003"],
+          "flag": "elder_spoken",
+          "lines": [
+            "So you are the ones in the old house on the hill. Come, sit a moment. They call me Ashby, or just the Elder.",
+            "Names matter in Evervale. We keep them, and they keep us.",
+            "You have been asking about the Hales. I will tell you more, gladly. But a name is a trust.",
+            "I should like to know you are neighbours, and not only visitors. Do two small favours for the folk here, and I shall take that as proof.",
+            "Or read the journal Arthur's wife left in the shed, and ask Rose about the Hale garden.",
+            "Either road will do. I will be here by the bench."
+          ]
+        },
+        {
+          "if": ["flag:hale_path_done", "flag:cabin_lead_known", "!flag:elder_cabin_told"],
+          "flag": "elder_cabin_told",
+          "lines": [
+            "You have been kind to this village, and it shows. And you have worked out the cabin for yourselves, I hear.",
+            "Then you need nothing more from an old woman, only a lantern when you go north. Take care on that trail."
+          ]
+        },
+        {
+          "if": ["flag:hale_path_done", "!flag:cabin_lead_known"],
+          "flag": "elder_cabin_told",
+          "also": ["cabin_lead_known"],
+          "notice": "Map note: Arthur Hale's cabin, north of the old fence",
+          "lines": [
+            "You have been kind to this village, and it shows. Now I may speak.",
+            "Arthur Hale kept a cabin up the north trail, beyond the old fence. He went there to work, and to be alone with his plants.",
+            "The path is overgrown now, and few go that way. If you do, tell someone first, and take a lantern."
+          ]
+        },
+        {
+          "if": ["flag:elder_spoken", "!flag:hale_path_done"],
+          "lines": [
+            "Two small favours for the neighbours, or the journal and a word with Rose. Either road will do. There is no hurry."
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "town_square",
+      "id": "square_lamp",
+      "name": "Lamp",
+      "pos": [
+        424,
+        660
+      ],
+      "label": "Look at the lamp",
+      "ambient": true,
+      "talkable": true,
+      "look": "none",
+      "lines": [
+        "An old iron lamp post. The glass is a little cloudy, but it burns steadily."
+      ],
+      "lines_when": [
+        {
+          "if": ["flag:fav_lamp_given", "!flag:favour_fav_lamp_done"],
+          "speaker": "Oliver",
+          "flag": "favour_fav_lamp_done",
+          "notice": "Favour done: the square's lamp",
+          "lines": [
+            "The glass is loose in its frame, and a wire has worked free of its clip.",
+            "There. Tighten the frame, push the wire home... and the light steadies at once."
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "cafe",
+      "id": "cafe_guest_1",
+      "name": "Guest",
+      "pos": [
+        748,
+        562
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/cafe_female_casual",
+      "wander": 70
+    },
+    {
+      "scene": "cafe",
+      "id": "cafe_guest_2",
+      "name": "Guest",
+      "pos": [
+        1418,
+        704
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/cafe_male_casual",
+      "wander": 70
+    },
+    {
+      "scene": "bookstore",
+      "id": "bookshop_browser",
+      "name": "Browser",
+      "pos": [
+        608,
+        522
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/bookshop_female_business",
+      "wander": 60
+    },
+    {
+      "scene": "florist",
+      "id": "florist_customer",
+      "name": "Customer",
+      "pos": [
+        821,
+        694
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/florist_male_business",
+      "wander": 60
+    },
+    {
+      "scene": "library_main_hall",
+      "id": "library_reader_1",
+      "name": "Reader",
+      "pos": [
+        420,
+        520
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/library_hall_male_casual",
+      "wander": 80
+    },
+    {
+      "scene": "library_main_hall",
+      "id": "library_reader_2",
+      "name": "Reader",
+      "pos": [
+        1100,
+        560
+      ],
+      "label": "",
+      "ambient": true,
+      "lines": [],
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/library_hall_female_sporty",
+      "wander": 80
+    }
   ]
 }

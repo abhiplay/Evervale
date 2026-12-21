@@ -1,0 +1,34 @@
+{
+  "id": "W04",
+  "name": "Fallen Tree Crossing",
+  "picture": "res://assets/environments/woodland/W04-fallen-tree-crossing.png",
+  "default_spawn": "from_W03",
+  "spawns": {
+    "from_W03": [110, 858],
+    "from_W05": [1590, 175],
+    "from_W02": [570, 75]
+  },
+  "walkable": [
+    [[0,941],[12,941],[131,900],[247,826],[329,755],[415,688],[494,638],[581,620],[692,639],[794,665],[922,670],[1048,649],[1144,627],[1247,576],[1323,507],[1412,439],[1483,378],[1565,305],[1641,219],[1672,126],[1672,68],[1648,12],[1607,74],[1559,161],[1495,235],[1417,302],[1348,361],[1257,433],[1193,504],[1116,553],[1032,571],[918,590],[806,585],[708,561],[579,540],[466,562],[365,612],[271,685],[193,754],[89,820],[0,867],[0,871]],
+    [[515,0],[515,2],[531,106],[552,194],[552,300],[550,401],[555,502],[560,592],[640,588],[635,498],[630,399],[628,300],[628,186],[609,94],[605,0],[605,0]]
+  ],
+  "exits": [
+    { "id": "W04_to_W03", "to": "W03", "spawn": "from_W04", "rect": [0, 885, 38, 50] },
+    { "id": "W04_to_W05", "to": "W05", "spawn": "from_W04", "rect": [1635, 30, 37, 85] },
+    { "id": "W04_to_W02", "to": "W02", "spawn": "from_W04", "rect": [520, 0, 85, 34],
+      "requires": "woodland_west_open",
+      "blocked_message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand." }
+  ],
+  "blockers": [
+    { "id": "W04_W02_trunk", "exit": "W04_to_W02", "polygon": [[520,215],[670,215],[670,330],[520,330]],
+      "requires": "woodland_west_open",
+      "message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand." }
+  ],
+  "interactables": [
+    { "id": "W04_worn_path", "pos": [800, 625], "label": "Worn path",
+      "lines": ["The path is worn smooth here. Plenty of people have walked it, though not lately."] },
+    { "id": "W04_trail_fence", "pos": [516, 322], "label": "Carved mark", "flag": "trail_symbol_fence_seen",
+      "lines": ["On the great fallen trunk, where it crosses the old track, someone has cut a fence: three short posts and a rail.", "The same hand again, cut into the trunk beside the old track."],
+      "lines_again": ["Three posts and a rail, cut into the fallen trunk. The middle mark of the three along the trail."] }
+  ]
+}

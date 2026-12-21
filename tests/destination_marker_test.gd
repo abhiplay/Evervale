@@ -26,10 +26,10 @@ func _initialize() -> void:
 
 	print("On the world map")
 	var town_on_map: Dictionary = MARKER.resolve(plain, true, "town_square")
-	check(town_on_map.get("position", Vector2.ZERO).is_equal_approx(Vector2(788, 703)), "Town Square sits on its zone on the map")
+	check(town_on_map.get("position", Vector2.ZERO).is_equal_approx(_pin_point("town_square")), "Town Square's pin stands just above its name on the map")
 	check(town_on_map.get("label", "") == "Town Square", "the label is the destination's name")
 	var home_on_map: Dictionary = MARKER.resolve(plain, true, "home")
-	check(home_on_map.get("position", Vector2.ZERO).is_equal_approx(Vector2(685, 488)), "Home sits on its zone on the map")
+	check(home_on_map.get("position", Vector2.ZERO).is_equal_approx(_pin_point("home")), "Home's pin stands just above its name on the map")
 	check(MARKER.resolve(plain, true, "cafe").is_empty(), "the café is inside the Town Square, so the map shows no mark for it")
 	check(MARKER.resolve(plain, true, "").is_empty(), "no objective destination, no marker")
 
@@ -59,6 +59,24 @@ func _initialize() -> void:
 	check(MARKER.resolve(cafe, false, "cafe").is_empty(), "inside the café, the café is reached, so no mark")
 	cafe.free()
 
+	print("Only on the world map")
+	save.state.completed_missions = ["M01", "M02"]
+	save.state.world_state["talked_to"] = ["henry_collins"]
+	TRACKER.update()
+	var town_scene = load("res://scenes/TownSquare.tscn").instantiate()
+	root.add_child(town_scene)
+	await process_frame
+	check(town_scene.find_child("DestinationMarker", true, false) == null, "a scene (Town Square) carries no destination marker")
+	town_scene.queue_free()
+	await process_frame
+	var map_scene = load("res://scenes/WorldMap.tscn").instantiate()
+	root.add_child(map_scene)
+	await process_frame
+	check(map_scene.find_child("DestinationMarker", true, false) != null, "the world map carries the destination marker")
+	map_scene.queue_free()
+	await process_frame
+	save.state = save.new_game_state()
+
 	print("The objective's destination")
 	save.state.completed_missions = ["M01", "M02"]
 	save.state.world_state["talked_to"] = ["henry_collins"]
@@ -71,3 +89,14 @@ func _initialize() -> void:
 	else:
 		print("%d CHECK(S) FAILED" % failures.size())
 	quit(0 if failures.is_empty() else 1)
+
+
+## The middle of the top edge of a place's zone on the map (data/locations.json), where its marker stands.
+func _zone_top(place: String) -> Vector2:
+	var zone: Array = root.get_node("/root/GameData").locations[place].zone
+	return Vector2(zone[0] + zone[2] / 2.0, zone[1])
+
+## Where the pin's point stands on the map: just above the place's name (its label point, data/locations.json).
+func _pin_point(place: String) -> Vector2:
+	var label: Array = root.get_node("/root/GameData").locations[place].label
+	return Vector2(label[0], label[1] - 22.0)

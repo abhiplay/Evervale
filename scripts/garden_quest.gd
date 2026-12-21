@@ -1,0 +1,322 @@
+extends Node
+## The cottage front garden for "A Garden of Our Own" (EV-MQ-002), added to the exterior_home scene as a child node
+## (no class_name; see docs/GARDEN_QUEST.md). Three things, all hidden until the opening is over (opening_stage "done"):
+##   1. The garden plot on the left lawn: water it with the starter kit (flag garden_plot_watered).
+##   2. Three decoration sockets: each takes one wildflower (1 bluebell, 2 daisy, 3 lavender) once the flowers are all
+##      gathered (flag garden_flowers_done) and Oliver has the old watering can. Amelia comments on each.
+##   3. The finale when the third socket is planted, exactly once: garden_decorated, Amelia +15, "greenhouse" discovered,
+##      evt010_ready, a notification and the border dressing (pots, planter, flower border, string lights, house sign).
+## ART: the plot, the planted flowers and the border pieces are the textures in assets/environments/garden/ (see
+## docs/GARDEN_ART.md). Only each socket's bare soil mound is still drawn in code (no texture exists for it).
+## Amelia comments in dialogue only (she does not walk over): a StaticBody2D walker could block the garden's own spots.
+## Everything shown is rebuilt from SaveSystem.state.world_state, so it survives leaving and re-entering the scene.
+
+const ART_DIR := "res://assets/environments/garden/"
+const PLOT_RECT := Rect2(480, 560, 100, 60)
+## Where Oliver stands to water the plot (in front of it).
+const PLOT_SPOT := Vector2(530, 652)
+## The plot sprite (204x139) is drawn at this scale, centred on PLOT_RECT.
+const PLOT_SCALE := 0.52
+## Seconds the freshly watered soil shows before the sprouts appear.
+const SPROUT_DELAY := 1.4
+## The sockets: id, where the flower stands (foot point), the item it takes, the flower's name and its planted picture.
+const SOCKETS := [
+	{"id": "1", "pos": Vector2(440, 500), "item": "wildflower_bluebell", "name": "bluebells", "art": "planted_bluebell"},
+	{"id": "2", "pos": Vector2(400, 600), "item": "wildflower_daisy", "name": "daisies", "art": "planted_daisy"},
+	{"id": "3", "pos": Vector2(450, 700), "item": "wildflower_lavender", "name": "lavender", "art": "planted_lavender"},
+]
+## The planted flowers (about 114 px wide) are drawn at this scale.
+const PLANTED_SCALE := 0.6
+## The finale's border dressing, each {pos (foot point), art, scale, overhead}. Not solid. All of it lies clear of the path
+## corridor (x 640-820, y 430-840) and of the solids (data/exterior_home_collision.json); "overhead" pieces hang above the player.
+const BORDER := [
+	{"pos": Vector2(590, 478), "art": "pots_pair", "scale": 0.55},
+	{"pos": Vector2(525, 498), "art": "planter_box", "scale": 0.6},
+	{"pos": Vector2(1010, 440), "art": "flower_border_lights", "scale": 0.7},
+	{"pos": Vector2(868, 478), "art": "pot_pink", "scale": 0.5},
+	{"pos": Vector2(912, 488), "art": "pot_white", "scale": 0.5},
+	{"pos": Vector2(753, 742), "art": "string_lights", "scale": 1.45, "overhead": true},
+	{"pos": Vector2(658, 345), "art": "house_sign", "scale": 0.55},
+]
+
+var _host: Node2D
+var _busy := false
+var _key := ""
+var _plot_node: Sprite2D
+var _socket_ground := {}
+var _flower_nodes := {}
+var _border_nodes: Array = []
+
+
+## The plot: dry soil, dark watered soil for a moment after watering, then the sprouts. `wet` is true from the watering on.
+class PlotSprite extends Sprite2D:
+	var wet := false
+	var _shown := ""
+
+	func show_state(is_wet: bool, animate: bool) -> void:
+		wet = is_wet
+		if not is_wet:
+			_use("plot_dry")
+		elif animate and _shown == "plot_dry":
+			_use("plot_watered")
+			var timer := get_tree().create_timer(SPROUT_DELAY)
+			timer.timeout.connect(func():
+				if is_instance_valid(self) and wet:
+					_use("plot_sprout"))
+		elif _shown != "plot_watered":
+			_use("plot_sprout")
+
+	func _use(art: String) -> void:
+		_shown = art
+		texture = load(ART_DIR + art + ".png")
+
+
+## A socket's bare soil, a flattened mound drawn in code.
+class Mound extends Node2D:
+	func _draw() -> void:
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
+		draw_circle(Vector2.ZERO, 26.0, Color("#8a6a4a"))
+		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 24, Color(0, 0, 0, 0.3), 2.0)
+
+
+func _init(host: Node2D) -> void:
+	_host = host
+
+
+func _ready() -> void:
+	_sync()
+
+
+func _physics_process(_delta: float) -> void:
+	_sync()
+
+
+func _world() -> Dictionary:
+	return SaveSystem.state.world_state
+
+
+func _active() -> bool:
+	return str(_world().get("opening_stage", "")) == "done"
+
+
+func _plot_available() -> bool:
+	return _active() and (_world().get("garden_plot_watered", false) == true or MissionTracker.active_mission() == "EV-MQ-002")
+
+
+func _sockets_shown() -> bool:
+	# Nothing is drawn or offered on the lawn before the flowers are gathered (day 2 shows no unlabelled spots).
+	return _active() and (_world().get("garden_flowers_done", false) == true or not _done_sockets().is_empty() or _world().get("garden_decorated", false) == true)
+
+
+func _done_sockets() -> Array:
+	var done = _world().get("garden_sockets", [])
+	return done if done is Array else []
+
+
+## Rebuilds what is shown when the saved state it depends on has changed.
+func _sync() -> void:
+	var world := _world()
+	var key := "%s|%s|%s|%s|%s|%s" % [_plot_available(), world.get("garden_plot_watered", false), _sockets_shown(), str(_done_sockets()), world.get("garden_decorated", false), _active()]
+	if key == _key:
+		return
+	_key = key
+	_rebuild_interactables()
+	_rebuild_sprites()
+
+
+func _rebuild_interactables() -> void:
+	var kept: Array = []
+	for item in _host.interactables:
+		if not str(item.get("id", "")).begins_with("garden_"):
+			kept.append(item)
+	if _plot_available() and _world().get("garden_plot_watered", false) != true:
+		kept.append({"id": "garden_plot", "pos": PLOT_SPOT, "label": "Water the garden plot"})
+	if _sockets_shown():
+		for socket in SOCKETS:
+			if not _done_sockets().has(socket.id):
+				kept.append({"id": "garden_socket_" + socket.id, "pos": socket.pos, "label": "Plant %s here" % socket.name})
+	_host.interactables = kept
+
+
+func _rebuild_sprites() -> void:
+	if not _active():
+		return
+	if _plot_available():
+		var wet: bool = _world().get("garden_plot_watered", false) == true
+		var fresh := _plot_node == null
+		if fresh:
+			_plot_node = PlotSprite.new()
+			_plot_node.name = "GardenPlot"
+			_plot_node.position = PLOT_RECT.get_center()
+			_plot_node.scale = Vector2.ONE * PLOT_SCALE
+			_plot_node.z_index = -1
+			_host.add_child(_plot_node)
+			_plot_node.show_state(false, false)
+		# Watered just now (the plot was shown dry): the dark soil first, the sprouts a moment later.
+		_plot_node.show_state(wet, not fresh)
+	if _sockets_shown():
+		for socket in SOCKETS:
+			if not _socket_ground.has(socket.id):
+				var mound := Mound.new()
+				mound.position = socket.pos
+				mound.z_index = -1
+				_host.add_child(mound)
+				_socket_ground[socket.id] = mound
+			if _done_sockets().has(socket.id) and not _flower_nodes.has(socket.id):
+				_flower_nodes[socket.id] = _piece(socket.pos, socket.art, PLANTED_SCALE, false)
+				_socket_ground[socket.id].visible = false  # the planted flower stands on it
+	if _world().get("garden_decorated", false) == true and _border_nodes.is_empty():
+		for entry in BORDER:
+			_border_nodes.append(_piece(entry.pos, entry.art, entry.scale, entry.get("overhead", false)))
+
+
+## A picture standing on the lawn, its foot point at `pos` (the picture's lower part), sorted with the player; an overhead one
+## hangs above everything instead.
+func _piece(pos: Vector2, art: String, scale: float, overhead: bool) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.name = "Garden_" + art
+	sprite.texture = load(ART_DIR + art + ".png")
+	sprite.scale = Vector2.ONE * scale
+	sprite.position = pos
+	if overhead:
+		sprite.offset = Vector2.ZERO
+		sprite.z_index = 10
+		_host.add_child(sprite)
+	else:
+		sprite.offset = Vector2(0, -sprite.texture.get_height() * 0.4)
+		_host.add_figure(sprite)
+	return sprite
+
+
+func _blocked() -> bool:
+	return _busy or _host.scripted or _host.transitioning or _host.scene_dialogue.is_open or HudEvents.screen_open
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed("interact") or _blocked() or not _active():
+		return
+	var nearby: Dictionary = _host.nearby
+	var id := str(nearby.get("id", ""))
+	# Handled here, so the same key press does not also reach the scene and click through the line just opened.
+	if id == "garden_plot":
+		get_viewport().set_input_as_handled()
+		interact_plot()
+	elif id.begins_with("garden_socket_"):
+		get_viewport().set_input_as_handled()
+		interact_socket(id.trim_prefix("garden_socket_"))
+
+
+## Waters the plot with the starter kit. Writes the flag first, then shows the result.
+func interact_plot() -> void:
+	if _busy or not _plot_available() or _world().get("garden_plot_watered", false) == true:
+		return
+	_busy = true
+	_world()["garden_plot_watered"] = true
+	SaveSystem.save_game()
+	_sync()
+	await _host.scene_dialogue.say("Oliver", [
+		{"text": "Starter kit, one patch of bare soil. Here goes.", "emotion": "thinking"},
+		{"text": "There. It already looks darker, and I think I see a little green coming through.", "emotion": "smile"},
+	])
+	MissionTracker.update()
+	_busy = false
+
+
+## Plants one socket's flower, if Oliver has the watering can and that flower.
+func interact_socket(socket_id: String) -> void:
+	var socket: Dictionary = _socket(socket_id)
+	if _busy or socket.is_empty() or not _sockets_shown() or _done_sockets().has(socket_id):
+		return
+	_busy = true
+	var world := _world()
+	if world.get("garden_flowers_done", false) != true:
+		await _host.scene_dialogue.say("Oliver", [{"text": "I should gather the wildflowers first. Amelia wants three kinds from the forest.", "emotion": "thinking"}])
+		_busy = false
+		return
+	if int(SaveSystem.state.inventory.get("watering_can", 0)) <= 0:
+		await _host.scene_dialogue.say("Oliver", [{"text": "I will need the old watering can for this. Henry said it is in the shed at the Community Garden.", "emotion": "thinking"}])
+		_busy = false
+		return
+	if int(SaveSystem.state.inventory.get(socket.item, 0)) <= 0:
+		await _host.scene_dialogue.say("Oliver", [{"text": "I do not have any %s with me for this spot." % socket.name, "emotion": "confused"}])
+		_busy = false
+		return
+	# State first: the flower is used up and the socket is recorded before anything is said.
+	SaveSystem.remove_item(socket.item, 1)
+	var done: Array = _done_sockets().duplicate()
+	done.append(socket_id)
+	world["garden_sockets"] = done
+	var finished: bool = done.size() >= SOCKETS.size() and world.get("garden_decorated", false) != true
+	if finished:
+		_reward_finale()
+	else:
+		SaveSystem.save_game()
+	_sync()
+	await _host.scene_dialogue.say("Amelia", _comment(socket_id))
+	if finished:
+		# The finale runs exactly once, so this curiosity is said once.
+		await _host.scene_dialogue.say("Amelia", [
+			{"text": "Odd. One of the new flowers is already in bloom, out of season. Funny little thing.", "emotion": "thinking"},
+		])
+		await _host.scene_dialogue.say("Amelia", [
+			{"text": "Look at it, Oliver. Our front garden. It finally feels like ours.", "emotion": "happy"},
+			{"text": "Thank you for doing this with me. I think we have found a bit of Evervale's kindness here.", "emotion": "smile"},
+		])
+		# The full-screen dialogue hides the HUD, so the notices wait until it has closed.
+		HudEvents.notification_requested.emit("Amelia +15 affinity")
+		# A new notice replaces the one showing, so the completion waits for the first to be read.
+		_complete_after_notice()
+		_busy = false
+		return
+	# The mission completes (and says so) only now. If the game is quit during the dialogue, the state is already saved
+	# and the next scene entry's MissionTracker.update() completes it.
+	MissionTracker.update()
+	_busy = false
+
+
+## How long the +15 notice is left alone before the mission completes (and shows its own notice).
+var notice_gap := 2.6
+
+
+## Completes the mission once the first finale notice has been on screen for notice_gap seconds. A timer node, so leaving the scene
+## simply drops it (the next scene entry's MissionTracker.update() completes the mission from the saved state).
+func _complete_after_notice() -> void:
+	if notice_gap <= 0.0:
+		MissionTracker.update()
+		return
+	var timer := Timer.new()
+	timer.one_shot = true
+	timer.wait_time = notice_gap
+	add_child(timer)
+	timer.timeout.connect(func():
+		MissionTracker.update()
+		timer.queue_free())
+	timer.start()
+
+
+## The finale's rewards, given once. The flag is written before anything is granted.
+func _reward_finale() -> void:
+	var world := _world()
+	world["garden_decorated"] = true
+	world["evt010_ready"] = true
+	var discovered: Array = SaveSystem.state.discovered_locations
+	if not discovered.has("greenhouse"):
+		discovered.append("greenhouse")
+	SaveSystem.add_affinity("amelia_bennett", 15)
+	SaveSystem.save_game()
+
+
+func _socket(socket_id: String) -> Dictionary:
+	for socket in SOCKETS:
+		if socket.id == socket_id:
+			return socket
+	return {}
+
+
+func _comment(socket_id: String) -> Array:
+	match socket_id:
+		"1":
+			return [{"text": "Bluebells. They remind me of the woods near my grandmother's house.", "emotion": "smile"}]
+		"2":
+			return [{"text": "Daisies always look cheerful, even in a bad light. Perfect.", "emotion": "happy"}]
+	return [{"text": "Lavender. Smell that. Now the garden has a scent as well.", "emotion": "laughing"}]

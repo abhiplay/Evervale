@@ -1,5 +1,5 @@
 {
-  "_note": "Amelia's look around the house. Each area says its lines the first time she walks into it. Rectangles are [x, y, width, height] in picture pixels, the same as the house maps. The plank opens once the look around is done and its requires condition holds (MissionTracker), so the box is found after the café. The lines, the box's letter and the photo are placeholders until the real words and pictures are added.",
+  "_note": "The look around the house. Each area says its lines the first time the player walks into it. Rectangles are [x, y, width, height] in picture pixels, the same as the house maps. The loose floorboard and hidden box that used to follow were retired (docs/DESIGN_DELTA.md). The lines are placeholders until the real words are added.",
   "task_title": "Look around the house",
   "areas": [
     {"id": "living_room", "label": "Living room","scene": "home_floor1", "rect": [170, 560, 720, 210], "lines": ["The rug is worn in a few places, but the colours are still warm."]},
@@ -14,16 +14,5 @@
     {"id": "bedroom_dresser", "label": "Dresser","scene": "bedroom_upstairs", "rect": [295, 615, 150, 110], "lines": ["No dresser stands here yet. Just the bare wall and the floorboards."]},
     {"id": "bedroom_wardrobe", "label": "Wardrobe","scene": "bedroom_upstairs", "rect": [1015, 480, 130, 320], "lines": ["The wall on this side is bare. There's no wardrobe yet."]}
   ],
-  "done_lines": ["I've looked in every corner of the house. That loose board by the window can wait."],
-  "plank": {
-    "scene": "home_floor1",
-    "rect": [720, 280, 180, 100],
-    "item_id": "hidden_box",
-    "examine_label": "Examine Floorboards",
-    "glow": {"centre": [812, 325], "half": [88, 26], "angle": 0.29},
-    "requires": "mission_complete:M03",
-    "waiting_lines": ["This board is loose. I'll look around the rest of the house first."],
-    "later_lines": ["This board is loose. I'll take a proper look when I'm back from town."],
-    "found_lines": ["The board lifts up easily. There's a box hidden underneath."]
-  }
+  "done_lines": ["I've looked in every corner of the house."]
 }

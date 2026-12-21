@@ -1,0 +1,27 @@
+{
+	"_note": "Dressing for assets/environments/cave_interior.webp, loaded by scripts/cave_interior.gd. Each prop is a graded cut-out from the mine and cave kit sheet (assets/environments/cave/graded/). pos is where its base touches the floor, in picture pixels; foot is that base point inside the image, so the sprite hangs up from pos and sorts with the player by it. collision is an optional list of [x, y, w, h] rectangles, relative to pos, for the footprint. The six kit props stand on ground that is already solid in the baked collision, so no walkable route changes. cluster_central_a..d are one cut of the picture's central stalagmite cluster (assets/environments/cave/cluster_central.png, picture pixels 838-1158 x 258-528, native resolution, pixels identical to the picture): the same image drawn in four vertical slices (region = [x, y, w, h] in the image), each sorted by its own base line because the cluster's bottom edge slopes. The player is behind a slice above its base line and in front below it. Their footprint is baked into data/cave_interior_collision.json and the scene (solids cluster_*), not listed here. outcrop_wall_a..l are one cut of the pool outcrop (assets/environments/cave/outcrop_wall.png, picture pixels 1088-1568 x 346-628, native resolution, pixels identical to the picture, water and the waterfall spray left out) drawn in twelve 40 px slices, each sorted by a base line 2 px above the lowest footprint edge under it; the rock footprint is the baked collision.",
+	"props": [
+		{"id": "rock_pile_lowleft", "image": "res://assets/environments/cave/graded/rock_pile_lowleft.png", "pos": [545, 522], "foot": [71.5, 58], "collision": [[-30, -10, 60, 10]]},
+		{"id": "barrel_crates", "image": "res://assets/environments/cave/graded/barrel_crates.png", "pos": [322, 405], "foot": [30.5, 66], "collision": [[-16, -8, 32, 8]]},
+		{"id": "sack_crates", "image": "res://assets/environments/cave/graded/sack_crates.png", "pos": [356, 410], "foot": [29.5, 54], "collision": [[-16, -8, 32, 8]]},
+		{"id": "stalagmite_top", "image": "res://assets/environments/cave/graded/stalagmite_top.png", "pos": [1075, 268], "foot": [53.5, 82], "collision": [[-30, -10, 60, 10]]},
+		{"id": "rock_pile_bottom", "image": "res://assets/environments/cave/graded/rock_pile_bottom.png", "pos": [1075, 745], "foot": [54.5, 77], "collision": [[-30, -10, 60, 10]]},
+		{"id": "barrel_waterside", "image": "res://assets/environments/cave/graded/barrel_waterside.png", "pos": [1070, 602], "foot": [26.5, 54], "collision": [[-9, -8, 18, 8]]},
+		{"id": "cluster_central_a", "image": "res://assets/environments/cave/cluster_central.png", "region": [0, 0, 174, 270], "pos": [925, 486], "foot": [87, 228]},
+		{"id": "cluster_central_b", "image": "res://assets/environments/cave/cluster_central.png", "region": [174, 0, 40, 270], "pos": [1032, 462], "foot": [20, 204]},
+		{"id": "cluster_central_c", "image": "res://assets/environments/cave/cluster_central.png", "region": [214, 0, 48, 270], "pos": [1076, 446], "foot": [24, 188]},
+		{"id": "cluster_central_d", "image": "res://assets/environments/cave/cluster_central.png", "region": [262, 0, 58, 270], "pos": [1129, 406], "foot": [29, 148]},
+		{"id": "outcrop_wall_a", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [0, 0, 40, 282], "pos": [1108, 605], "foot": [20, 259]},
+		{"id": "outcrop_wall_b", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [40, 0, 40, 282], "pos": [1148, 618], "foot": [20, 272]},
+		{"id": "outcrop_wall_c", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [80, 0, 40, 282], "pos": [1188, 591], "foot": [20, 245]},
+		{"id": "outcrop_wall_d", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [120, 0, 40, 282], "pos": [1228, 566], "foot": [20, 220]},
+		{"id": "outcrop_wall_e", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [160, 0, 40, 282], "pos": [1268, 550], "foot": [20, 204]},
+		{"id": "outcrop_wall_f", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [200, 0, 40, 282], "pos": [1308, 546], "foot": [20, 200]},
+		{"id": "outcrop_wall_g", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [240, 0, 40, 282], "pos": [1348, 546], "foot": [20, 200]},
+		{"id": "outcrop_wall_h", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [280, 0, 40, 282], "pos": [1388, 557], "foot": [20, 211]},
+		{"id": "outcrop_wall_i", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [320, 0, 40, 282], "pos": [1428, 577], "foot": [20, 231]},
+		{"id": "outcrop_wall_j", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [360, 0, 40, 282], "pos": [1468, 515], "foot": [20, 169]},
+		{"id": "outcrop_wall_k", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [400, 0, 40, 282], "pos": [1508, 509], "foot": [20, 163]},
+		{"id": "outcrop_wall_l", "image": "res://assets/environments/cave/outcrop_wall.png", "region": [440, 0, 40, 282], "pos": [1548, 617], "foot": [20, 271]}
+	]
+}

@@ -1,0 +1,26 @@
+{
+  "id": "W01",
+  "name": "Woodland Entrance",
+  "picture": "res://assets/environments/woodland/W01-woodland-entrance.png",
+  "default_spawn": "from_village",
+  "spawns": {
+    "from_village": [815, 860],
+    "from_W02": [910, 80],
+    "from_W03": [440, 440]
+  },
+  "walkable": [
+    [[870,0],[940,0],[965,60],[990,130],[1005,200],[990,270],[950,320],[1000,380],[1060,430],[1120,500],[1150,560],[1110,640],[1030,700],[975,760],[915,810],[890,941],[745,941],[755,860],[765,805],[700,760],[620,700],[540,640],[470,585],[400,525],[375,485],[340,468],[338,415],[420,405],[500,425],[570,445],[640,410],[700,360],[760,310],[830,265],[880,210],[870,130],[860,60]]
+  ],
+  "exits": [
+    { "id": "W01_to_W02", "to": "W02", "spawn": "from_W01", "rect": [885, 0, 50, 36] },
+    { "id": "W01_to_W03", "to": "W03", "spawn": "from_W01", "rect": [336, 410, 44, 60] }
+  ],
+  "village_exit": { "rect": [745, 905, 140, 36] },
+  "blockers": [],
+  "interactables": [
+    { "id": "W01_ruts", "pos": [840, 600], "label": "Dirt road",
+      "lines": ["Boot prints and old cart ruts, packed hard. The village is back down this road."] },
+    { "id": "W01_brush", "pos": [440, 440], "label": "Heap of branches",
+      "lines": ["A tangle of dead branches has swallowed the end of the track on this side."] }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "W05",
+  "name": "Mossy Clearing",
+  "picture": "res://assets/environments/woodland/W05-mossy-clearing.png",
+  "default_spawn": "from_W04",
+  "spawns": {
+    "from_W04": [110, 815],
+    "from_W06": [840, 75],
+    "from_W07": [1590, 430],
+    "from_W15": [1135, 612]
+  },
+  "walkable": [
+    [[0,879],[12,873],[118,841],[226,777],[298,715],[369,661],[488,634],[630,614],[759,571],[846,516],[903,469],[970,441],[1080,427],[1193,441],[1323,471],[1463,487],[1583,458],[1672,407],[1672,329],[1557,378],[1457,403],[1337,389],[1207,359],[1080,343],[950,359],[857,391],[794,444],[721,489],[610,526],[472,546],[331,579],[242,645],[174,703],[82,759],[0,787],[0,791]],
+    [[800,0],[800,0],[797,98],[792,201],[801,309],[822,383],[831,442],[929,418],[908,357],[879,291],[868,199],[873,102],[880,1],[880,0]],
+    [[1208,435],[1262,440],[1262,604],[1208,604]], [[1170,570],[1262,570],[1262,604],[1170,606]], [[1030,578],[1100,572],[1176,574],[1176,606],[1150,640],[1110,656],[1050,650],[1030,620]],
+    [[860,30],[960,30],[960,112],[860,112]],
+    [[1140,375],[1215,375],[1215,300],[1190,262],[1150,252],[1130,300]]
+  ],
+  "exits": [
+    { "id": "W05_to_W04", "to": "W04", "spawn": "from_W05", "rect": [0, 795, 38, 75] },
+    { "id": "W05_to_W06", "to": "W06", "spawn": "from_W05", "rect": [802, 0, 76, 32] },
+    { "id": "W05_to_W07", "to": "W07", "spawn": "from_W05", "rect": [1630, 335, 42, 65],
+      "requires": "woodland_deep_open",
+      "blocked_message": "The path east is overgrown. The way on is not clear yet." },
+    { "id": "W05_to_W15", "to": "W15", "spawn": "from_W05", "rect": [1036, 588, 60, 50],
+      "requires": "woodland_passage_open",
+      "blocked_message": "The mossy stones form an unbroken ring. Whatever lies beyond is shut tight for now." }
+  ],
+  "blockers": [
+    { "id": "W05_W07_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w05_overgrowth_blocked.png", "pos": [1600,554.8], "width": 383.3}, "exit": "W05_to_W07", "polygon": [[1500,360],[1570,360],[1570,500],[1500,500]],
+      "requires": "woodland_deep_open",
+      "message": "The path east is overgrown. The way on is not clear yet." },
+    { "id": "W05_W15_ring", "exit": "W05_to_W15", "polygon": [[985,525],[1200,525],[1200,695],[985,695]],
+      "requires": "woodland_passage_open",
+      "message": "The mossy stones form an unbroken ring. Whatever lies beyond is shut tight for now." }
+  ],
+  "interactables": [
+    { "id": "W05_east_path", "pos": [1430, 440], "label": "Path east",
+      "requires": "woodland_deep_open",
+      "lines": ["The path east is lost under thick growth. The way on is not clear.", "I should learn more before going further."],
+      "lines_open": ["The path east winds on between the trees."] },
+    { "id": "W05_ring", "pos": [1075, 478], "label": "Ring of stones",
+      "lines": ["Old stones set in a ring, moss grown thick over every gap. The grass inside is untrodden."] },
+    { "id": "W05_crossing", "pos": [850, 440], "label": "Crossing of paths",
+      "lines": ["Two paths cross in this clearing. One runs north between the oaks, the other along the moss."] },
+    { "id": "W05_trail_lens", "pos": [978, 58], "label": "Carved mark", "flag": "trail_symbol_lens_seen",
+      "lines": ["Low on the trunk of an oak beside the northern path: a lens, or an eye, cut in a ring of small strokes.", "The same hand again: three kinds of mark along this trail, and this is one of them."],
+      "lines_again": ["A lens, or an eye, cut into the oak. The last mark along the trail."] },
+    { "id": "W05_trail_cache", "pos": [1196, 246], "label": "Hollow in the roots",
+      "lines": ["A hollow in the roots of an old oak, shut behind a little plate of weathered wood."],
+      "lines_locked": ["A hollow in the roots, closed with a plate of weathered wood. Three slots are cut in it, each worn smooth.", "I have not found every mark along the trail yet. The slots want all three."],
+      "lines_solved": ["The plate has swung aside. Inside the hollow, wrapped in oilcloth, something small and heavy."],
+      "lines_take": ["Wrapped in oilcloth: a small worn key, and half a hand-drawn map. The map is torn, but the trail east through the clearing is marked in a careful hand."],
+      "label_solved": "Take what is inside",
+      "lines_taken": ["The hollow in the roots lies open and empty now. It smells of old oilcloth and earth.", "The trail goes on east, through the clearing."],
+      "lines_no_puzzle": ["The plate will not give. There is nothing more I can do with it yet."] }
+  ]
+}

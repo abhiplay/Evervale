@@ -22,9 +22,12 @@ func _initialize() -> void:
 	print("Data")
 	var ids_ok := true
 	for person in data.people:
+		# Ambient people are townsfolk drawn for the look of a place: they are not characters and nothing talks to them.
+		if person.get("ambient", false):
+			continue
 		if not root.get_node("/root/GameData").characters.has(person.id):
 			ids_ok = false
-	check(ids_ok, "every person is a character from characters.json")
+	check(ids_ok, "every talkable person is a character from characters.json")
 	var evelyn_text := ""
 	for person in data.people:
 		if person.id == "evelyn_hale":
@@ -96,7 +99,11 @@ func _check_on_floor(scene) -> void:
 		var query := PhysicsPointQueryParameters2D.new()
 		query.position = child.position
 		query.collide_with_bodies = true
-		query.exclude = [scene.player.get_rid()]
+		var figures: Array[RID] = [scene.player.get_rid()]
+		for figure in scene.get_tree().get_nodes_in_group("figures"):
+			if figure is CollisionObject2D:
+				figures.append(figure.get_rid())
+		query.exclude = figures
 		check(space.intersect_point(query).is_empty(), "%s stands on open floor" % child.name.trim_prefix("Person_"))
 
 

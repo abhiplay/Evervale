@@ -1,243 +1,29 @@
 {
-  "_note": "Places on the town map. zone is [x, y, width, height] in image pixels of assets/map/town_map.webp: the road or open area where the character enters the place. Places without a zone are not on the map yet.",
+  "_note": "Places on the town map. zone is [x, y, width, height] in pixels of assets/map/town_map.webp: the place\u0027s gate, its entrance on a road. Oliver goes in only from there: standing within interaction_radius (default 32) of it shows the Enter prompt and E goes in. label is the [x, y] where the name is drawn over the building. Only roads are clickable on the map, not places. scene is where it leads (none: the map says it is not built yet), at its spawn (default \"from_map\"). unlock_when, when given, is a list of mission conditions that must all hold before the place can be entered (the new map has none: nothing is locked). Places without a zone are not on the map.",
   "locations": [
-    {
-      "id": "home",
-      "name": "Home",
-      "in_demo": true,
-      "scene": "res://scenes/ExteriorHome.tscn",
-      "zone": [
-        650,
-        488,
-        70,
-        18
-      ],
-      "entry": "south"
-    },
-    {
-      "id": "town_square",
-      "name": "Town Square",
-      "in_demo": true,
-      "scene": "res://scenes/TownSquare.tscn",
-      "zone": [
-        494,
-        703,
-        588,
-        18
-      ],
-      "arrive": [
-        802,
-        740
-      ]
-    },
-    {
-      "id": "cafe",
-      "name": "Café",
-      "in_demo": true,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "bookshop",
-      "name": "Bookshop",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "general_store",
-      "name": "General Store",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "library",
-      "name": "Library",
-      "in_demo": true,
-      "scene": "",
-      "zone": [
-        135,
-        703,
-        325,
-        18
-      ]
-    },
-    {
-      "id": "temple",
-      "name": "Temple",
-      "in_demo": false,
-      "scene": "res://scenes/TempleCourtyard.tscn",
-      "zone": [
-        150,
-        286,
-        300,
-        18
-      ]
-    },
-    {
-      "id": "forest",
-      "name": "Forest",
-      "in_demo": false,
-      "scene": "res://scenes/Forest.tscn",
-      "zone": [
-        490,
-        286,
-        830,
-        18
-      ]
-    },
-    {
-      "id": "lake",
-      "name": "Lake",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        135,
-        488,
-        325,
-        18
-      ]
-    },
-    {
-      "id": "mountain_trail",
-      "name": "Mountain Trail",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "viewpoint",
-      "name": "Viewpoint",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        1365,
-        286,
-        210,
-        18
-      ]
-    },
-    {
-      "id": "campground",
-      "name": "Campground",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "farm",
-      "name": "Farm",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        1175,
-        488,
-        375,
-        18
-      ]
-    },
-    {
-      "id": "greenhouse",
-      "name": "Greenhouse",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        865,
-        488,
-        275,
-        18
-      ]
-    },
-    {
-      "id": "riverbank",
-      "name": "Riverbank",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        1095,
-        703,
-        455,
-        18
-      ]
-    },
-    {
-      "id": "old_mill",
-      "name": "Old Mill",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "beach",
-      "name": "Beach",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        300,
-        722,
-        480,
-        18
-      ]
-    },
-    {
-      "id": "lighthouse",
-      "name": "Lighthouse",
-      "in_demo": false,
-      "scene": "res://scenes/LighthouseFront.tscn",
-      "zone": [
-        240,
-        780,
-        90,
-        50
-      ]
-    },
-    {
-      "id": "college",
-      "name": "College",
-      "in_demo": false,
-      "scene": "",
-      "zone": [
-        830,
-        878,
-        720,
-        18
-      ]
-    },
-    {
-      "id": "school_garden",
-      "name": "School Garden",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "town_hall",
-      "name": "Town Hall",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "hollow_cave",
-      "name": "Hollow Cave",
-      "in_demo": false,
-      "scene": "res://scenes/CaveEntrance.tscn",
-      "zone": null
-    },
-    {
-      "id": "underground_facility",
-      "name": "Underground facility",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    },
-    {
-      "id": "forest_cabin",
-      "name": "Forest cabin",
-      "in_demo": false,
-      "scene": "",
-      "zone": null
-    }
+    {"id": "home", "name": "Home", "in_demo": true, "scene": "res://scenes/ExteriorHome.tscn", "zone": [293, 881, 24, 24], "label": [320, 803]},
+    {"id": "town_square", "name": "Town Square", "in_demo": true, "scene": "res://scenes/TownSquare.tscn", "zone": [798, 700, 24, 24], "label": [815, 614]},
+    {"id": "cafe", "name": "Café", "in_demo": true},
+    {"id": "bookshop", "name": "Bookshop", "in_demo": false},
+    {"id": "general_store", "name": "General Store", "in_demo": false},
+    {"id": "library", "name": "Library", "in_demo": true, "scene": "res://scenes/LibraryReception.tscn", "zone": [338, 416, 24, 24], "label": [355, 342]},
+    {"id": "temple", "name": "Old Temple", "in_demo": false, "scene": "res://scenes/TempleCourtyard.tscn"},
+    {"id": "forest", "name": "Forest", "in_demo": false, "scene": "res://scenes/woodland/W01.tscn", "spawn": "from_village", "zone": [309, 177, 24, 24], "label": [318, 222]},
+    {"id": "lake", "name": "Lake", "in_demo": false, "scene": "", "zone": [1580, 443, 24, 24], "label": [1350, 445]},
+    {"id": "mountain_trail", "name": "Mountain Trail", "in_demo": false, "scene": ""},
+    {"id": "viewpoint", "name": "Viewpoint", "in_demo": false, "scene": "", "zone": [1140, 173, 24, 24], "label": [1222, 200]},
+    {"id": "campground", "name": "Campground", "in_demo": false, "scene": ""},
+    {"id": "farm", "name": "Farm", "in_demo": false, "scene": "", "zone": [998, 881, 24, 24], "label": [1010, 795]},
+    {"id": "greenhouse", "name": "Community Garden", "in_demo": false, "scene": "res://scenes/CommunityGarden.tscn", "zone": [616, 881, 24, 24], "label": [718, 795]},
+    {"id": "riverbank", "name": "Riverbank", "in_demo": false, "scene": "", "zone": [1368, 582, 24, 24], "label": [1505, 572]},
+    {"id": "old_mill", "name": "Old Mill", "in_demo": false, "scene": ""},
+    {"id": "beach", "name": "Beach", "in_demo": false, "scene": "", "zone": [1143, 238, 24, 24], "label": [1335, 235]},
+    {"id": "lighthouse", "name": "Lighthouse", "in_demo": false, "scene": "res://scenes/LighthouseFront.tscn", "zone": [1428, 299, 24, 24], "label": [1495, 250]},
+    {"id": "college", "name": "Evervale College", "in_demo": false, "scene": "", "zone": [598, 416, 24, 24], "label": [615, 285]},
+    {"id": "school_garden", "name": "School Garden", "in_demo": false, "scene": ""},
+    {"id": "town_hall", "name": "Town Hall", "in_demo": false, "scene": ""},
+    {"id": "hollow_cave", "name": "Hollow Cave", "in_demo": false, "scene": "res://scenes/CaveEntrance.tscn"},
+    {"id": "forest_cabin", "name": "Silas Lab", "in_demo": false, "scene": "", "zone": [988, 414, 24, 24], "label": [1002, 328]},
+    {"id": "residential", "name": "Residential Neighbourhood", "in_demo": false, "zone": [106, 488, 24, 24], "label": [312, 495]}
   ]
 }

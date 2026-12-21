@@ -1,6 +1,6 @@
 extends SceneTree
-## Checks: the title screen's buttons sit over the picture's buttons, Continue and Load Game are only on when
-## there is a save, every button stays inside the window at desktop and phone sizes, and a new game starts
+## Checks: the title screen's buttons sit over the picture's buttons, Continue is only on when
+## there is a save (Load Game is always on: it shows the slot or says it is empty), every button stays inside the window at desktop and phone sizes, and a new game starts
 ## the opening again. Run: Godot --headless --path . -s res://tests/start_screen_test.gd
 
 var failures: Array[String] = []
@@ -34,7 +34,8 @@ func _initialize() -> void:
 	check(buttons.size() == 7, "seven menu buttons")
 	check(not buttons["new_game"].disabled, "New Game is always on")
 	check(buttons["continue"].disabled, "Continue is off without a save")
-	check(buttons["load_game"].disabled, "Load Game is off without a save")
+	check(not buttons["load_game"].disabled, "Load Game is on without a save (it shows the empty slot)")
+	check(buttons["continue"].focus_mode == Control.FOCUS_NONE, "a dimmed Continue is skipped by the keyboard")
 	check(not buttons["quit"].disabled, "Quit is always on")
 	screen.queue_free()
 	await process_frame
@@ -53,7 +54,13 @@ func _initialize() -> void:
 	screen._hide_confirm()
 	check(not screen._confirm.visible, "Cancel hides the question")
 	screen._on_pressed("settings")
-	check(screen._notice.visible and screen._notice.text == "Coming soon", "unbuilt menu items say so")
+	check(screen._panel.visible and screen._panel_title.text.to_lower() == "settings", "Settings opens its panel")
+	screen._close_panel()
+	screen.continue_action = func(): pass
+	screen._on_pressed("continue")
+	check(screen._confirm.visible and screen._confirm_kind == "continue", "Continue shows its card before going on")
+	screen._hide_confirm()
+	check(not screen._confirm.visible, "Cancel hides the Continue card")
 	screen.queue_free()
 	await process_frame
 
@@ -75,8 +82,8 @@ func _initialize() -> void:
 	await process_frame
 	var new_game: Rect2 = buttons["new_game"].get_rect()
 	var scale := 960.0 / 1672.0
-	var picture_centre := Vector2(1297 + 323 / 2.0, 347 + 67 / 2.0) * scale
-	check(new_game.get_center().distance_to(picture_centre) < 1.0, "New Game's plate covers the picture's New Game")
+	var picture_centre := Vector2(1297 + 323 / 2.0 + screen.LIST_SHIFT_X, 347 + 67 / 2.0) * scale
+	check(new_game.get_center().distance_to(picture_centre) < 1.0, "New Game's plate sits on the list's first row (the old row, moved by LIST_SHIFT_X)")
 	screen.queue_free()
 	await process_frame
 

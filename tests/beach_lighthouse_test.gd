@@ -1,7 +1,7 @@
 extends SceneTree
-## Checks: the beach is a solid block with its zone on the road above it (not built yet);
-## the Lighthouse zone opens the lighthouse front; the front arrives from the map, and its gate
-## goes back. Run: Godot --headless --path . -s res://tests/beach_lighthouse_test.gd
+## Checks: a click on the Beach says it is not built yet; a click on the Lighthouse opens the
+## lighthouse front; the front arrives from the map, and its gate goes back.
+## Run: Godot --headless --path . -s res://tests/beach_lighthouse_test.gd
 
 var failures: Array[String] = []
 
@@ -19,28 +19,15 @@ func _initialize() -> void:
 	save.state.current_location = "home"
 
 	print("Beach")
+	save.state.completed_missions = ["M01", "M02", "M03"]
 	var map = load("res://scenes/WorldMap.tscn").instantiate()
 	root.add_child(map)
+	current_scene = map
 	for i in 3:
 		await process_frame
-	map.set_physics_process(false)
-	map.locked_zone = ""
-	map.player.position = Vector2(540, 735)
-	for i in 200:
-		map.move_player(Vector2(0, 1))
-		await process_frame
-	check(map.player.position.y < 750.0, "the beach is solid: walking south from its zone stops at the sand")
-
-	map.player.position = Vector2(250, 728)
-	map.locked_zone = ""
-	for i in 200:
-		map.move_player(Vector2(1, 0))
-		map._check_zones(0.0)
-		await process_frame
-		if map.locked_zone == "beach":
-			break
-	check(map.locked_zone == "beach" and map.message_label.text == "Beach is not built yet.",
-		"walking east along the road into the Beach zone says it is not built yet")
+	var beach: Dictionary = map.zones.filter(func(z): return z.id == "beach")[0]
+	check(map.enter_place(beach) == "unbuilt", "entering the Beach says it is not built yet")
+	check(map.message_label.visible and map.message_label.text == "Beach is not built yet.", "and the map tells the player so")
 	map.get_parent().remove_child(map)
 	map.free()
 
@@ -48,22 +35,15 @@ func _initialize() -> void:
 	save.state.current_location = "home"
 	var lit = load("res://scenes/WorldMap.tscn").instantiate()
 	root.add_child(lit)
+	current_scene = lit
 	for i in 3:
 		await process_frame
-	lit.set_physics_process(false)
-	lit.locked_zone = ""
-	lit.player.position = Vector2(285, 712)
-	for i in 240:
-		lit.move_player(Vector2(0, 1))
-		lit._check_zones(0.0)
-		await process_frame
-		if lit.transitioning:
-			break
-	check(lit.transitioning and save.state.current_location == "lighthouse",
-		"walking down the path into the Lighthouse zone opens the lighthouse front")
+	var light: Dictionary = lit.zones.filter(func(z): return z.id == "lighthouse")[0]
+	check(lit.enter_place(light) == "went", "entering the Lighthouse opens the lighthouse front")
+	check(lit.transitioning and save.state.current_location == "lighthouse", "and the saved place is the lighthouse")
 	lit.get_parent().remove_child(lit)
 	lit.free()
-
+	current_scene = null
 	print("The lighthouse front")
 	save.state.pending_spawn = "from_map"
 	var front = load("res://scenes/LighthouseFront.tscn").instantiate()

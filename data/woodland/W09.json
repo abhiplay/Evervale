@@ -1,0 +1,22 @@
+{
+  "id": "W09",
+  "name": "Creekside Path",
+  "picture": "res://assets/environments/woodland/W09-creekside-path.png",
+  "default_spawn": "from_W08",
+  "spawns": {
+    "from_W08": [80, 325],
+    "from_W13": [1580, 750]
+  },
+  "walkable": [
+    [[0,298],[120,310],[250,345],[340,395],[440,455],[560,492],[640,497],[710,516],[800,552],[885,582],[960,592],[1040,606],[1100,588],[1250,602],[1400,652],[1550,712],[1672,748],[1672,802],[1550,794],[1400,750],[1250,694],[1100,662],[1030,668],[960,645],[880,642],[800,614],[710,580],[640,548],[560,538],[470,522],[380,490],[290,440],[200,392],[100,368],[0,352]]
+  ],
+  "exits": [
+    { "id": "W09_to_W08", "to": "W08", "spawn": "from_W09", "rect": [0, 300, 22, 50] },
+    { "id": "W09_to_W13", "to": "W13", "spawn": "from_W09", "rect": [1650, 750, 22, 48] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W09_stones", "pos": [880, 612], "label": "Stepping stones", "lines": ["Flat stones lead across the creek. They are slick, but they hold."] },
+    { "id": "W09_waterfall", "pos": [1250, 650], "label": "Distant waterfall", "lines": ["Far upstream, past the rocks, a small waterfall feeds the creek. The water running by is cold and clear."] }
+  ]
+}

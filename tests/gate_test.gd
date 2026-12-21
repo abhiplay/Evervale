@@ -51,9 +51,7 @@ func _initialize() -> void:
 		if zone.id == "home":
 			home_zone = zone
 	check(not home_zone.is_empty(), "the map has a home zone")
-	var z: Array = home_zone.zone
-	check(map.player.position.distance_to(Vector2(z[0] + z[2] / 2.0, z[1] + z[3] / 2.0)) < 12, "the character appears at home on the map")
-	check(map.locked_zone == "home", "arriving at home does not bounce straight back into the house")
+	check(map.here == "home" and not map.transitioning, "arriving on the map from home shows Home as where you are, without going back in")
 
 	print("")
 	if failures.is_empty():

@@ -107,6 +107,11 @@ func _draw_placeholder(node: Node2D, pet: Dictionary) -> void:
 
 func _play_talk() -> void:
 	_busy = true
-	var talk := BoxTalk.new()
+	var talk := CoupleTalk.new()
 	await talk.play(_host, _data.our_new_home, DONE_FLAG, CUTSCENE)
+	# With the talk over, the house is settled: the ground floor fades into its furnished picture.
+	if _host.has_method("settle_with_fade"):
+		_host.scripted = true
+		await _host.settle_with_fade()
+		_host.scripted = false
 	_busy = false

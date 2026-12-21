@@ -45,5 +45,74 @@
     "description": "A worn cloth doll with button eyes and red ribbons in her hair.",
     "icon": "res://assets/items/doll_rag.webp",
     "view": [{"type": "image", "image": "res://assets/items/doll_rag.webp"}]
+  },
+  "wildflower_bluebell": {
+    "name": "Bluebells",
+    "category": "personal",
+    "description": "A bunch of bluebells from the woodland edge.",
+    "icon": "res://assets/items/garden_bluebell.png"
+  },
+  "wildflower_daisy": {
+    "name": "Meadow daisies",
+    "category": "personal",
+    "description": "White meadow daisies, picked where the light comes through the trees.",
+    "icon": "res://assets/items/garden_daisy.png"
+  },
+  "wildflower_lavender": {
+    "name": "Wild lavender",
+    "category": "personal",
+    "description": "Sprigs of wild lavender. They smell of summer.",
+    "icon": "res://assets/items/garden_lavender.png"
+  },
+  "watering_can": {
+    "name": "Old watering can",
+    "category": "personal",
+    "description": "A dented tin watering can from the old community garden shed.",
+    "icon": "res://assets/items/garden_watering_can.png"
+  },
+  "seed_packet_old": {
+    "name": "Old seed packet",
+    "category": "personal",
+    "description": "A paper packet of seeds from the shed, the writing on it faded. PLACEHOLDER ICON until its art is painted.",
+    "icon": "res://assets/items/garden_daisy.png"
+  },
+  "journal_hale_pages": {
+    "name": "Gardening journal",
+    "category": "documents",
+    "description": "Pages of the gardening journal from the shed. Shown by the item viewer only; never placed in the inventory (the journal is evidence, EV-CL-004). Pages are the owner's art (journal_title_page.png, journal_spread.png).",
+    "icon": "res://assets/items/letter_arthur.webp",
+    "view": [{"type": "image", "image": "res://assets/items/journal_title_page.png"}, {"type": "image", "image": "res://assets/items/journal_spread.png"}]
+  },
+  "clearing_tool": {
+    "name": "Clearing tool",
+    "category": "key",
+    "description": "A sturdy hand tool for moving fallen branches and brush. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "miners_tool": {
+    "name": "Miner's tool",
+    "category": "key",
+    "description": "A heavy pick for breaking rock and roots. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "trail_cache_key": {
+    "name": "Trail Cache Key",
+    "doc_id": "EV-IT-021",
+    "category": "key",
+    "description": "A small worn key from the hollow in the roots. A leaf, a fence and a lens are scratched on its bow. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "cabin_map_partial": {
+    "name": "Partial cabin map",
+    "category": "documents",
+    "description": "Half a hand-drawn map. The trail runs east through the clearing; the rest has been torn away. Placeholder image: reuses the letter art.",
+    "icon": "res://assets/items/letter_arthur.webp",
+    "view": [{"type": "image", "image": "res://assets/items/letter_arthur.webp"}]
+  },
+  "machete": {
+    "name": "Machete",
+    "category": "key",
+    "description": "A broad blade for cutting through thorns and vines. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
   }
 }

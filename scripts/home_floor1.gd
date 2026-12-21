@@ -4,17 +4,16 @@ extends "res://scripts/exterior_home.gd"
 ## out to the courtyard. The stairs (right) go up to the bedroom. Its picture, solids, furniture,
 ## exits and spawn points are in data/maps/home_floor1.json (Tiled).
 ##
-## Once the box talk is over (Mission 4), the house is settled: the furnished picture
-## (home_floor1.webp) and its solids replace the bare floor. The radio, which the bare picture shows on the coffee table,
-## moves upstairs to the bedroom wall (BedroomUpstairs) once the house is settled. The box talk ends with a fade
-## into the settled house (settle_with_fade); a house loaded later is settled from the start.
+## Once the "Our New Home" talk is over (CS-003, end of Mission 1), the house is settled: the furnished picture
+## (home_floor1.webp) and its solids replace the bare floor. The talk ends with a fade into the settled house
+## (settle_with_fade); a house loaded later is settled from the start.
 ##
 ## The floor's collision comes from its walk mask (WalkMask): the bare floor's, then the settled floor's.
 
 const SETTLED_PICTURE := "res://assets/environments/home_floor1.webp"
 const BARE_MASK := "res://data/walkmasks/home_floor1_bare.png"
 const SETTLED_MASK := "res://data/walkmasks/home_floor1_settled.png"
-## Where Amelia stands once the house is settled: the loose board is under the dining table now.
+## Where the player stands once the house is settled, if the furniture would cover them.
 const SETTLED_SPOT := Vector2(725, 420)
 
 var settled := false
@@ -30,8 +29,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	super()
-	# The radio on the coffee table, until the house is settled; then it is in the bedroom. Using it says a line; the
-	# opening conversation is in OpeningSequence.
+	# The radio on the coffee table, until the house is settled. Using it says a line; the opening conversation is in
+	# OpeningSequence.
 	if not is_settled_now():
 		interactables.append({"id": "radio", "pos": Vector2(500, 790), "label": "Look", "lines": [
 			"An old radio sits on the coffee table."]})
@@ -45,12 +44,12 @@ func _ready() -> void:
 		WalkMask.apply(self, BARE_MASK)
 
 
-## True once the house should be shown settled: the box talk is over.
+## True once the house should be shown settled: the "Our New Home" talk (CS-003) has been played.
 static func is_settled_now() -> bool:
-	return SaveSystem.state.world_state.get("box_talk_done", false) == true
+	return SaveSystem.state.cutscenes_viewed.has(HomePets.CUTSCENE)
 
 
-## Fades out, settles the house, and fades back in. Used when the box talk ends.
+## Fades out, settles the house, and fades back in. Used when the "Our New Home" talk ends.
 func settle_with_fade() -> void:
 	var tween := create_tween()
 	tween.tween_property(fade, "modulate:a", 1.0, 0.4)

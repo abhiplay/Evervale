@@ -4,7 +4,9 @@ extends SceneTree
 ## Frame limits only. Run:
 ## Godot --headless --path . -s res://tests/dialogue_pages_test.gd
 
-const BOX_TALK := "res://data/box_talk.json"
+var dialogue
+
+const BOX_TALK := "res://data/our_new_home.json"  # the "Our New Home" talk (CS-003)
 const HOME_EVENTS := "res://data/home_events.json"
 ## The opening sequence's lines, which are written in its script rather than in data.
 const OPENING_LINES := [
@@ -43,20 +45,14 @@ func _all_texts() -> Array:
 	for area in events.areas:
 		texts.append_array(area.lines)
 	texts.append_array(events.done_lines)
-	texts.append_array(events.plank.waiting_lines)
-	texts.append_array(events.plank.found_lines)
 	texts.append_array(OPENING_LINES)
 	return texts
 
 
-## How many lines the text takes in a label of the text box's size. Measured in a label of its own, on screen.
+## How many lines the text takes in a copy of the dialogue's text label (same font, size and width), on screen.
 func _line_count(text: String) -> int:
-	var label := Label.new()
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", 20)
-	label.size = Vector2(
-		SceneDialogue.TEXT_RECT.size.x * SceneDialogue.WIDTH,
-		SceneDialogue.TEXT_RECT.size.y * SceneDialogue.WIDTH * SceneDialogue.ART_SIZE.y / SceneDialogue.ART_SIZE.x)
+	var label: Label = dialogue._text_label.duplicate()
+	label.size = dialogue._text_label.size
 	label.text = text
 	root.add_child(label)
 	await process_frame
@@ -68,7 +64,7 @@ func _line_count(text: String) -> int:
 
 func _initialize() -> void:
 	await process_frame
-	var dialogue := SceneDialogue.new()
+	dialogue = SceneDialogue.new()
 	root.add_child(dialogue)
 	await process_frame
 	await process_frame

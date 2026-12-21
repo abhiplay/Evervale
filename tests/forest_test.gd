@@ -50,7 +50,7 @@ func _initialize() -> void:
 		if zone.id == "forest":
 			forest_zone = zone
 	check(not forest_zone.is_empty(), "the map has a forest zone")
-	check(forest_zone.scene == "res://scenes/Forest.tscn", "the forest zone opens the forest scene")
+	check(forest_zone.scene == "res://scenes/woodland/W01.tscn", "the forest zone opens the Woodland entrance W01 (the old Forest.tscn stays as a scene)")
 
 	print("")
 	if failures.is_empty():

@@ -105,8 +105,12 @@ func _initialize() -> void:
 	print("Navigation and quick slots")
 	var journal: IconButton = hud.navigation.buttons["journal"]
 	check(journal._label.text == "Journal", "a navigation button is labelled")
-	journal._button.pressed.emit()
+	var settings: IconButton = hud.navigation.buttons["settings"]
+	settings._button.pressed.emit()
 	check(hud.notifications._label.text == "Coming soon", "a screen that is not built yet says so")
+	journal._button.pressed.emit()
+	check(hud.journal.visible, "the Journal button opens the journal")
+	hud.journal.hide_journal()
 	var slots: Array = hud.quick_slots.slots
 	check(slots.size() == 3, "there are three quick slots")
 	check(not slots[0].is_empty and slots[0].item_quantity == 1, "the first quick slot holds the flashlight")

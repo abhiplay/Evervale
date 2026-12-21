@@ -1,0 +1,25 @@
+{
+  "id": "W07",
+  "name": "Forgotten Well",
+  "picture": "res://assets/environments/woodland/W07-forgotten-well.png",
+  "default_spawn": "from_W05",
+  "spawns": {
+    "from_W05": [80, 404],
+    "from_W08": [1590, 398],
+    "from_W12": [815, 860]
+  },
+  "walkable": [
+    [[0,362],[170,374],[310,392],[340,430],[345,520],[400,600],[440,640],[560,655],[690,645],[770,640],[820,592],[838,540],[838,360],[852,312],[935,305],[1000,380],[1050,430],[1100,440],[1300,425],[1500,400],[1672,362],[1672,428],[1550,448],[1400,472],[1250,505],[1130,560],[1000,620],[910,680],[890,800],[885,941],[745,941],[755,800],[740,700],[620,712],[470,700],[400,690],[360,640],[290,570],[255,500],[235,470],[150,452],[0,435]]
+  ],
+  "exits": [
+    { "id": "W07_to_W05", "to": "W05", "spawn": "from_W07", "rect": [0, 362, 22, 72], "requires": "woodland_deep_open", "blocked_message": "The path back west is overgrown. The way on is not clear yet." },
+    { "id": "W07_to_W08", "to": "W08", "spawn": "from_W07", "rect": [1650, 364, 22, 62] },
+    { "id": "W07_to_W12", "to": "W12", "spawn": "from_W07", "rect": [748, 918, 134, 23] }
+  ],
+  "blockers": [],
+  "interactables": [
+    { "id": "W07_well", "pos": [590, 665], "label": "The old well", "lines": ["A moss-roofed well, ivy climbing its stones. The rope still hangs, though nobody has drawn from it in years."] },
+    { "id": "W07_crossroads", "pos": [900, 430], "label": "Crossroads", "lines": ["Three trails meet here. The ground is packed hard, so somebody must still pass this way."] },
+    { "id": "W07_roots", "pos": [1300, 462], "label": "Great oak roots", "lines": ["The roots of the great oak spread right across the eastern path."] }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "T01", "name": "Engine Fixture",
+  "picture": "res://assets/environments/woodland/W01-woodland-entrance.png",
+  "default_spawn": "from_T02",
+  "spawns": {
+    "from_T02": [1000, 650],
+    "from_T03": [150, 650],
+    "inside_exit": [1090, 650],
+    "north": [920, 400]
+  },
+  "walkable": [
+    [[100, 590], [1100, 590], [1100, 700], [100, 700]],
+    [[850, 200], [1000, 200], [1000, 600], [850, 600]],
+    [[1100, 590], [1300, 590], [1300, 700], [1100, 700]]
+  ],
+  "exits": [
+    { "id": "T01_to_T02", "to": "W02", "spawn": "from_T01", "rect": [1080, 600, 20, 100] },
+    { "id": "T01_to_T03", "to": "W03", "spawn": "from_T01", "rect": [100, 600, 20, 100],
+      "requires": "woodland_west_open", "blocked_message": "The trunk is in the way." },
+    { "id": "T01_to_T04", "to": "W12", "spawn": "from_T01", "rect": [1280, 600, 20, 100],
+      "requires": "woodland_deep_open", "blocked_message": "The way on is not clear yet." }
+  ],
+  "blockers": [
+    { "id": "T01_trunk", "exit": "T01_to_T03", "polygon": [[300, 590], [360, 590], [360, 700], [300, 700]],
+      "requires": "woodland_west_open", "message": "A trunk blocks the path." },
+    { "id": "T01_deep", "exit": "T01_to_T04", "polygon": [[1180, 590], [1240, 590], [1240, 700], [1180, 700]],
+      "requires": "woodland_deep_open", "message": "The way on is not clear yet." }
+  ],
+  "interactables": [
+    { "id": "T01_sign", "pos": [600, 650], "label": "Look at the sign", "lines": ["A weathered sign."] },
+    { "id": "T01_hollow", "pos": [920, 260], "label": "Look at the mouth", "lines": ["It will not open."],
+      "requires": "woodland_hollow_open", "lines_open": ["It stands open."] }
+  ]
+}
