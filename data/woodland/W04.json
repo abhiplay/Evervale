@@ -2,6 +2,7 @@
   "id": "W04",
   "name": "Fallen Tree Crossing",
   "picture": "res://assets/environments/woodland/W04-fallen-tree-crossing.png",
+  "scripts": ["res://scripts/trail_signs.gd"],
   "default_spawn": "from_W03",
   "spawns": {
     "from_W03": [110, 858],

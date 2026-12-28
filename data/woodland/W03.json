@@ -2,6 +2,7 @@
   "id": "W03",
   "name": "Western Trail",
   "picture": "res://assets/environments/woodland/W03-western-trail.png",
+  "scripts": ["res://scripts/trail_signs.gd"],
   "default_spawn": "from_W01",
   "spawns": {
     "from_W01": [520, 850],

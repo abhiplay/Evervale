@@ -81,9 +81,8 @@ func _initialize() -> void:
 	check(Woodland.is_open("woodland_west_open"), "cabin_lead_known opens the west route")
 	save.state = save.new_game_state()
 	save.state.completed_missions.append("EV-MQ-008")
-	check(not Woodland.is_open("woodland_passage_open"), "EV-MQ-008 alone does not open the passage while the deep gate is shut")
-	save.state.world_state["woodland_deep_open"] = true
-	check(Woodland.is_open("woodland_passage_open"), "completing EV-MQ-008 opens the passage")
+	check(Woodland.is_open("woodland_deep_open"), "completing EV-MQ-008 opens the deep gate (plan decision D1)")
+	check(Woodland.is_open("woodland_passage_open"), "and so it opens the passage, which needs the deep gate too")
 	save.state = save.new_game_state()
 	save.state.world_state["ancient_tree_event_done"] = true
 	check(Woodland.is_open("woodland_hidden_trail_open"), "ancient_tree_event_done opens the hidden trail")

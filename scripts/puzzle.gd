@@ -118,9 +118,14 @@ static func soft_reset(id: String) -> void:
 	SaveSystem.save_game()
 
 
+## The closing line of the text alternative when the definition has no "alt_tail".
+const DEFAULT_ALT_TAIL := "The marks stand one after another along one route."
+
+
 ## The accessibility text alternative: a line that says what the lock is, then where each mark the player has already seen was
-## found (flag trail_symbol_<id>_seen), in the order of the `symbols` list, without numbers, and a neutral sentence. It never
-## reveals the sequence: the player still works out the order.
+## found, in the order of the `symbols` list, without numbers, and a neutral sentence (the definition's "alt_tail", or the
+## default). It never reveals the sequence: the player still works out the order. A symbol counts as seen when the flag that the
+## definition's "seen_flags" ({symbol: flag}) names for it is set; without "seen_flags", the flag is trail_symbol_<id>_seen.
 static func reveal_alternative(id: String) -> Array:
 	var def := definition(id)
 	var lines: Array = []
@@ -128,9 +133,13 @@ static func reveal_alternative(id: String) -> Array:
 		lines.append(str(def.accessibility_text))
 	var names: Dictionary = def.get("names", {})
 	var places: Dictionary = def.get("places", {})
+	var seen_flags = def.get("seen_flags", null)
 	var world: Dictionary = SaveSystem.state.world_state
 	for symbol in def.get("symbols", []):
-		if world.get("trail_symbol_%s_seen" % symbol, false) == true:
+		var flag := "trail_symbol_%s_seen" % symbol
+		if typeof(seen_flags) == TYPE_DICTIONARY:
+			flag = str(seen_flags.get(symbol, ""))
+		if flag != "" and world.get(flag, false) == true:
 			lines.append("%s: %s" % [names.get(symbol, symbol), places.get(symbol, "")])
-	lines.append("The marks stand one after another along one route.")
+	lines.append(str(def.get("alt_tail", DEFAULT_ALT_TAIL)))
 	return lines

@@ -2,6 +2,7 @@
   "id": "W05",
   "name": "Mossy Clearing",
   "picture": "res://assets/environments/woodland/W05-mossy-clearing.png",
+  "scripts": ["res://scripts/trail_signs.gd"],
   "default_spawn": "from_W04",
   "spawns": {
     "from_W04": [110, 815],

@@ -1,0 +1,20 @@
+{
+  "id": "T02", "name": "Hooks Fixture",
+  "picture": "res://assets/environments/woodland/W01-woodland-entrance.png",
+  "scripts": [
+    "res://tests/fixtures/no_such_phase_node.gd",
+    "res://tests/fixtures/woodland_hook_node.gd",
+    "res://tests/fixtures/woodland_hook_node.gd"
+  ],
+  "default_spawn": "from_W01",
+  "spawns": { "from_W01": [1000, 650] },
+  "walkable": [ [[100, 590], [1100, 590], [1100, 700], [100, 700]] ],
+  "exits": [],
+  "blockers": [
+    { "id": "T02_trunk", "exit": "", "polygon": [[300, 590], [360, 590], [360, 700], [300, 700]],
+      "requires": "woodland_west_open", "message": "A trunk blocks the path." }
+  ],
+  "interactables": [
+    { "id": "T02_sign", "pos": [600, 650], "label": "Look at the sign", "lines": ["A weathered sign."] }
+  ]
+}

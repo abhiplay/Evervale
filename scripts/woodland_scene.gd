@@ -15,6 +15,8 @@ extends "res://scripts/exterior_home.gd"
 ## picture stands in the depth-sorted group (Oliver passes behind it) while the blocker is active; once the route flag is open it
 ## is replaced by the cleared picture (a ground piece) or just removed. Art never changes collision: the polygon does.
 ## An interactable with "requires" shows `lines` while that flag is not open and `lines_open` once it is.
+## "scripts": [res://scripts/x.gd, ..] (optional) adds a phase node per script, made with .new(scene). An interactable action
+## with a prefix other than talk: or unlock: is passed to the children's act(action) -> String until one returns non-empty.
 
 const Woodland = preload("res://scripts/woodland.gd")
 
@@ -42,6 +44,8 @@ var _guard := ARRIVAL_GUARD
 ## exit's rectangle never re-triggers until the player has walked out and back.
 var _armed := {}
 var _debug := false
+## Paths of the phase scripts from the data's optional "scripts" key; each becomes a child node in _ready.
+var _phase_scripts: Array[String] = []
 
 
 ## Click-to-walk on the walkable polygons instead of physics solids.
@@ -97,9 +101,11 @@ func _ready() -> void:
 		add_child(load("res://scripts/forest_flowers.gd").new(self, patches))
 	# Coco follows Oliver like in the Forest (only while her quest is on).
 	add_child(load("res://scripts/coco_follower.gd").new(self))
-	# Signs on the Trail (EV-MQ-005): the carved marks and the trail cache in W03 to W05.
-	if woodland_id in ["W03", "W04", "W05"]:
-		add_child(load("res://scripts/trail_signs.gd").new(self))
+	# Phase nodes from the data's "scripts" key (for example trail_signs.gd in W03 to W05). Each is made with .new(self).
+	# A path that does not exist is skipped.
+	for path in _phase_scripts:
+		if ResourceLoader.exists(path):
+			add_child(load(path).new(self))
 	if _debug:
 		queue_redraw()
 
@@ -112,6 +118,9 @@ func _load_data() -> void:
 		push_error("[Woodland] Could not read %s" % path)
 		parsed = {}
 	data = parsed
+	_phase_scripts = []
+	for script_path in data.get("scripts", []):
+		_phase_scripts.append(String(script_path))
 	PICTURE_PATH = String(data.get("picture", ""))
 	IMAGE_SIZE = Vector2(1672, 941)
 	SPAWNS = {}
@@ -475,6 +484,11 @@ func _do_action(action: String) -> void:
 		_talk(action.substr(5))
 	elif action.begins_with("unlock:"):
 		_unlock(action.substr(7))
+	else:
+		# Any other prefix belongs to a phase node: the first child whose act() returns non-empty handles it.
+		for child in get_children():
+			if child.has_method("act") and String(child.act(action)) != "":
+				break
 
 
 func _item_by_id(id: String) -> Dictionary:

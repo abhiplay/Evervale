@@ -16,6 +16,19 @@ const SYMBOL_INK := Color("#e8c77a")
 const SYMBOL_DIM := Color(0.5, 0.45, 0.35, 0.5)
 const SLOT_SIZE := Vector2(110, 110)
 const PUZZLE_PATH := "res://scripts/puzzle.gd"
+## Texts used when the puzzle definition has no "solved_text" (shown on the solved lock) or "solved_notice" (the notice on solving).
+const DEFAULT_SOLVED_TEXT := "The marks are in place."
+const DEFAULT_SOLVED_NOTICE := "The marks fall into place."
+## More symbols than this use the compact layout (smaller slots and buttons) so two wrapped rows of symbols fit in the panel.
+const ROOMY_MAX_SYMBOLS := 5
+const SYMBOL_SIZE := Vector2(90, 90)
+const COMPACT_SLOT_SIZE := Vector2(84, 84)
+const COMPACT_SYMBOL_SIZE := Vector2(56, 56)
+## Widest a symbol caption may be (it wraps inside that width instead of widening the row); gaps between symbols.
+const CAPTION_MAX_WIDTH := 140.0
+const SYMBOL_GAP := 14
+## Height kept free at the bottom of a filled slot for its caption (the symbol is drawn above it).
+const SLOT_CAPTION_HEIGHT := 30.0
 
 var puzzle_id := ""
 var _def: Dictionary = {}
@@ -24,6 +37,8 @@ var _slots: Array = []
 var _slot_buttons: Array = []
 var _symbol_buttons: Array = []
 var _symbol_captions: Array = []
+## The caption Label inside each slot (child 2 of the slot button): the name of the symbol placed there, "" when empty.
+var _slot_captions: Array = []
 var _title: Label
 var _prompt: Label
 var _feedback: Label
@@ -148,9 +163,11 @@ func _ready() -> void:
 	slot_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	slot_row.add_theme_constant_override("separation", 22)
 	box.add_child(slot_row)
-	var symbol_row := HBoxContainer.new()
-	symbol_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	symbol_row.add_theme_constant_override("separation", 22)
+	# The symbols wrap onto a second row when they do not fit across the panel.
+	var symbol_row := HFlowContainer.new()
+	symbol_row.alignment = FlowContainer.ALIGNMENT_CENTER
+	symbol_row.add_theme_constant_override("h_separation", SYMBOL_GAP)
+	symbol_row.add_theme_constant_override("v_separation", 6)
 	box.add_child(symbol_row)
 	slot_row.name = "Slots"
 	symbol_row.name = "Symbols"
@@ -222,7 +239,7 @@ func show_puzzle(id: String) -> void:
 	_slots = []
 	for i in _def.answer.size():
 		_slots.append(str(saved[i]) if i < saved.size() else "")
-	_alt_panel.visible = false
+	_show_alt(false)
 	_feedback.text = ""
 	_refresh()
 	visible = true
@@ -247,12 +264,18 @@ func _build_rows() -> void:
 			row.remove_child(child)
 			child.queue_free()
 	_slot_buttons = []
+	_slot_captions = []
 	_symbol_buttons = []
 	_symbol_captions = []
+	var count: int = _def.symbols.size()
+	var compact := count > ROOMY_MAX_SYMBOLS
+	# Symbols per row: all on one row up to ROOMY_MAX_SYMBOLS, else about half (the flow wraps the rest onto a second row).
+	var per_row := count if not compact else ceili(count / 2.0)
+	var caption_width := floorf(minf(CAPTION_MAX_WIDTH, (SIZE.x - 48.0 - (per_row - 1) * SYMBOL_GAP) / maxf(per_row, 1)))
 	for i in _def.answer.size():
 		var slot := Button.new()
 		slot.name = "Slot%d" % (i + 1)
-		slot.custom_minimum_size = SLOT_SIZE
+		slot.custom_minimum_size = COMPACT_SLOT_SIZE if compact else SLOT_SIZE
 		slot.pressed.connect(_on_slot.bind(i))
 		slot.add_child(_make_canvas(i, true))
 		var number := UiKit.label(15, UiKit.GOLD)
@@ -260,21 +283,39 @@ func _build_rows() -> void:
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		number.position = Vector2(8, 4)
 		slot.add_child(number)
+		# Child 2: the name of the symbol placed in this slot, wrapped along the slot's bottom edge.
+		var slot_caption := UiKit.label(12)
+		slot_caption.name = "Caption"
+		slot_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		slot_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		slot_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		slot_caption.max_lines_visible = 2
+		slot_caption.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		slot_caption.offset_left = 4
+		slot_caption.offset_right = -4
+		slot_caption.offset_top = -SLOT_CAPTION_HEIGHT - 2
+		slot_caption.offset_bottom = -3
+		slot.add_child(slot_caption)
 		slot_row.add_child(slot)
 		_slot_buttons.append(slot)
+		_slot_captions.append(slot_caption)
 	var index := 0
 	for symbol in _def.symbols:
 		var button := Button.new()
 		button.name = "Symbol_%s" % symbol
-		button.custom_minimum_size = Vector2(90, 90)
+		button.custom_minimum_size = COMPACT_SYMBOL_SIZE if compact else SYMBOL_SIZE
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		button.tooltip_text = "%s  (%d)" % [_def.get("names", {}).get(symbol, symbol), index + 1]
 		button.pressed.connect(_choose.bind(str(symbol)))
 		button.add_child(_make_canvas(index, false))
 		var column := VBoxContainer.new()
 		column.add_theme_constant_override("separation", 4)
 		column.add_child(button)
-		var caption := UiKit.label(15)
+		var caption := UiKit.label(13 if compact else 15)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		caption.custom_minimum_size = Vector2(caption_width, 0)
 		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		caption.set_meta("base_text", "%d %s" % [index + 1, _def.get("names", {}).get(symbol, symbol)])
 		caption.text = caption.get_meta("base_text")
@@ -300,6 +341,9 @@ func _make_canvas(index: int, is_slot: bool) -> Control:
 			if _slots.has(id):
 				colour = SYMBOL_DIM
 		var rect := Rect2(Vector2.ZERO, canvas.size).grow(-14.0)
+		if is_slot and id != "":
+			# A filled slot keeps its bottom for the caption: the symbol is drawn in the space above it.
+			rect = Rect2(Vector2(14.0, 10.0), Vector2(canvas.size.x - 28.0, canvas.size.y - 14.0 - SLOT_CAPTION_HEIGHT))
 		if id != "":
 			draw_symbol(canvas, id, rect, colour)
 		elif is_slot:
@@ -312,6 +356,11 @@ func _redraw() -> void:
 	for i in _symbol_captions.size():
 		var placed: bool = _slots.has(str(_def.symbols[i]))
 		_symbol_captions[i].text = str(_symbol_captions[i].get_meta("base_text")) + ("  (placed)" if placed else "")
+	# A filled slot names what was placed in it (the drawn symbol alone may be a plain square).
+	var names: Dictionary = _def.get("names", {})
+	for i in _slot_captions.size():
+		var id: String = str(_slots[i]) if i < _slots.size() else ""
+		_slot_captions[i].text = str(names.get(id, id)) if id != "" else ""
 	for button in _slot_buttons + _symbol_buttons:
 		for child in button.get_children():
 			child.queue_redraw()
@@ -321,7 +370,7 @@ func _refresh() -> void:
 	var is_solved: bool = _puzzle.solved(puzzle_id)
 	if is_solved:
 		_slots = _puzzle.arrangement(puzzle_id)
-		_feedback.text = "The marks are in place."
+		_feedback.text = str(_def.get("solved_text", DEFAULT_SOLVED_TEXT))
 	_try_button.disabled = is_solved
 	_reset_button.disabled = is_solved
 	for button in _slot_buttons + _symbol_buttons:
@@ -368,7 +417,7 @@ func _on_try() -> void:
 	var result: Dictionary = _puzzle.attempt(puzzle_id, _slots)
 	if result.ok:
 		_pulse(Color(1.0, 0.95, 0.7, 0.35))
-		HudEvents.notification_requested.emit("The marks fall into place.")
+		HudEvents.notification_requested.emit(str(_def.get("solved_notice", DEFAULT_SOLVED_NOTICE)))
 		solved.emit(puzzle_id)
 		hide_puzzle()
 		return
@@ -387,9 +436,16 @@ func _on_reset() -> void:
 	_redraw()
 
 
+## Shows or hides the text description. It takes the place of the symbol row, since the panel has no room for both; the number
+## keys still place symbols meanwhile.
 func _toggle_alt() -> void:
-	_alt_panel.visible = not _alt_panel.visible
-	if _alt_panel.visible:
+	_show_alt(not _alt_panel.visible)
+
+
+func _show_alt(on: bool) -> void:
+	_alt_panel.visible = on
+	get_meta("symbol_row").visible = not on
+	if on:
 		_alt_text.text = "\n".join(PackedStringArray(_puzzle.reveal_alternative(puzzle_id)))
 
 

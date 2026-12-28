@@ -45,11 +45,11 @@ const SHORTCUTS := [["W05", "W15"]]
 ##   edges                [[a, b], ...]: one flag gating several connections (instead of a/b)
 ## "item" is the tool that opens it at the blocker (used, not consumed); routes without an item open by the story only.
 ## DEEP_FLAG is the start-range gate: a new game is limited to W01..W06; the boundary exits (see docs/WOODLAND_NETWORK.md,
-## "Start range") stay shut until the story sets it (P4+). Nothing sets it yet.
+## "Start range") stay shut until the story opens it: completing EV-MQ-008 (plan D1).
 const DEEP_FLAG := "woodland_deep_open"
 const ROUTES := {
 	"woodland_deep_open": {
-		"edges": [["W02", "W12"], ["W05", "W07"], ["W06", "W10"]],
+		"edges": [["W02", "W12"], ["W05", "W07"], ["W06", "W10"]], "missions_done": ["EV-MQ-008"],
 		"missing": ["The way on is not clear yet."],
 	},
 	"woodland_west_open": {
