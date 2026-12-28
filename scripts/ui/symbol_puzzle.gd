@@ -3,7 +3,8 @@ extends Control
 ## button, Reset, a hint line and a text alternative. Pick a symbol and it goes into the next free slot; click a filled slot to
 ## clear it. Keyboard: 1/2/3 choose a symbol, Backspace clears the last, Enter tries (from a symbol or slot, not from Reset/Close/Text), R resets, Esc closes, T toggles the text alternative.
 ## A solved lock closes the screen. Opened by HudEvents.puzzle_requested (main_hud.gd); holds HudEvents.screen_open while shown.
-## The symbols are drawn in code (placeholder art) by the static draw_symbol, which other scenes may reuse. Loaded by path.
+## The symbols are drawn in code (placeholder art) by the static draw_symbol, which other scenes may reuse; most of them are in
+## puzzle_glyphs.gd. The photographs ("ph01" to "ph05") show their own fronts. Loaded by path.
 
 signal solved(puzzle_id: String)
 signal closed
@@ -16,6 +17,7 @@ const SYMBOL_INK := Color("#e8c77a")
 const SYMBOL_DIM := Color(0.5, 0.45, 0.35, 0.5)
 const SLOT_SIZE := Vector2(110, 110)
 const PUZZLE_PATH := "res://scripts/puzzle.gd"
+const Glyphs := preload("res://scripts/ui/puzzle_glyphs.gd")
 ## Texts used when the puzzle definition has no "solved_text" (shown on the solved lock) or "solved_notice" (the notice on solving).
 const DEFAULT_SOLVED_TEXT := "The marks are in place."
 const DEFAULT_SOLVED_NOTICE := "The marks fall into place."
@@ -24,6 +26,13 @@ const ROOMY_MAX_SYMBOLS := 5
 const SYMBOL_SIZE := Vector2(90, 90)
 const COMPACT_SLOT_SIZE := Vector2(84, 84)
 const COMPACT_SYMBOL_SIZE := Vector2(56, 56)
+## Free edge round the drawing on a symbol button: smaller on the compact ones, and round a photograph.
+const SYMBOL_MARGIN := 14.0
+const COMPACT_SYMBOL_MARGIN := 5.0
+const PHOTO_MARGIN := 6.0
+const SLOT_NUMBER_WIDTH := 13.0
+## A photograph is made this wide once, so it does not shimmer on a small tile.
+const PHOTO_WIDTH := 192
 ## Widest a symbol caption may be (it wraps inside that width instead of widening the row); gaps between symbols.
 const CAPTION_MAX_WIDTH := 140.0
 const SYMBOL_GAP := 14
@@ -49,10 +58,13 @@ var _try_button: Button
 var _reset_button: Button
 var _alt_button: Button
 var _flash: ColorRect
+## Photo symbol id -> its picture, kept because a texture must outlive the draw call that uses it.
+var _photos := {}
 
 
-## Draws a symbol (an id: "leaf", "fence" or "lens") inside rect on a CanvasItem, in its colour. Call it from a draw handler.
-static func draw_symbol(canvas: CanvasItem, symbol_id: String, rect: Rect2, color: Color) -> void:
+## Draws a symbol ("leaf", "fence", "lens" or an id in puzzle_glyphs.gd) inside rect on a CanvasItem, in its colour. Call it from a
+## draw handler. An unknown id is a plain square, and returns false.
+static func draw_symbol(canvas: CanvasItem, symbol_id: String, rect: Rect2, color: Color) -> bool:
 	var c := rect.get_center()
 	var r := minf(rect.size.x, rect.size.y) * 0.5
 	var w := maxf(2.0, r * 0.09)
@@ -109,7 +121,10 @@ static func draw_symbol(canvas: CanvasItem, symbol_id: String, rect: Rect2, colo
 			canvas.draw_arc(c, r * 0.24, 0.0, TAU, 24, color, w, true)
 			canvas.draw_circle(c, r * 0.09, color)
 		_:
-			canvas.draw_rect(rect.grow(-r * 0.3), color, false, w)
+			if not Glyphs.draw(canvas, symbol_id, rect, color):
+				canvas.draw_rect(rect.grow(-r * 0.3), color, false, w)
+				return false
+	return true
 
 
 func _ready() -> void:
@@ -340,15 +355,40 @@ func _make_canvas(index: int, is_slot: bool) -> Control:
 			id = str(_def.symbols[index])
 			if _slots.has(id):
 				colour = SYMBOL_DIM
-		var rect := Rect2(Vector2.ZERO, canvas.size).grow(-14.0)
+		var photo := _photo(id)
+		var margin := COMPACT_SYMBOL_MARGIN if _def.symbols.size() > ROOMY_MAX_SYMBOLS and not is_slot else SYMBOL_MARGIN
+		if photo != null:
+			margin = PHOTO_MARGIN
+		var rect := Rect2(Vector2.ZERO, canvas.size).grow(-margin)
 		if is_slot and id != "":
 			# A filled slot keeps its bottom for the caption: the symbol is drawn in the space above it.
-			rect = Rect2(Vector2(14.0, 10.0), Vector2(canvas.size.x - 28.0, canvas.size.y - 14.0 - SLOT_CAPTION_HEIGHT))
-		if id != "":
+			var top := minf(margin, 10.0)
+			rect = Rect2(Vector2(margin, top), Vector2(canvas.size.x - margin * 2.0, canvas.size.y - top - 4.0 - SLOT_CAPTION_HEIGHT))
+			if photo != null:
+				rect = rect.grow_individual(-SLOT_NUMBER_WIDTH, 0.0, 0.0, 0.0) # a photograph is wide: keep it off the slot's number
+		if photo != null:
+			var fit := photo.get_size() * minf(rect.size.x / photo.get_width(), rect.size.y / photo.get_height())
+			canvas.draw_texture_rect(photo, Rect2(rect.get_center() - fit / 2.0, fit), false, Color(1, 1, 1, colour.a))
+		elif id != "":
 			draw_symbol(canvas, id, rect, colour)
 		elif is_slot:
 			canvas.draw_rect(rect.grow(-20.0), Color(1, 1, 1, 0.12), false, 2.0))
 	return canvas
+
+
+## The picture of a photo symbol ("ph01" is the evidence "EV-PH-01"), or null for any other symbol.
+func _photo(id: String) -> Texture2D:
+	var evidence_id := "EV-PH-" + id.trim_prefix("ph")
+	if not id.begins_with("ph") or not GameData.evidence.has(evidence_id):
+		return null
+	if not _photos.has(id):
+		var image: Image = (load(GameData.evidence[evidence_id].front) as Texture2D).get_image()
+		if image.is_compressed():
+			image.decompress()
+		image = image.get_region(image.get_used_rect())
+		image.resize(PHOTO_WIDTH, roundi(float(PHOTO_WIDTH) * image.get_height() / image.get_width()), Image.INTERPOLATE_LANCZOS)
+		_photos[id] = ImageTexture.create_from_image(image)
+	return _photos[id]
 
 
 func _redraw() -> void:
@@ -356,7 +396,7 @@ func _redraw() -> void:
 	for i in _symbol_captions.size():
 		var placed: bool = _slots.has(str(_def.symbols[i]))
 		_symbol_captions[i].text = str(_symbol_captions[i].get_meta("base_text")) + ("  (placed)" if placed else "")
-	# A filled slot names what was placed in it (the drawn symbol alone may be a plain square).
+	# A filled slot names what was placed in it (not the drawing alone).
 	var names: Dictionary = _def.get("names", {})
 	for i in _slot_captions.size():
 		var id: String = str(_slots[i]) if i < _slots.size() else ""
