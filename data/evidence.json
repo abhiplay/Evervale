@@ -52,7 +52,7 @@
       "back_note": "The back of the photograph: a fence drawn in ink above three ruled lines, left blank.",
       "placeholder": true,
       "zoom_points": [
-        {"id": "couple", "rect": [0.18, 0.19, 0.45, 0.74], "text": "A man and a woman arm in arm, smiling."},
+        {"id": "couple", "rect": [0.10, 0.19, 0.53, 0.74], "text": "A man and a woman arm in arm, smiling."},
         {"id": "fence", "rect": [0.64, 0.66, 0.32, 0.27], "text": "A wooden fence in front of the cottage, flowers behind it."}
       ]
     },
@@ -90,7 +90,7 @@
       "back_note": "The back of the photograph: three wavy lines in ink. On the first ruled line, in pencil: moon, leaf, wave.",
       "placeholder": true,
       "zoom_points": [
-        {"id": "locket", "rect": [0.42, 0.54, 0.20, 0.21], "text": "She holds a small round locket in both hands."},
+        {"id": "locket", "rect": [0.43, 0.53, 0.21, 0.18], "text": "She holds a small round locket in both hands."},
         {"id": "rocks", "rect": [0.63, 0.69, 0.28, 0.24], "text": "She sits on the rocks at the edge of a fast river."}
       ]
     },
