@@ -138,6 +138,17 @@ func examine_evidence(evidence_id: String, point_id: String = "") -> bool:
 	return changed
 
 
+## Raises a discovered piece of evidence to a status of EVIDENCE_ORDER (the evidence board marks what it "connected"). It never
+## lowers one. Evidence that is not discovered yet, and an unknown status, are left alone. Returns true when it changed.
+func set_evidence_status(evidence_id: String, status: String) -> bool:
+	if not state.evidence.has(evidence_id) or not EVIDENCE_ORDER.has(status) or evidence_at_least(evidence_id, status):
+		return false
+	state.evidence[evidence_id]["status"] = status
+	save_game()
+	HudEvents.evidence_changed.emit(evidence_id)
+	return true
+
+
 ## "discovered", "examined", "connected" or "resolved"; "" when the evidence is not known to the player.
 func evidence_status(evidence_id: String) -> String:
 	return str(state.evidence.get(evidence_id, {}).get("status", ""))

@@ -22,8 +22,8 @@
     {"id": "college", "name": "Evervale College", "in_demo": false, "scene": "", "zone": [598, 416, 24, 24], "label": [615, 285]},
     {"id": "school_garden", "name": "School Garden", "in_demo": false, "scene": ""},
     {"id": "town_hall", "name": "Town Hall", "in_demo": false, "scene": ""},
-    {"id": "hollow_cave", "name": "Hollow Cave", "in_demo": false, "scene": "res://scenes/CaveEntrance.tscn"},
-    {"id": "forest_cabin", "name": "Silas Lab", "in_demo": false, "scene": "", "zone": [988, 414, 24, 24], "label": [1002, 328]},
+    {"id": "hollow_cave", "name": "Old Cave", "in_demo": false, "scene": "res://scenes/CaveEntrance.tscn"},
+    {"id": "forest_cabin", "name": "Hale Cabin", "in_demo": false, "scene": "res://scenes/woodland/W06.tscn", "spawn": "from_W05", "zone": [988, 414, 24, 24], "label": [1002, 328]},
     {"id": "residential", "name": "Residential Neighbourhood", "in_demo": false, "zone": [106, 488, 24, 24], "label": [312, 495]}
   ]
 }

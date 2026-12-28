@@ -19,6 +19,187 @@
 				"The second mark on the trail is the fence."
 			],
 			"accessibility_text": "Three marks are carved on trees beside the path, one in each place, on the way to the cabin. The lock wants the three marks in the order of the route."
+		},
+		{
+			"id": "EV-PZ-002",
+			"title": "Five Moments",
+			"prompt": "Put the photographs in the order they were taken.",
+			"answer": ["ph01", "ph02", "ph03", "ph04", "ph05"],
+			"symbols": ["ph03", "ph05", "ph01", "ph04", "ph02"],
+			"solved_flag": "puzzle_pz002_solved",
+			"names": {"ph01": "The garden (leaf)", "ph02": "The cottage (fence)", "ph03": "Two men and a plant (lens)", "ph04": "The girl by the river (waves)", "ph05": "The hooded woman (pines)"},
+			"places": {
+				"ph01": "from the shed; the family beside young garden beds, a leaf on the back",
+				"ph02": "from the mantel; a couple outside a cottage, a fence on the back",
+				"ph03": "from the mantel; two men with a leafy sprig, a camera lens on the back",
+				"ph04": "from the mantel; a little girl alone with a locket, waves on the back",
+				"ph05": "from the mantel; a hooded woman outside the cabin, pines on the back"
+			},
+			"seen_flags": {"ph01": "cabin_photos_taken", "ph02": "cabin_photos_taken", "ph03": "cabin_photos_taken", "ph04": "cabin_photos_taken", "ph05": "cabin_photos_taken"},
+			"hints": [
+				"The backs continue the trail: leaf, fence, lens...",
+				"The girl by the river is on her own now; in the garden she was with her parents.",
+				"The hooded woman outside the cabin comes last, though its date cannot be right."
+			],
+			"accessibility_text": "Five photographs and five frames in a row. Each photograph has a mark drawn on its back. The frames want them in the order they were taken.",
+			"solved_text": "The photographs are in order.",
+			"solved_notice": "The photographs are in order.",
+			"alt_tail": "The photographs stand in the order they were taken."
+		},
+		{
+			"id": "EV-PZ-003",
+			"title": "The Clock",
+			"prompt": "Set the hour hand, then the minute hand.",
+			"answer": ["h9", "m15"],
+			"symbols": ["h3", "h12", "h9", "h6", "m45", "m00", "m15", "m30"],
+			"solved_flag": "puzzle_pz003_solved",
+			"names": {"h3": "Hour hand on 3", "h6": "Hour hand on 6", "h9": "Hour hand on 9", "h12": "Hour hand on 12", "m00": "Minute hand on :00", "m15": "Minute hand on :15", "m30": "Minute hand on :30", "m45": "Minute hand on :45"},
+			"places": {
+				"h3": "the short hand, pointing right", "h6": "the short hand, pointing down", "h9": "the short hand, pointing left", "h12": "the short hand, pointing up",
+				"m00": "the long hand, pointing up", "m15": "the long hand, pointing right", "m30": "the long hand, pointing down", "m45": "the long hand, pointing left"
+			},
+			"seen_flags": {},
+			"hints": [
+				"Dusk comes at six. Count three bells on.",
+				"The sketch: the short hand on nine.",
+				"The long hand points at the three: a quarter past."
+			],
+			"accessibility_text": "A stopped wall clock with two loose hands. The first place is for the hour hand, the second for the minute hand. The last page of Silas's notebook says when: the third bell after dusk, with a small sketch of a clock beside it.",
+			"solved_text": "The clock stands at a quarter past nine.",
+			"solved_notice": "Something clicks behind the clock face.",
+			"alt_tail": "The clock wants the hour Silas wrote down."
+		},
+		{
+			"id": "EV-PZ-004",
+			"title": "The River Stones",
+			"prompt": "Press the three stones in the right order.",
+			"answer": ["moon", "leaf", "wave"],
+			"symbols": ["wave", "moon", "leaf"],
+			"solved_flag": "puzzle_pz004_solved",
+			"names": {"moon": "Moon", "leaf": "Leaf", "wave": "Wave"},
+			"places": {"moon": "a crescent cut in one of the river stones", "leaf": "a leaf cut in one of the river stones", "wave": "a wave cut in one of the river stones"},
+			"seen_flags": {"moon": "river_voice_heard", "leaf": "river_voice_heard", "wave": "river_voice_heard"},
+			"hints": [
+				"Turn the fourth photograph over.",
+				"The pencilled line on its back starts with the moon.",
+				"The wave is last, nearest the water."
+			],
+			"accessibility_text": "Three flat stones on the rocks below the old bridge, each cut with a mark. They give a little when pressed. The back of the photograph of the girl by the river has a pencilled line about them.",
+			"solved_text": "The stones have settled.",
+			"solved_notice": "The stones settle, and something shifts under the bank.",
+			"alt_tail": "The stones want the order pencilled on the photograph."
+		},
+		{
+			"id": "EV-PZ-005",
+			"title": "The Herbarium",
+			"prompt": "Press the plants in the order they bloom through the year.",
+			"answer": ["clearwort", "twinheart", "hearthroot", "emberveil", "lanternlily"],
+			"symbols": ["emberveil", "hearthroot", "lanternlily", "clearwort", "twinheart"],
+			"solved_flag": "puzzle_pz005_solved",
+			"names": {"clearwort": "Clearwort", "twinheart": "Twinheart", "hearthroot": "Hearthroot", "emberveil": "Emberveil", "lanternlily": "Lantern lily"},
+			"places": {
+				"clearwort": "Arthur's list says it blooms at the first thaw",
+				"twinheart": "Arthur's list says it blooms in late spring",
+				"hearthroot": "Arthur's list says it blooms at midsummer",
+				"emberveil": "Arthur's list says it blooms at the first frost",
+				"lanternlily": "Arthur's list says it blooms on the lantern nights of late autumn"
+			},
+			"seen_flags": {"clearwort": "memory_plants_done", "twinheart": "memory_plants_done", "hearthroot": "memory_plants_done", "emberveil": "memory_plants_done", "lanternlily": "memory_plants_done"},
+			"hints": [
+				"Arthur's list says when each blooms.",
+				"Clearwort is first, at the thaw.",
+				"Lantern lily is last, on the lantern nights."
+			],
+			"accessibility_text": "An old wooden pressing stand with five places in a row. It wants the five plants in the order they bloom, from the end of winter to late autumn.",
+			"solved_text": "The five plants are pressed in order.",
+			"solved_notice": "Something shifts behind the rose arch.",
+			"alt_tail": "The stand follows the year."
+		},
+		{
+			"id": "EV-PZ-006-A",
+			"title": "The Cloak",
+			"prompt": "Which two belong together? Start with what she wore.",
+			"answer": ["cloak", "fabric"],
+			"symbols": ["locket", "fabric", "letter", "cloak"],
+			"solved_flag": "puzzle_pz006a_solved",
+			"names": {"cloak": "The cloak in the fifth photograph", "fabric": "The torn fabric from the trail", "locket": "The locket", "letter": "The unsent letter"},
+			"places": {"cloak": "dark, with leaves and branches stitched down the back", "fabric": "dark cloth from a branch beside the footprints, edged with a stitched motif", "locket": "from under the river bank", "letter": "from inside the cabin clock"},
+			"seen_flags": {"cloak": "garden_recess_opened", "fabric": "garden_recess_opened", "locket": "garden_recess_opened", "letter": "garden_recess_opened"},
+			"hints": [
+				"Look closely at the stitched leaves on her cloak in the fifth photograph.",
+				"What did we find on a branch beside the footprints?",
+				"The cloak first, then the torn fabric."
+			],
+			"accessibility_text": "The evidence is laid out on the cabin table. Two of these things belong together. Something she wore goes first, then what it left behind.",
+			"solved_text": "The stitching is the same.",
+			"solved_notice": "The stitching is the same.",
+			"alt_tail": "Two of them share the same stitching."
+		},
+		{
+			"id": "EV-PZ-006-B",
+			"title": "The Locket",
+			"prompt": "Which two belong together? Start with what the river kept.",
+			"answer": ["locket", "girl"],
+			"symbols": ["girl", "notebook", "locket", "fence"],
+			"solved_flag": "puzzle_pz006b_solved",
+			"names": {"locket": "The locket from the river", "girl": "The girl by the river", "fence": "The cottage fence", "notebook": "Silas's notebook"},
+			"places": {"locket": "small and round, on a fine chain", "girl": "in the fourth photograph, looking at something in her hands", "fence": "in the second photograph", "notebook": "from the cabin cabinet"},
+			"seen_flags": {"locket": "garden_recess_opened", "girl": "garden_recess_opened", "fence": "garden_recess_opened", "notebook": "garden_recess_opened"},
+			"hints": [
+				"Who is holding a locket in a photograph?",
+				"Look at the fourth photograph.",
+				"The locket first, then the girl by the river."
+			],
+			"accessibility_text": "The evidence is laid out on the cabin table. Two of these things belong together. Something found by the river goes first, then the one it belonged to.",
+			"solved_text": "The locket was hers.",
+			"solved_notice": "The locket was hers.",
+			"alt_tail": "One of them once held the other."
+		},
+		{
+			"id": "EV-PZ-006-C",
+			"title": "What Silas Knew",
+			"prompt": "What do Silas's papers prove? Start with the papers.",
+			"answer": ["silas_papers", "she_lived"],
+			"symbols": ["storm", "she_lived", "garden", "silas_papers"],
+			"solved_flag": "puzzle_pz006c_solved",
+			"names": {"silas_papers": "Silas's notebook and letters", "she_lived": "The daughter lived on", "storm": "The autumn storm", "garden": "The first garden"},
+			"places": {"silas_papers": "from the cabinet, the clock and behind the rose arch", "she_lived": "someone was still there after the storm", "storm": "the night the child went missing", "garden": "past the rose arch, where the five plants grew together"},
+			"seen_flags": {"silas_papers": "garden_recess_opened", "she_lived": "garden_recess_opened", "storm": "garden_recess_opened", "garden": "garden_recess_opened"},
+			"hints": [
+				"What did Silas keep from Arthur?",
+				"Read his last letter again, from behind the rose arch.",
+				"Silas's papers first, then what they prove: she lived on."
+			],
+			"accessibility_text": "The evidence is laid out on the cabin table. Silas's papers go first, then the one thing they prove.",
+			"solved_text": "Silas knew she was alive.",
+			"solved_notice": "Silas knew she was alive.",
+			"alt_tail": "His last letter says it plainly."
+		},
+		{
+			"id": "EV-PZ-007",
+			"title": "Five Flowers",
+			"prompt": "Plant the beds in order: Belonging, Love, Sacrifice, Truth, Promise.",
+			"answer": ["hearthroot", "twinheart", "emberveil", "clearwort", "lanternlily"],
+			"symbols": ["lanternlily", "clearwort", "twinheart", "hearthroot", "emberveil"],
+			"solved_flag": "puzzle_pz007_solved",
+			"names": {"clearwort": "Clearwort", "twinheart": "Twinheart", "hearthroot": "Hearthroot", "emberveil": "Emberveil", "lanternlily": "Lantern lily"},
+			"places": {
+				"clearwort": "Arthur's list says it was planted for truth spoken plainly",
+				"twinheart": "Arthur's list says it was planted for love kept",
+				"hearthroot": "Arthur's list says it was planted where a household began",
+				"emberveil": "Arthur's list says it was planted for what one gives up for others",
+				"lanternlily": "Arthur's list says it was planted for a promise kept each year"
+			},
+			"seen_flags": {"clearwort": "memory_plants_done", "twinheart": "memory_plants_done", "hearthroot": "memory_plants_done", "emberveil": "memory_plants_done", "lanternlily": "memory_plants_done"},
+			"hints": [
+				"Arthur's list says what each was planted for.",
+				"Hearthroot: where a household began. Belonging.",
+				"Lantern lily: lit each autumn. Promise."
+			],
+			"accessibility_text": "Five empty garden beds in a row. From the first to the last they are named Belonging, Love, Sacrifice, Truth and Promise. Each wants the plant that was kept for it.",
+			"solved_text": "The five beds are planted.",
+			"solved_notice": "The five beds are planted.",
+			"alt_tail": "Each bed has a name, and each plant was kept for one of them."
 		}
 	]
 }

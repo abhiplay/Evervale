@@ -36,6 +36,135 @@
         {"id": "can", "rect": [0.61, 0.63, 0.22, 0.22], "text": "The old watering can, standing near the family's feet."},
         {"id": "girl", "rect": [0.62, 0.29, 0.17, 0.34], "text": "The little girl, sitting at the edge of a raised bed behind her parents."}
       ]
+    },
+    {
+      "id": "EV-PH-02",
+      "kind": "photo",
+      "title": "Outside the cottage",
+      "facts": [
+        "A man and a woman arm in arm before a stone cottage.",
+        "A wooden fence runs in front of it, with flowers behind."
+      ],
+      "text_alternative": "A faded photograph of a stone cottage with a tiled roof. A bearded man in a waistcoat and a woman in a pale dress stand arm in arm in front of it, smiling. Behind them are a wooden fence and flowers.",
+      "front": "res://assets/items/photos/ph02_front.png",
+      "back": "res://assets/items/photos/ph02_back.png",
+      "back_symbol": "FENCE",
+      "back_note": "The back of the photograph: a fence drawn in ink above three ruled lines, left blank.",
+      "placeholder": true,
+      "zoom_points": [
+        {"id": "couple", "rect": [0.18, 0.19, 0.45, 0.74], "text": "A man and a woman arm in arm, smiling."},
+        {"id": "fence", "rect": [0.64, 0.66, 0.32, 0.27], "text": "A wooden fence in front of the cottage, flowers behind it."}
+      ]
+    },
+    {
+      "id": "EV-PH-03",
+      "kind": "photo",
+      "title": "Two men and a rare plant",
+      "facts": [
+        "Two men at a table in the forest, one holding a leafy sprig, the other writing.",
+        "Books and a jar with leaves stand on the table."
+      ],
+      "text_alternative": "A faded photograph taken in a forest. A younger bearded man holds up a leafy sprig. Beside him an older man with glasses and a white beard writes in an open notebook. Books and a jar with leaves are on the table in front of them.",
+      "front": "res://assets/items/photos/ph03_front.png",
+      "back": "res://assets/items/photos/ph03_back.png",
+      "back_symbol": "LENS",
+      "back_note": "The back of the photograph: a camera drawn in ink above three ruled lines, left blank.",
+      "placeholder": true,
+      "zoom_points": [
+        {"id": "plant", "rect": [0.36, 0.49, 0.18, 0.25], "text": "The younger man turns a leafy sprig in his fingers."},
+        {"id": "notebook", "rect": [0.55, 0.68, 0.42, 0.19], "text": "The older man writes in an open notebook."}
+      ]
+    },
+    {
+      "id": "EV-PH-04",
+      "kind": "photo",
+      "title": "A girl by the river",
+      "facts": [
+        "A little girl sits on the rocks by a fast river.",
+        "She is smiling at a small round locket in her hands."
+      ],
+      "text_alternative": "A faded photograph of a little girl with a bow in her hair. She sits on rocks at the edge of a fast river, smiling at a small round locket that she holds in both hands.",
+      "front": "res://assets/items/photos/ph04_front.png",
+      "back": "res://assets/items/photos/ph04_back.png",
+      "back_symbol": "WAVE",
+      "back_note": "The back of the photograph: three wavy lines in ink. On the first ruled line, in pencil: moon, leaf, wave.",
+      "placeholder": true,
+      "zoom_points": [
+        {"id": "locket", "rect": [0.42, 0.54, 0.20, 0.21], "text": "She holds a small round locket in both hands."},
+        {"id": "rocks", "rect": [0.63, 0.69, 0.28, 0.24], "text": "She sits on the rocks at the edge of a fast river."}
+      ]
+    },
+    {
+      "id": "EV-PH-05",
+      "kind": "photo",
+      "title": "A hooded woman by the cabin",
+      "facts": [
+        "A woman in a dark hooded cloak, seen from behind, faces a log cabin.",
+        "Leaves and branches are stitched down the back of the cloak.",
+        "The pencilled date on the back does not fit the other photographs."
+      ],
+      "text_alternative": "A faded photograph taken among tall trees. A woman in a dark hooded cloak stands with her back to the camera, looking at a log cabin. A pattern of leaves and branches is stitched down the back of the cloak. Her face cannot be seen.",
+      "front": "res://assets/items/photos/ph05_front.png",
+      "back": "res://assets/items/photos/ph05_back.png",
+      "back_symbol": "TREE",
+      "back_note": "The back of the photograph: three pines in a circle, in ink. On the first ruled line, in pencil, a date years after anyone could have taken it.",
+      "placeholder": true,
+      "zoom_points": [
+        {"id": "cloak", "rect": [0.10, 0.50, 0.42, 0.38], "text": "A pattern of leaves and branches stitched down the back of her cloak."},
+        {"id": "cabin", "rect": [0.53, 0.10, 0.42, 0.62], "text": "A log cabin among the trees. It looks like the Hale cabin."}
+      ]
+    },
+    {
+      "id": "EV-CL-005",
+      "kind": "clue",
+      "title": "Silas's notebook",
+      "facts": [
+        "Silas and Arthur studied a plant whose roots curl in the mark cut on the trail trees.",
+        "On the night of the first autumn storm the child went missing, and her cloak with her.",
+        "Someone was still tending the cabin garden afterwards.",
+        "Something is hidden where the hours are kept."
+      ],
+      "text_alternative": "A field notebook in a small, even hand. It holds notes about a plant and its roots, an entry about a storm, and on the last page a small sketch of a clock.",
+      "placeholder": true,
+      "zoom_points": []
+    },
+    {
+      "id": "EV-CL-006",
+      "kind": "clue",
+      "title": "An unsent letter",
+      "facts": [
+        "Silas asked Arthur to meet him at the old bridge after the third bell.",
+        "The letter was hidden in the cabin clock and never sent."
+      ],
+      "text_alternative": "A folded letter from Silas to Arthur, asking him to come to the old bridge after the third bell.",
+      "front": "res://assets/items/letter_unsent.png",
+      "placeholder": true,
+      "zoom_points": []
+    },
+    {
+      "id": "EV-CL-007",
+      "kind": "clue",
+      "title": "A locket and a drawing",
+      "facts": [
+        "The locket looks like the one the girl by the river is holding.",
+        "The drawing shows a small figure with a lantern, and a bigger one holding her hand.",
+        "With them was a list of five plants in Arthur's hand."
+      ],
+      "text_alternative": "A child's round locket on a fine chain, a crayon drawing of a river, a tree and two figures, and a handwritten list of five plants.",
+      "placeholder": true,
+      "zoom_points": []
+    },
+    {
+      "id": "EV-CL-008",
+      "kind": "clue",
+      "title": "A letter Silas never sent to Arthur",
+      "facts": [
+        "\"Arthur, I found her at the old garden. Or she found me. She asked me not to bring you there, not yet, not until there was a way that would not cost the village.\"",
+        "\"I promised her. I have kept every promise but the one I made to you. S.\""
+      ],
+      "text_alternative": "A letter from Silas to Arthur, hidden behind the rose arch. He writes that he found her at the old garden, that she asked him not to bring Arthur there yet, and that he promised.",
+      "placeholder": true,
+      "zoom_points": []
     }
   ]
 }

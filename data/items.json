@@ -114,5 +114,122 @@
     "category": "key",
     "description": "A broad blade for cutting through thorns and vines. Placeholder icon.",
     "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "cabinet_key": {
+    "name": "Small brass key",
+    "doc_id": "EV-IT-031",
+    "category": "key",
+    "description": "A small brass key that was taped behind the last frame on the cabin mantel. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "silas_notebook": {
+    "name": "Silas's notebook",
+    "doc_id": "EV-CL-005",
+    "category": "documents",
+    "description": "A field notebook from the cabin cabinet, written in Silas's small, even hand. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "view": [
+      {"type": "letter", "title": "Silas's notebook", "text": "Spring. A. and I catalogued the root bloom by the old fence again. The roots curl in the same mark the founders cut on the trail trees."},
+      {"type": "letter", "title": "Silas's notebook", "text": "The night of the first autumn storm. The river rose over the stones. By morning the child was not in her bed, and her cloak was gone from its hook."},
+      {"type": "letter", "title": "Silas's notebook", "text": "Arthur walks the trail every evening now. I have stopped asking him not to."},
+      {"type": "letter", "title": "Silas's notebook", "text": "Someone tends the cabin garden. Not Arthur. Not me."},
+      {"type": "letter", "title": "Silas's notebook", "text": "If you are reading this, A., I hid what I could not say where the hours are kept. The third bell after dusk.\n\n[a small clock sketched in the margin: the short hand on nine, the long hand on three]"}
+    ]
+  },
+  "letter_unsent": {
+    "name": "An unsent letter",
+    "doc_id": "EV-CL-006",
+    "category": "documents",
+    "description": "A letter from Silas to Arthur, folded small and hidden in the cabin clock. It was never sent.",
+    "icon": "res://assets/items/letter_unsent.png",
+    "view": [{"type": "image", "image": "res://assets/items/letter_unsent.png"}]
+  },
+  "lantern": {
+    "name": "Old lantern",
+    "category": "personal",
+    "description": "The lantern from the cabin mantel. There is still oil in it. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "rope": {
+    "name": "Coil of rope",
+    "category": "personal",
+    "description": "A good length of rope from the old well.",
+    "icon": "res://assets/items/rope.png"
+  },
+  "stone": {
+    "name": "Heavy flat stone",
+    "category": "personal",
+    "description": "A flat stone, heavy enough to hold a rope down.",
+    "icon": "res://assets/items/stone.png"
+  },
+  "fishing_rod": {
+    "name": "Old fishing rod",
+    "category": "personal",
+    "description": "A long rod with a strong hook, left in a crate by the river. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "locket": {
+    "name": "Small locket",
+    "doc_id": "EV-CL-007",
+    "category": "personal",
+    "description": "A small round locket from under the river bank. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "view": [{"type": "letter", "title": "Small locket", "text": "A child's locket on a fine chain. Inside, a pressed flower and a tiny picture too faded to read."}]
+  },
+  "child_drawing": {
+    "name": "A child's drawing",
+    "category": "documents",
+    "description": "A crayon drawing, folded around the locket to keep it dry. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "view": [{"type": "letter", "title": "A child's drawing", "text": "Crayon on thin paper: three stones in a river, a tall tree, a small figure holding a lantern, and a big figure holding her hand."}]
+  },
+  "specimen_list": {
+    "name": "Arthur's specimen list",
+    "category": "documents",
+    "description": "Five plants in Arthur Hale's hand: when each one blooms, and what it was planted for. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "view": [{"type": "letter", "title": "Arthur's specimen list", "text": "Clearwort, blooms at the first thaw, planted for truth spoken plainly.\n\nTwinheart, late spring, for love kept.\n\nHearthroot, midsummer, planted where a household began.\n\nEmberveil, first frost, for what one gives up for others.\n\nLantern lily, the lantern nights of late autumn, for a promise kept each year.\n\nAll five grew together in the first garden, past the rose arch."}]
+  },
+  "plant_hearthroot": {
+    "name": "Hearthroot",
+    "category": "personal",
+    "description": "A sturdy plant with warm brown roots, from Arthur's list. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "plant_twinheart": {
+    "name": "Twinheart",
+    "category": "personal",
+    "description": "Heart-shaped leaves that grow in pairs, from Arthur's list. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "plant_emberveil": {
+    "name": "Emberveil",
+    "category": "personal",
+    "description": "Fine red flowers that hang like a veil, from Arthur's list. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "plant_clearwort": {
+    "name": "Clearwort",
+    "category": "personal",
+    "description": "A small flower with petals almost clear as glass, from Arthur's list. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "plant_lanternlily": {
+    "name": "Lantern lily",
+    "category": "personal",
+    "description": "A pale lily shaped like a little lantern, from Arthur's list. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "apple": {
+    "name": "Apple",
+    "category": "personal",
+    "description": "A crisp red apple.",
+    "icon": "res://assets/items/apple.png"
+  },
+  "honey_jar": {
+    "name": "Jar of honey",
+    "category": "personal",
+    "description": "A jar of golden honey.",
+    "icon": "res://assets/items/honey_jar.png"
   }
 }

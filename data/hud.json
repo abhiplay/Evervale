@@ -3,6 +3,11 @@
   "quick_slots": ["flashlight", "", ""],
   "quick_keys": ["Q", "", ""],
   "chapters": {
-    "1": "The Arrival"
+    "1": "The Arrival",
+    "2": "The Cabin on the Map",
+    "3": "What Silas Hid",
+    "4": "Across the River",
+    "5": "The Living Garden",
+    "6": "Remember Evervale"
   }
 }

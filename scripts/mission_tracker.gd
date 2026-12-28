@@ -30,11 +30,22 @@ static func update() -> void:
 				changed = true
 	var current := active_mission()
 	SaveSystem.state.active_missions = [] if current == "" else [current]
-	if not newly.is_empty():
+	var new_chapter := _enter_chapter(current)
+	if new_chapter or not newly.is_empty():
 		SaveSystem.save_game()
 		for id in newly:
 			HudEvents.notification_requested.emit("Completed: " + str(GameData.missions[id].get("title", id)))
 	show_objective()
+
+
+## A mission may begin a chapter ("chapter" in its data): once it is active the story is in that chapter, and it never goes
+## back. Returns true when the chapter changed.
+static func _enter_chapter(mission_id: String) -> bool:
+	var chapter := int(GameData.missions.get(mission_id, {}).get("chapter", 0))
+	if chapter <= int(SaveSystem.state.get("current_chapter", 1)):
+		return false
+	SaveSystem.state["current_chapter"] = chapter
+	return true
 
 
 ## Shows the objective of the mission that is on now, or hides it when there is none to show.
@@ -129,7 +140,7 @@ static func condition_met(condition: String) -> bool:
 ## Fills the counts an objective's description can name: {house_seen} and {house_areas}, the places of the house looked at
 ## so far and in all (data/home_events.json); {flowers_picked} (of 3) and {sockets_done} (of 3) for A Garden of Our Own;
 ## {favours_done} (of 2) and {memories_heard} (of 2) for A Name from the Past;
-## {symbols_seen} (of 3) for Signs on the Trail.
+## {symbols_seen} (of 3) for Signs on the Trail; {plants_found} (of 5) for The Living Garden.
 static func _fill(text: String) -> String:
 	if not text.contains("{"):
 		return text
@@ -142,6 +153,7 @@ static func _fill(text: String) -> String:
 		"favours_done": _count_flags(["favour_fav_message_done", "favour_fav_poster_done", "favour_fav_lamp_done"]),
 		"memories_heard": _count_flags(["memory_henry_heard", "memory_rose_heard", "memory_townsman_heard"]),
 		"symbols_seen": _count_flags(["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen"]),
+		"plants_found": _count_items(["plant_hearthroot", "plant_twinheart", "plant_emberveil", "plant_clearwort", "plant_lanternlily"]),
 	})
 
 
@@ -153,6 +165,11 @@ static func _count_flags(flags: Array) -> int:
 		if world.get(flag, false) == true:
 			count += 1
 	return count
+
+
+## How many of the items are in the inventory (kinds, not how many of each).
+static func _count_items(ids: Array) -> int:
+	return ids.filter(func(id): return int(SaveSystem.state.inventory.get(id, 0)) > 0).size()
 
 
 static func _can_complete(id: String) -> bool:

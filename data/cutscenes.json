@@ -3,6 +3,13 @@
   "cutscenes": [
     {"id": "CS-001", "title": "Arrival in Evervale", "trigger": "new_game", "duration_sec": [45, 60], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
     {"id": "CS-002", "title": "First Step Inside", "trigger": "first_home_entry", "duration_sec": [30, 45], "characters": ["amelia_bennett", "oliver_bennett", "coco", "charlie"], "replayable": true, "skippable": true},
-    {"id": "CS-003", "title": "Our New Home", "trigger": "home_tour_complete", "duration_sec": [30, 30], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true}
+    {"id": "CS-003", "title": "Our New Home", "trigger": "home_tour_complete", "duration_sec": [30, 30], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-011", "title": "A Face in the Glass", "trigger": "flag:cabin_photos_taken", "duration_sec": [15, 30], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-012", "title": "The Photograph Changes", "trigger": "flag:puzzle_pz002_solved", "duration_sec": [10, 20], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-013", "title": "The Hooded Woman", "trigger": "ancient_garden_at_dusk", "duration_sec": [30, 60], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-014", "title": "Familiar Voices", "trigger": "flag:finale_tone_chosen", "duration_sec": [20, 40], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-015", "title": "The New Promise", "trigger": "flag:evflag_095_five_flowers", "duration_sec": [30, 60], "characters": ["amelia_bennett", "oliver_bennett"], "replayable": true, "skippable": true},
+    {"id": "CS-016", "title": "Lantern Evening", "trigger": "flag:evflag_094_new_pact", "duration_sec": [30, 60], "characters": ["amelia_bennett", "oliver_bennett", "coco"], "replayable": true, "skippable": true},
+    {"id": "CS-017", "title": "Ending", "trigger": "flag:lantern_evening_done", "duration_sec": [45, 90], "characters": ["amelia_bennett", "oliver_bennett", "coco"], "replayable": true, "skippable": true}
   ]
 }

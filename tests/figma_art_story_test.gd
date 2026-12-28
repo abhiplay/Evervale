@@ -68,9 +68,10 @@ func _initialize() -> void:
 	check(viewer.showing_back, "the viewer shows the back")
 	viewer.hide()
 
-	print("Stored, not wired")
+	print("The unsent letter and the notebook")
 	var items_text := FileAccess.get_file_as_string("res://data/items.json") + FileAccess.get_file_as_string("res://data/clues.json")
-	check(not items_text.contains("letter_unsent") and not items_text.contains("silas_page"), "no item or clue points at the notebook or the unsent letter yet")
+	check(load("res://scripts/ui/ui_data.gd").item("letter_unsent").get("view", [{}])[0].get("image", "") == "res://assets/items/letter_unsent.png", "the unsent letter shows its picture")
+	check(["silas_page_4", "silas_page_5", "silas_page_8"].all(func(page): return not items_text.contains(page)), "no item or clue points at the notebook pages that give the story away")
 
 	if failures.is_empty():
 		print("ALL PASSED")

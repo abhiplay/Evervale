@@ -137,7 +137,7 @@ func _initialize() -> void:
 	check(notes.has("Map note: the cabin route is marked"), "the map note shows")
 	check(tracker.active_mission() != "EV-MQ-005", "it is no longer the active mission")
 	await create_timer(0.5).timeout
-	check(last_objective == "", "the HUD objective was cleared when the mission completed (last signal: '%s')" % last_objective)
+	check(last_objective == "Open the Hale cabin", "the HUD objective moves on to EV-MQ-006 when the mission completes (last signal: '%s')" % last_objective)
 	check(node5.use_cache() == "again" and not node5.grant_reward(), "using the cache again gives nothing more")
 	_dismiss(w5)
 	node5._tick()

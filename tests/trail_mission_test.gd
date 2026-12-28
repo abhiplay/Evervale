@@ -98,7 +98,7 @@ func _initialize() -> void:
 	check(notes.count("Completed: Signs on the Trail") == 1, "one completion notice")
 	tracker.update()
 	check(save.state.completed_missions.count(ID) == 1 and notes.count("Completed: Signs on the Trail") == 1, "updating again changes nothing")
-	check(tracker.active_mission() == "", "no main mission is on after it")
+	check(tracker.active_mission() == "EV-MQ-006", "The Cabin on the Map follows it")
 
 	print("Each flag is needed, any order of symbols")
 	for missing in FLAGS:
