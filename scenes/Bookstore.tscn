@@ -81,7 +81,7 @@ centered = false
 
 [node name="Reading_corner" type="Sprite2D" parent="." unique_id=2039267526]
 position = Vector2(320, 352)
-scale = Vector2(0.22, 0.22)
+scale = Vector2(0.195, 0.195)
 texture = ExtResource("3_reading_corner")
 centered = false
 offset = Vector2(-640, -1080)

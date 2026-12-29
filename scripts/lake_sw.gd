@@ -1,0 +1,56 @@
+extends "res://scripts/coast_scene.gd"
+## South-west block of the lake: the fishing cove (see lake.gd).
+
+
+func _init() -> void:
+	PICTURE_PATH = "res://assets/environments/lake_sw.png"
+	COLLISION_DATA = "res://data/lake_sw_collision.json"
+	IMAGE_SIZE = Vector2(1600, 900)
+	PLAYER_SCALE = PlayerCharacter.scale_for(100)
+	PLAYER_SPEED = 170.0
+	SPAWN_DEFAULT = Vector2(172, 100)
+	SPAWN_FROM_MAP = Vector2(172, 100)
+	SPAWNS = {
+		"from_nw": Vector2(172, 100),
+		"from_se": Vector2(1525, 712),
+	}
+	GATE_RECT = Rect2(0, 0, 0, 0) # no way to the map from here
+	EXITS = [
+		{"rect": Rect2(100, -20, 200, 70), "scene": "res://scenes/LakeNW.tscn", "spawn": "from_sw"},
+		{"rect": Rect2(1576, 620, 44, 170), "scene": "res://scenes/LakeSE.tscn", "spawn": "from_sw"},
+	]
+	HAS_DOOR = false
+	MAP_PLACE = "lake"
+	SCENE_ID = "lake_sw"
+
+
+## Walter Brooks sits on the bench and fishes (Angler). ScenePeople (data/people.json) makes him someone to talk to.
+const BENCH_SEAT := Vector2(740, 482)
+
+
+func _ready() -> void:
+	super()
+	var walter := Angler.new()
+	walter.name = "Person_walter_brooks"
+	walter.position = BENCH_SEAT
+	walter.figure_scale = PLAYER_SCALE * Angler.FIGURE_SCALE
+	add_figure(walter)
+
+
+## His talk goes back and forth between him and Oliver the first time; after that he has a few words of his own, in turn.
+func _do_action(action: String) -> void:
+	if action != "talk_walter" or scripted:
+		return
+	var item: Dictionary = nearby
+	var world: Dictionary = SaveSystem.state.world_state
+	var words: Array = item.talk
+	if world.get(item.flag, false) == true:
+		var turn := int(world.get("walter_turn", 0))
+		words = [item.talk_again[turn % item.talk_again.size()]]
+		world["walter_turn"] = turn + 1
+	scripted = true
+	for line in words:
+		await scene_dialogue.say(line.speaker, [line])
+	scripted = false
+	ScenePeople.talked_to(item)
+	SaveSystem.save_game()

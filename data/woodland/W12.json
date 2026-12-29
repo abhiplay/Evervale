@@ -22,6 +22,7 @@
     { "id": "W12_to_W15", "to": "W15", "spawn": "from_W12", "rect": [704, 918, 116, 23] }
   ],
   "blockers": [],
+  "scripts": ["res://scripts/river_crossing.gd"],
   "interactables": [
     { "id": "W12_bridge", "pos": [840, 430], "label": "Old plank bridge", "lines": ["A sturdy old plank bridge, mossy at the edges. Somebody keeps it in repair."] },
     { "id": "W12_stream", "pos": [1130, 480], "label": "The stream", "lines": ["The stream runs fast and loud over the rocks below the bridge."] }

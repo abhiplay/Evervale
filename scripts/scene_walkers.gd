@@ -49,6 +49,12 @@ static func walk_together(host: Node2D, moves: Array, seconds: float) -> void:
 		if not pending or elapsed >= limit:
 			break
 		await host.get_tree().process_frame
+		if not is_instance_valid(host):
+			# The scene is gone, and whoever waits for this walk must not go on either (a talk would save its done flag). Waiting on a
+			# node that is freed before it is ever ready ends the walk and everything waiting for it, quietly.
+			var gone := Node.new()
+			gone.queue_free()
+			await gone.ready
 	for walker in walkers:
 		var walk_sprite_node := walk_sprite(host, walker.node)
 		if walk_sprite_node:

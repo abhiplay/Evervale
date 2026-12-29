@@ -29,23 +29,35 @@ func _initialize() -> void:
 	for person in data.people:
 		if person.id in ["elder_ashby", "rose_west"]:
 			sheets[person.id] = person.sprite
-	check(sheets.get("elder_ashby", "") == "res://assets/characters/npcs/elder_ashby", "Elder Ashby uses elder_ashby")
-	check(sheets.get("rose_west", "") == "res://assets/characters/npcs/rose", "Rose uses rose")
+	check(sheets.get("elder_ashby", "") == "res://assets/characters/npcs/ashby", "Elder Ashby uses ashby")
+	check(sheets.get("rose_west", "") == "res://assets/characters/npcs/rose_west", "Rose uses rose_west")
 
-	var reference := _height("res://assets/characters/npcs/henry")
-	var frames := {"elder_ashby": 21, "rose": 19}
-	for name: String in frames:
-		var base: String = "res://assets/characters/npcs/" + name
-		var strip: Texture2D = load(base + "_idle.png")
-		check(strip != null and strip.get_width() == NpcSprite.FRAME_W * frames[name] and strip.get_height() == NpcSprite.FRAME_H, "%s idle strip is %d frames of %dx%d" % [name, frames[name], NpcSprite.FRAME_W, NpcSprite.FRAME_H])
+	var reference := _height("res://assets/characters/npcs/henry_collins")
+	var art := {"elder_ashby": "ashby", "rose": "rose_west"}
+	for name: String in art:
+		var base: String = "res://assets/characters/npcs/" + art[name]
 		var h := _height(base)
 		check(absf(h - reference) <= reference * 0.06, "%s is as tall as the townspeople (%.1f vs %.1f)" % [name, h, reference])
-		for i in range(1, frames[name] + 1):
-			if not FileAccess.file_exists("%s/idle_%02d.png" % [base, i]):
-				check(false, "%s full frame %d exists" % [name, i])
 		for emotion in ["neutral", "smile", "happy", "laughing", "thinking", "surprised", "worried", "sad", "warm", "gesture", "wince"]:
 			var p: Texture2D = load("res://assets/portraits/%s/%s.png" % [name, emotion])
 			check(p != null and p.get_height() > 400, "%s portrait '%s' loads" % [name, emotion])
+	# Everyone drawn from a sheet has the new art: a standing pose in each direction, and a walk of eight steps if they walk about.
+	for person in data.people:
+		if person.get("look", "") != "sprite":
+			continue
+		var stand: Texture2D = load(person.sprite + "_stand.png") if ResourceLoader.exists(person.sprite + "_stand.png") else null
+		check(stand != null and stand.get_size() == Vector2(291, 291 * 4), "%s stands in four directions" % person.id)
+		var walks: bool = ResourceLoader.exists(person.sprite + "_walk.png")
+		check(walks or person.get("wander", 0) == 0, "%s has a walk if they walk about" % person.id)
+		if walks:
+			var walk: Image = (load(person.sprite + "_walk.png") as Texture2D).get_image()
+			check(walk.get_size() == Vector2i(291 * 8, 291 * 4), "%s walks eight steps in four directions" % person.id)
+			var whole := 0
+			for i in 32:
+				var used := walk.get_region(Rect2i(i % 8 * 291, i / 8 * 291, 291, 291)).get_used_rect()
+				if used.size.y > 200 and used.position.x > 0 and used.end.x < 291 and used.position.y > 0 and used.end.y < 291:
+					whole += 1
+			check(whole == 32, "%s: every step is a whole figure (%d of 32)" % [person.id, whole])
 	var dlg_portraits: Dictionary = SceneDialogue.PORTRAITS
 	check(dlg_portraits.has("Elder Ashby") and dlg_portraits.has("Rose"), "dialogue knows both speakers' portraits")
 

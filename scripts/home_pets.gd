@@ -74,7 +74,7 @@ func _coco_sprite(pet: Dictionary) -> Node2D:
 	sprite.texture = load(pet.sheet)
 	sprite.hframes = pet.frames[0]
 	sprite.vframes = pet.frames[1]
-	sprite.scale = Vector2(pet.scale, pet.scale)
+	sprite.scale = Vector2.ONE * pet.scale * (_host.PLAYER_SCALE / 0.24)
 	sprite.centered = true
 	sprite.offset = Vector2(0, -sprite.texture.get_height() / float(pet.frames[1]) / 2.0)
 	var frame_count: int = pet.frames[0] * pet.frames[1]
@@ -87,7 +87,7 @@ func _coco_sprite(pet: Dictionary) -> Node2D:
 func _placeholder(pet: Dictionary) -> Node2D:
 	var node := Node2D.new()
 	# Drawn at twice its size, so a Labrador comes up to about Amelia's knees.
-	node.scale = Vector2(2.0, 2.0)
+	node.scale = Vector2.ONE * 2.0 * (_host.PLAYER_SCALE / 0.24)
 	node.draw.connect(_draw_placeholder.bind(node, pet))
 	node.queue_redraw()
 	return node

@@ -38,7 +38,7 @@ func _init() -> void:
 		{"rect": Rect2(215, 930, 135, 110), "scene": "res://scenes/HomeFloor1.tscn", "spawn": "from_bedroom"},
 	]
 	# The rooms are drawn large, so the character is drawn larger here to match them.
-	PLAYER_SCALE = 0.24
+	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	OCCLUDERS = [
 		Rect2(560, 290, 320, 460), Rect2(465, 330, 105, 110), Rect2(870, 330, 105, 110),
 		Rect2(1150, 355, 115, 560), Rect2(190, 200, 100, 470), Rect2(290, 515, 65, 95),

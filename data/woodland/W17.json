@@ -2,6 +2,7 @@
   "id": "W17",
   "name": "Ancient Tree Clearing",
   "picture": "res://assets/environments/woodland/W17-ancient-tree-clearing.png",
+  "scripts": ["res://scripts/living_garden.gd"],
   "default_spawn": "from_W16",
   "spawns": {
     "from_W16": [70, 398],

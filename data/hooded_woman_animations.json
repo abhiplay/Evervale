@@ -1,0 +1,78 @@
+{
+  "_note": "The hooded woman (hood up) in eight directions, one strip per direction (frames of 400 x 667, feet on row 641), cut from ChatGPT sheets by tools/cut_walk_rows.gd. West directions are mirrors. See docs/art_requests/REQUESTS.md.",
+  "fps": 12,
+  "animations": [
+    {
+      "name": "walk_south",
+      "file": "res://assets/characters/hooded_woman/walk_south/walk_south.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_south.png"
+    },
+    {
+      "name": "walk_north",
+      "file": "res://assets/characters/hooded_woman/walk_north/walk_north.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_north.png"
+    },
+    {
+      "name": "walk_east",
+      "file": "res://assets/characters/hooded_woman/walk_east/walk_east.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_east.png"
+    },
+    {
+      "name": "walk_west",
+      "file": "res://assets/characters/hooded_woman/walk_west/walk_west.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_west.png"
+    },
+    {
+      "name": "walk_south_east",
+      "file": "res://assets/characters/hooded_woman/walk_south_east/walk_south_east.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_south_east.png"
+    },
+    {
+      "name": "walk_south_west",
+      "file": "res://assets/characters/hooded_woman/walk_south_west/walk_south_west.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_south_west.png"
+    },
+    {
+      "name": "walk_north_east",
+      "file": "res://assets/characters/hooded_woman/walk_north_east/walk_north_east.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_north_east.png"
+    },
+    {
+      "name": "walk_north_west",
+      "file": "res://assets/characters/hooded_woman/walk_north_west/walk_north_west.png",
+      "frames": 8,
+      "frame_width": 400,
+      "frame_height": 667,
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/hooded_woman/idle/idle_north_west.png"
+    }
+  ]
+}

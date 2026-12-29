@@ -19,6 +19,7 @@ func _init() -> void:
 	PICTURE_PATH = _layout.picture
 	COLLISION_DATA = _layout.collision
 	IMAGE_SIZE = Vector2(_layout.image_size[0], _layout.image_size[1])
+	PLAYER_SCALE = PlayerCharacter.scale_for(104)
 	SPAWN_DEFAULT = _vec(_layout.spawns["default"])
 	SPAWNS = {}
 	for key in _layout.spawns:

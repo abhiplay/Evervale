@@ -31,7 +31,7 @@ func _configure() -> void:
 	unlocked = variant != null and SaveSystem.state.world_state.get(variant.flag, false) == true
 	PICTURE_PATH = variant.picture if unlocked else room.picture
 	IMAGE_SIZE = Vector2(room.size[0], room.size[1])
-	PLAYER_SCALE = room.player_scale
+	PLAYER_SCALE = PlayerCharacter.scale_for(room.person_height) if room.has("person_height") else PlayerCharacter.WHOLE_PICTURE
 	SPAWNS = {}
 	for spawn_name in room.spawns:
 		var point: Array = room.spawns[spawn_name]

@@ -1,6 +1,7 @@
 {
   "_note": "Messages and calls delivered the moment the town map opens (scripts/map_access.gd). Each fires once, in order, when every condition in \"when\" holds (mission conditions, see scripts/mission_tracker.gd). They show as a notification and are kept in world_state messages. The texts are placeholders until the story canon is confirmed.",
   "events": [
-    {"id": "evelyn_welcome", "when": ["mission_complete:M01"], "from": "Evelyn", "text": "Come into town when you are ready."}
+    {"id": "evelyn_welcome", "when": ["mission_complete:M01"], "from": "Evelyn", "text": "Come into town when you are ready."},
+    {"id": "evelyn_kitchen", "when": ["mission_complete:EV-MQ-003"], "from": "Evelyn", "text": "I left apples and honey in your kitchen."}
   ]
 }

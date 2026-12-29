@@ -2,6 +2,7 @@
   "id": "W20",
   "name": "Ancient Garden",
   "picture": "res://assets/environments/woodland/W20-ancient-garden.png",
+  "scripts": ["res://scripts/finale.gd"],
   "default_spawn": "from_W19",
   "spawns": {
     "from_W19": [70, 415],

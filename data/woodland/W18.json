@@ -2,6 +2,7 @@
   "id": "W18",
   "name": "Root-covered Path",
   "picture": "res://assets/environments/woodland/W18-root-covered-path.png",
+  "scripts": ["res://scripts/living_garden.gd", "res://scripts/ambient_events.gd"],
   "default_spawn": "from_W16",
   "spawns": {
     "from_W16": [748, 70],

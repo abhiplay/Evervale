@@ -14,6 +14,7 @@ func _init() -> void:
 	EXITS = [
 		{"rect": Rect2(735, 800, 200, 80), "scene": "res://scenes/TownSquare.tscn", "spawn": "from_cafe"},
 	]
+	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	HAS_DOOR = false
 	MAP_PLACE = "town_square"
 	SCENE_ID = "cafe"

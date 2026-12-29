@@ -2,6 +2,7 @@
   "id": "W09",
   "name": "Creekside Path",
   "picture": "res://assets/environments/woodland/W09-creekside-path.png",
+  "scripts": ["res://scripts/living_garden.gd"],
   "default_spawn": "from_W08",
   "spawns": {
     "from_W08": [80, 325],

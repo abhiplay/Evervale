@@ -72,10 +72,10 @@ func _initialize() -> void:
 			quit(1)
 			return
 		var frames: SpriteFrames = sprite.sprite_frames
-		check(frames.get_frame_count("idle") == 1, id + ": the idle is the single standing frame of the Figma sheet")
+		check(frames.get_frame_count("idle") == 1, id + ": the idle is the single standing frame")
 		check(frames.get_frame_count("walk_down") == 8 and frames.get_frame_count("walk_up") == 8
 				and frames.get_frame_count("walk_left") == 8 and frames.get_frame_count("walk_right") == 8, id + ": 8 frames in each of the four walk rows")
-		check(frames.get_frame_texture("idle", 0).get_size() == Vector2(97, 91), id + ": every frame is 97 by 91, feet on the bottom edge")
+		check(frames.get_frame_texture("idle", 0).get_size() == Vector2(291, 291), id + ": every frame is 291 by 291")
 	check(people._wanderers.size() == 2, "exactly the townsman and the townswoman walk about (%d wanderers)" % people._wanderers.size())
 	var clear_start := true
 	for wanderer in people._wanderers:
@@ -210,7 +210,7 @@ func _initialize() -> void:
 		var held: Vector2 = spr.position
 		for i in 60:
 			people._process(DT)
-		var want := "walk_right" if offset.x > 0 else "walk_left" if offset.x < 0 else "walk_down" if offset.y > 0 else "walk_up"
+		var want := "stand_right" if offset.x > 0 else "stand_left" if offset.x < 0 else "stand_down" if offset.y > 0 else "stand_up"
 		if spr.position == held and not spr.is_playing() and spr.animation == want:
 			checked += 1
 		town.player.position = Vector2(760, 690)

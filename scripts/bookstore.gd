@@ -7,6 +7,7 @@ extends "res://scripts/exterior_home.gd"
 
 func _init() -> void:
 	IMAGE_SIZE = Vector2(1670, 942)
+	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	SPAWN_DEFAULT = Vector2(838, 740)
 	SPAWNS = {
 		"from_town": Vector2(838, 740),

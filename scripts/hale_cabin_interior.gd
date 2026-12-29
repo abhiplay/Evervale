@@ -101,7 +101,7 @@ func _init() -> void:
 	GATE_RECT = Rect2()
 	EXITS = [{"rect": Rect2(690, 712, 130, 138), "scene": "res://scenes/woodland/W06.tscn", "spawn": "from_cabin"}]
 	# The door leaf is 130 px tall in the picture; Oliver is drawn 641 px tall at scale 1, so this makes him about 110.
-	PLAYER_SCALE = 0.172
+	PLAYER_SCALE = PlayerCharacter.scale_for(111)
 	HAS_DOOR = false
 	MAP_PLACE = "forest_cabin"
 	SCENE_ID = "hale_cabin_interior"

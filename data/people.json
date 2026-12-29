@@ -1,5 +1,5 @@
 {
-  "_note": "Who stands where in each scene (ScenePeople). scene is the scene's SCENE_ID; pos is where the person's feet are, in picture pixels, on open floor. show_if / hide_if are MissionTracker conditions checked when the scene opens, so a person never vanishes while Amelia is talking to them. look: placeholder draws a stand-in figure (PlaceholderPerson) until the character's art exists; look: sprite draws the person from sprite (the sheet base path made by scripts/build_npc_sheets.py, see NpcSprite); wander: a radius in picture pixels inside which the person walks about (NpcWander), 0 or none for a person who stays put; ambient people are drawn only, with nothing to talk to; none means the scene already draws them (Evelyn in Florist.tscn's script). Talking counts as meeting the character (talked_to), and sets flag when one is given. speaker names the portrait (Amelia, Oliver, Evelyn and Henry have portraits). Lines are placeholders until the real words are added; Evelyn stays guarded, as her secret waits for Mission 10. Talkable townsfolk and named elders who are not library characters (Elder Ashby, the Townsman, the Townswoman, the square lamp) are ambient with talkable: true. lines_when (A Name from the Past) is a list of {if, lines, flag, also, notice, speaker}: the first entry whose if (a condition, or a list that must all hold; a leading ! negates one) holds and whose flag is not yet set is said instead of lines; talking sets flag, then each flag in also, and the notice is shown once flag is first set, after the dialogue closes; an entry without a flag repeats.",
+  "_note": "Who stands where in each scene (ScenePeople). scene is the scene's SCENE_ID; pos is where the person's feet are, in picture pixels, on open floor. show_if / hide_if are MissionTracker conditions checked when the scene opens, so a person never vanishes while Amelia is talking to them. look: placeholder draws a stand-in figure (PlaceholderPerson) until the character's art exists; look: sprite draws the person from sprite (the sheet base path cut by tools/cut_walk_rows.gd, see NpcSprite; the name is shown over the person while Oliver is near: NameTags); height: how tall the person is against Oliver (1.0), the same in every scene; wander: a radius in picture pixels inside which the person walks about (NpcWander), 0 or none for a person who stays put; ambient people are drawn only, with nothing to talk to; none means the scene already draws them (Evelyn in Florist.tscn's script). Talking counts as meeting the character (talked_to), and sets flag when one is given. speaker names the portrait (Amelia, Oliver, Evelyn and Henry have portraits). Lines are placeholders until the real words are added; Evelyn stays guarded, as her secret waits for Mission 10. Talkable townsfolk and named elders who are not library characters (Elder Ashby, the Townsman, the Townswoman, the square lamp) are ambient with talkable: true. lines_when (A Name from the Past) is a list of {if, lines, flag, also, notice, speaker}: the first entry whose if (a condition, or a list that must all hold; a leading ! negates one) holds and whose flag is not yet set is said instead of lines; talking sets flag, then each flag in also, and the notice is shown once flag is first set, after the dialogue closes; an entry without a flag repeats.",
   "people": [
     {
       "scene": "town_square",
@@ -16,7 +16,7 @@
         "Henry smiles and remembers your name. \"You must be the new neighbours!\"",
         "\"Come by the café any time. I'll keep a seat by the window.\""
       ],
-      "sprite": "res://assets/characters/npcs/henry"
+      "sprite": "res://assets/characters/npcs/henry_collins"
     },
     {
       "scene": "town_square",
@@ -41,7 +41,7 @@
         {"text": "It has stood empty for years, but a key was left in the lock for the neighbours. It is unlocked for you two.", "emotion": "neutral"},
         {"text": "I have put it on your map. Mind the mud on the path, it never quite dries.", "emotion": "smile"}
       ],
-      "sprite": "res://assets/characters/npcs/henry"
+      "sprite": "res://assets/characters/npcs/henry_collins"
     },
     {
       "scene": "town_square",
@@ -58,6 +58,22 @@
       ],
       "speaker": "Rose",
       "lines_when": [
+        {
+          "if": ["flag:evflag_094_new_pact", "flag:ending_seen"],
+          "flag": "festival_rose_heard",
+          "lines": [
+            "The lantern festival is coming, and I have ribbon to cut for every stall.",
+            "It is a funny thing. There is a woman at the old garden I feel I should know."
+          ]
+        },
+        {
+          "if": ["flag:ending_seen"],
+          "flag": "remembers_rose_heard",
+          "lines": [
+            "It came back to me while I was tying ribbon. I do know her. I always did.",
+            "How could I have lost that? I took her some peonies this morning."
+          ]
+        },
         {
           "if": ["flag:fav_message_given", "!flag:favour_fav_message_done"],
           "flag": "favour_fav_message_done",
@@ -86,17 +102,18 @@
             "The Hales? Arthur, the botanist, with his notebooks and his muddy boots. And his wife's garden. And the little girl with the bow in her hair, always at his heels.",
             "Henry says there were no children at all, can you believe it? I know what I remember.",
             "While you are asking about, could you do me a kindness?",
-            "A lost-cat poster came my way with no name on it, and I cannot find the owner. The lady in the shorts, walking about the square, might know whose it is."
+            "A lost-cat poster came my way with no name on it, and I cannot find the owner. The lady in the lilac cardigan, walking about the square, might know whose it is."
           ]
         },
         {
           "if": ["flag:fav_poster_given", "!flag:favour_fav_poster_done"],
           "lines": [
-            "The lost-cat poster, if you can. I think the lady in the shorts, walking about the square, might know whose it is."
+            "The lost-cat poster, if you can. I think the lady in the lilac cardigan, walking about the square, might know whose it is."
           ]
         }
       ],
-      "sprite": "res://assets/characters/npcs/rose"
+      "sprite": "res://assets/characters/npcs/rose_west",
+      "height": 0.92
     },
     {
       "scene": "cafe",
@@ -117,6 +134,22 @@
       ],
       "lines_when": [
         {
+          "if": ["flag:evflag_094_new_pact", "flag:ending_seen"],
+          "flag": "festival_henry_heard",
+          "lines": [
+            "I am baking for the lantern festival, so mind the flour.",
+            "Rose says there is a woman at the old garden I feel I should know. No, that was me. I said that."
+          ]
+        },
+        {
+          "if": ["flag:ending_seen"],
+          "flag": "remembers_henry_heard",
+          "lines": [
+            "She came in for tea. I asked her name, and then I asked it again.",
+            "It will come back to me. I have put a cup aside for her until it does."
+          ]
+        },
+        {
           "if": ["flag:elder_spoken"],
           "flag": "memory_henry_heard",
           "also": ["fav_message_given"],
@@ -133,7 +166,7 @@
           ]
         }
       ],
-      "sprite": "res://assets/characters/npcs/henry"
+      "sprite": "res://assets/characters/npcs/henry_collins"
     },
     {
       "scene": "florist",
@@ -192,7 +225,7 @@
         }
       ],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/town_male_business_a",
+      "sprite": "res://assets/characters/npcs/townsman",
       "wander": 90
     },
     {
@@ -222,7 +255,8 @@
         }
       ],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/town_female_shorts",
+      "sprite": "res://assets/characters/npcs/townswoman",
+      "height": 0.92,
       "wander": 110
     },
     {
@@ -239,11 +273,28 @@
       "speaker": "Elder Ashby",
       "show_if": "mission_complete:EV-MQ-003",
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/elder_ashby",
+      "sprite": "res://assets/characters/npcs/ashby",
+      "height": 0.92,
       "lines": [
         "Names matter in Evervale. We keep them, and they keep us. Do come and sit with me whenever you like."
       ],
       "lines_when": [
+        {
+          "if": ["flag:evflag_094_new_pact", "flag:ending_seen"],
+          "flag": "festival_elder_heard",
+          "lines": [
+            "The lantern festival is nearly here. We used to read the names aloud. We shall again.",
+            "There is a woman at the old garden I feel I should know. I mean to sit with her until I do."
+          ]
+        },
+        {
+          "if": ["flag:ending_seen"],
+          "flag": "remembers_elder_heard",
+          "lines": [
+            "We sat a whole afternoon, she and I. A little more comes back each day.",
+            "Names matter in Evervale. It is good to have one returned to us."
+          ]
+        },
         {
           "if": ["mission_complete:EV-MQ-003"],
           "flag": "elder_spoken",
@@ -261,7 +312,7 @@
           "flag": "elder_cabin_told",
           "lines": [
             "You have been kind to this village, and it shows. And you have worked out the cabin for yourselves, I hear.",
-            "Then you need nothing more from an old woman, only a lantern when you go north. Take care on that trail."
+            "Then you need nothing more from an old man, only a lantern when you go north. Take care on that trail."
           ]
         },
         {
@@ -323,7 +374,8 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/cafe_female_casual",
+      "sprite": "res://assets/characters/npcs/cafe_guest_1",
+      "height": 0.92,
       "wander": 70
     },
     {
@@ -338,7 +390,7 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/cafe_male_casual",
+      "sprite": "res://assets/characters/npcs/cafe_guest_2",
       "wander": 70
     },
     {
@@ -353,7 +405,8 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/bookshop_female_business",
+      "sprite": "res://assets/characters/npcs/bookshop_browser",
+      "height": 0.92,
       "wander": 60
     },
     {
@@ -368,7 +421,7 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/florist_male_business",
+      "sprite": "res://assets/characters/npcs/florist_customer",
       "wander": 60
     },
     {
@@ -383,7 +436,7 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/library_hall_male_casual",
+      "sprite": "res://assets/characters/npcs/library_reader_1",
       "wander": 80
     },
     {
@@ -398,8 +451,76 @@
       "ambient": true,
       "lines": [],
       "look": "sprite",
-      "sprite": "res://assets/characters/npcs/library_hall_female_sporty",
+      "sprite": "res://assets/characters/npcs/library_reader_2",
+      "height": 0.92,
       "wander": 80
+    },
+    {
+      "scene": "lake_sw",
+      "id": "walter_brooks",
+      "name": "Walter Brooks",
+      "height": 0.62,
+      "pos": [
+        740,
+        495
+      ],
+      "label": "Talk",
+      "look": "none",
+      "speaker": "Walter",
+      "flag": "walter_met",
+      "action": "talk_walter",
+      "lines": [
+        "Tread softly. The fish can hear boots."
+      ],
+      "talk": [
+        {
+          "speaker": "Walter",
+          "emotion": "neutral",
+          "text": "Tread softly, lad. They can hear boots through the sand."
+        },
+        {
+          "speaker": "Oliver",
+          "emotion": "neutral",
+          "text": "Sorry. Have you caught anything?"
+        },
+        {
+          "speaker": "Walter",
+          "emotion": "smile",
+          "text": "Two naps and a cold. Walter Brooks. I fished for a living once. Now I only fish."
+        },
+        {
+          "speaker": "Oliver",
+          "emotion": "smile",
+          "text": "Oliver. Amelia and I have taken the old house on the hill."
+        },
+        {
+          "speaker": "Walter",
+          "emotion": "thinking",
+          "text": "The old house? Good. It has stood quiet long enough."
+        },
+        {
+          "speaker": "Walter",
+          "emotion": "smile",
+          "text": "Come and sit when you like. The lake does not mind company, as long as it keeps its voice down."
+        }
+      ],
+      "talk_again": [
+        {
+          "speaker": "Walter",
+          "emotion": "smile",
+          "text": "Still here. So are the fish, worse luck."
+        },
+        {
+          "speaker": "Walter",
+          "emotion": "thinking",
+          "text": "Evening is the best of it. The water goes flat, and you can hear the reeds talking."
+        },
+        {
+          "speaker": "Walter",
+          "emotion": "neutral",
+          "text": "If you walk on round, there is a pier on the far shore. Good for sitting. Terrible for fishing."
+        }
+      ]
     }
   ]
 }

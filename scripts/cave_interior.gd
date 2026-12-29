@@ -11,6 +11,7 @@ func _init() -> void:
 	PICTURE_PATH = "res://assets/environments/cave_interior.webp"
 	COLLISION_DATA = "res://data/cave_interior_collision.json"
 	IMAGE_SIZE = Vector2(1670, 941)
+	PLAYER_SCALE = PlayerCharacter.scale_for(104)
 	SPAWN_DEFAULT = Vector2(1070, 858)
 	SPAWNS = {
 		"from_entrance": Vector2(1070, 858),

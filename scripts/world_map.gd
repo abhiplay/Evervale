@@ -47,6 +47,7 @@ var event_wait := 0.0
 func _ready() -> void:
 	_setup_input()
 	_build_map()
+	load("res://scripts/water_flow.gd").add_to(self, MAP_PATH) # the sea, the lake, the river and the fountain move
 	_build_fog()
 	_build_zones()
 	road_graph = RoadGraph.load_default()

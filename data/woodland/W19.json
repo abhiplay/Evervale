@@ -2,6 +2,7 @@
   "id": "W19",
   "name": "Hidden Garden Entrance",
   "picture": "res://assets/environments/woodland/W19-hidden-garden-entrance.png",
+  "scripts": ["res://scripts/living_garden.gd"],
   "default_spawn": "from_W18",
   "spawns": {
     "from_W17": [640, 270],

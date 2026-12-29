@@ -1,0 +1,28 @@
+# How every figure's strips are cut from the sheets in this folder. Each line: godot --headless --path . -s res://tools/cut_walk_rows.gd -- <line>
+# The three stand lines come first: the pair lines replace some of those poses.
+stand res://docs/art_requests/cast/sheets/oliver_stand.png oliver south,south_east,east,north_east,north 499
+stand res://docs/art_requests/cast/sheets/amelia_stand.png amelia south,south_east,east,north_east,north 590
+stand res://docs/art_requests/cast/sheets/evelyn_stand.png evelyn south,south_east,east,north_east,north 590
+npc res://docs/art_requests/cast/sheets/henry_pair_front_back.png henry_collins res://docs/art_requests/cast/sheets/henry_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/rose_pair_front_back.png rose_west res://docs/art_requests/cast/sheets/rose_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/townsman_pair_front_back.png townsman res://docs/art_requests/cast/sheets/townsman_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/townswoman_pair_front_back.png townswoman res://docs/art_requests/cast/sheets/townswoman_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/cafe_guest_1_pair_front_back.png cafe_guest_1 res://docs/art_requests/cast/sheets/cafe_guest_1_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/cafe_guest_2_pair_front_back.png cafe_guest_2 res://docs/art_requests/cast/sheets/cafe_guest_2_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/bookshop_browser_pair_front_back.png bookshop_browser res://docs/art_requests/cast/sheets/bookshop_browser_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/florist_customer_pair_front_back.png florist_customer res://docs/art_requests/cast/sheets/florist_customer_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/library_reader_1_pair_front_back.png library_reader_1 res://docs/art_requests/cast/sheets/library_reader_1_side.png chin=0,0
+npc res://docs/art_requests/cast/sheets/library_reader_2_pair_front_back.png library_reader_2 res://docs/art_requests/cast/sheets/library_reader_2_side.png chin=0.19,0.29
+pair res://docs/art_requests/cast/sheets/amelia_pair_front_back.png amelia none 590 like=res://docs/art_requests/cast/sheets/amelia_stand.png chin=0.19,0
+pair res://docs/art_requests/cast/sheets/hooded_woman_pair_front_back.png hooded_woman res://docs/art_requests/cast/sheets/hooded_woman_side.png 490 chin=0,0
+npcfull res://docs/art_requests/cast/sheets/elder_ashby_walk_front.png ashby res://docs/art_requests/cast/sheets/elder_ashby_walk_side.png res://docs/art_requests/cast/sheets/elder_ashby_walk_back.png like=res://docs/art_requests/cast/sheets/elder_ashby_stand.png
+pair res://docs/art_requests/cast/sheets/evelyn_pair_front_back.png evelyn none 590 like=res://docs/art_requests/cast/sheets/evelyn_stand.png chin=0,0
+pair res://docs/art_requests/cast/sheets/oliver_pair_front_back.png oliver res://docs/art_requests/cast/sheets/oliver_pair_side.png 499 like=res://docs/art_requests/cast/sheets/oliver_stand.png chin=0.19,0
+lead res://docs/art_requests/cast/sheets/oliver_diagonals.png oliver south_east,north_east 499 like=res://docs/art_requests/cast/sheets/oliver_stand.png
+lead res://docs/art_requests/cast/sheets/amelia_side.png amelia east 590 split like=res://docs/art_requests/cast/sheets/amelia_stand.png
+lead res://docs/art_requests/cast/sheets/amelia_diagonals.png amelia south_east,north_east 590 like=res://docs/art_requests/cast/sheets/amelia_stand.png
+lead res://docs/art_requests/cast/sheets/evelyn_side.png evelyn east 590 split like=res://docs/art_requests/cast/sheets/evelyn_stand.png
+lead res://docs/art_requests/cast/sheets/evelyn_diagonals.png evelyn south_east,north_east 590 like=res://docs/art_requests/cast/sheets/evelyn_stand.png
+lead res://docs/art_requests/cast/sheets/hooded_woman_diagonals.png hooded_woman south_east,north_east 490 like=res://docs/art_requests/cast/sheets/hooded_woman_pair_front_back.png still=3
+poses res://docs/art_requests/cast/sheets/hooded_woman_poses.png hooded_woman standing_unhooded,seated_unhooded 490
+# Walter: godot --headless --path . -s res://tools/cut_green_sheet.gd -- strip docs/art_requests/cast/sheets/walter_fishing.png assets/characters/walter/fishing.png data/walter_fishing.json 4 2 200 1.08,1.13,1.33

@@ -23,6 +23,7 @@ var _items := {}
 var _defs := {}
 ## Every talkable item by character id, so it follows its person when they walk about.
 var _places := {}
+var _names: NameTags
 
 
 func _init(host: Node2D) -> void:
@@ -31,6 +32,8 @@ func _init(host: Node2D) -> void:
 
 func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
+	_names = NameTags.new(_host)
+	_host.add_child(_names)
 	for person in data.people:
 		if person.scene != _host.SCENE_ID or not _present(person):
 			continue
@@ -38,10 +41,12 @@ func _ready() -> void:
 		if person.get("look", "placeholder") == "sprite":
 			var sprite := NpcSprite.new()
 			sprite.sheet_base = person.sprite
-			sprite.figure_scale = person.get("scale", 1.2)
+			# "height" is against Oliver's (1.0), so a person is the same size in every scene.
+			sprite.figure_height = _host.PLAYER_SCALE * PlayerCharacter.HEIGHT * float(person.get("height", 1.0))
 			sprite.name = "Person_" + person.id
 			sprite.position = spot
 			_host.add_figure(sprite)
+			_names.add_name(sprite, person.name, sprite.figure_height)
 			figures[person.id] = sprite
 			_add_feet(person.id, spot)
 			if person.get("wander", 0) > 0:
@@ -60,6 +65,9 @@ func _ready() -> void:
 			_host.add_figure(figure)
 			figures[person.id] = figure
 			_add_feet(person.id, spot)
+		else:
+			# The scene draws this one itself (look: none), after this: a figure named after the person gets their name when it is there.
+			_name_own_figure.call_deferred(person)
 		# Ambient people are drawn only: nothing to talk to.
 		if person.get("ambient", false) and not person.get("talkable", false):
 			continue
@@ -67,6 +75,10 @@ func _ready() -> void:
 			"speaker": person.get("speaker", "")}
 		if person.has("flag"):
 			item["flag"] = person.flag
+		# Optional: an action the scene handles itself (_do_action), with the words of a conversation between two speakers.
+		for key in ["action", "talk", "talk_again"]:
+			if person.has(key):
+				item[key] = person[key]
 		# Optional: words said instead of "lines" on later talks of the same visit; and wait for the dialogue to close
 		# before the missions and objective are updated (the flag itself is still written at once, so it is saved).
 		if person.has("reminder_lines"):
@@ -83,6 +95,12 @@ func _ready() -> void:
 			_apply(item, person)
 		_places[person.id] = item
 		_host.interactables.append(item)
+
+
+func _name_own_figure(person: Dictionary) -> void:
+	var own := _host.find_child("Person_" + person.id, true, false) as Node2D
+	if own != null:
+		_names.add_name(own, person.name, _host.PLAYER_SCALE * PlayerCharacter.HEIGHT * float(person.get("height", 1.0)))
 
 
 ## Re-chooses what each person with lines_when says, from the flags as they are now.

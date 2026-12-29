@@ -36,7 +36,7 @@ func _initialize() -> void:
 		if person.has("lines_when") or person.id == "elder_ashby":
 			all_text += JSON.stringify(person.get("lines", [])) + JSON.stringify(person.get("lines_when", []))
 	check(not elder.is_empty() and elder.scene == "town_square", "Elder Ashby is in the Town Square")
-	check(str(elder.get("sprite", "")) == "res://assets/characters/npcs/elder_ashby" and FileAccess.file_exists(str(elder.sprite) + "_idle.png"), "her sprite is her own art, assets/characters/npcs/elder_ashby")
+	check(str(elder.get("sprite", "")) == "res://assets/characters/npcs/ashby" and FileAccess.file_exists(str(elder.sprite) + "_idle.png"), "her sprite is her own art, assets/characters/npcs/ashby")
 	var lowered := all_text.to_lower()
 	for word in ["mara", "witch", "hollow", "unremembered"]:
 		check(not lowered.contains(word), "the resident words never say '%s' (reveal order)" % word)

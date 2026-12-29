@@ -23,6 +23,7 @@ const PORTRAITS := {
 	"Rose": "res://assets/portraits/rose/",
 	"Townsman": "res://assets/portraits/townsman/",
 	"Townswoman": "res://assets/portraits/townswoman/",
+	"Walter": "res://assets/portraits/walter/",
 }
 ## Which side of the screen each speaker stands on. Anyone not listed stands on the left.
 const STAGE_SIDES := {"Amelia": "right"}
@@ -34,6 +35,7 @@ const NAME_COLOURS := {
 	"Henry": Color("#ffb46b"),
 	"Rose": Color("#ff8f8f"),
 	"Radio": Color("#d9c7a6"),
+	"Walter": Color("#8fd0c8"),
 }
 const NAME_COLOUR := Color("#ffd27a")
 const FONTS := ["Trebuchet MS", "Segoe UI", "Helvetica Neue", "Arial"]

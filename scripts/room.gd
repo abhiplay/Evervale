@@ -11,7 +11,8 @@ const ROOM_SCENES := {
 	"cave_interior": "res://scenes/CaveInterior.tscn",
 }
 const SPEED := 180.0
-const PLAYER_SCALE := 0.16
+## See exterior_home.gd: sized to the temple's door and benches.
+var PLAYER_SCALE := PlayerCharacter.scale_for(115)
 const INTERACT_RADIUS := 64.0
 ## How close the player must be to an exit to use it, measured from its zone.
 const EXIT_MARGIN := 40.0
@@ -217,7 +218,8 @@ func _build_player() -> void:
 	player.add_child(sprite)
 	add_child(player)
 
-	camera = FitCamera.new(Vector2(data.size[0], data.size[1]))
+	var picture := Vector2(data.size[0], data.size[1])
+	camera = FitCamera.new(picture, PlayerCharacter.closeness(picture, PLAYER_SCALE), player, Vector2(0, -PLAYER_SCALE * PlayerCharacter.HEIGHT / 2.0))
 	add_child(camera)
 	camera.make_current()
 

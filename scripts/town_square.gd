@@ -9,6 +9,7 @@ extends "res://scripts/exterior_home.gd"
 
 func _init() -> void:
 	IMAGE_SIZE = Vector2(1671, 941)
+	PLAYER_SCALE = PlayerCharacter.scale_for(108)
 	SPAWN_DEFAULT = Vector2(760, 640)
 	SPAWNS = {
 		"from_map": Vector2(760, 640),
@@ -46,6 +47,10 @@ func _ready() -> void:
 		if ResourceLoader.exists(script_path):
 			add_child(load(script_path).new())
 
+	if load("res://scripts/lantern_evening.gd").is_on():
+		add_child(load("res://scripts/lantern_evening.gd").new(self)) # lantern evening (EV-MQ-011), until the ending
+	if ResourceLoader.exists("res://scripts/ambient_events.gd"):
+		add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
 	SaveSystem.state.current_location = "town_square"
 	if not ("town_square" in SaveSystem.state.discovered_locations):
 		SaveSystem.state.discovered_locations.append("town_square")

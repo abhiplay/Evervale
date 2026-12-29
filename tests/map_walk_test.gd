@@ -150,7 +150,7 @@ func _initialize() -> void:
 	print("Places that cannot be entered")
 	_fresh()
 	map = await _open()
-	check(map.enter_place(map.zone_by_id("lake")) == "unbuilt" and not map.transitioning, "an open place with no scene says it is not built yet (Lake)")
+	check(map.enter_place(map.zone_by_id("riverbank")) == "unbuilt" and not map.transitioning, "an open place with no scene says it is not built yet (Riverbank)")
 	check(map.enter_place(map.zone_by_id("forest")) == "went", "a built place goes (the Forest)")
 	_close(map)
 	print("Saving his place")

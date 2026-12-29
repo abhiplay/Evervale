@@ -3,7 +3,7 @@
   "title": "Evervale",
   "sections": [
     {"heading": "Game design and story", "lines": ["(add names)"]},
-    {"heading": "Art", "lines": ["(add names)"]},
+    {"heading": "Art", "lines": ["(add names)", "Act II placeholder art and text"]},
     {"heading": "Code", "lines": ["(add names)"]},
     {"heading": "Licensed sprites", "lines": ["Townsperson character sprites used under licence (see assets/characters/npcs)"]},
     {"heading": "Engine", "lines": ["Godot 4.7"]}

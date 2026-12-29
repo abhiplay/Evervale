@@ -4,6 +4,9 @@ extends AnimatedSprite2D
 ## player's collision (at the feet) lines up with the picture.
 
 ## The animation data for this character's sheets. Set it before the sprite enters the tree.
+## How tall Amelia and Evelyn are drawn in their frames, feet to hair (Oliver's art is 499: see PlayerCharacter.SIZE).
+const FIGURE_HEIGHT := 590.0
+
 var animations_path := "res://data/character_animations.json"
 
 ## Direction for each 45 degree step, starting at "right" and going clockwise

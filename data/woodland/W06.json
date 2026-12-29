@@ -2,7 +2,7 @@
   "id": "W06",
   "name": "Hale Cabin",
   "picture": "res://assets/environments/woodland/W06-hale-cabin.png",
-  "scripts": ["res://scripts/hale_cabin.gd"],
+  "scripts": ["res://scripts/hale_cabin.gd", "res://scripts/ambient_events.gd"],
   "default_spawn": "from_W05",
   "spawns": {
     "from_W05": [1585, 868],

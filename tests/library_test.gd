@@ -49,7 +49,7 @@ func _initialize() -> void:
 		var room: Dictionary = data.rooms[room_id]
 		var scene = await _open("res://scenes/%s.tscn" % _scene_name(room_id))
 		check(scene.has_node("WalkMaskSolids"), "%s: its collision comes from its walk mask" % room_id)
-		check(is_equal_approx(scene.sprite.character_scale, room.player_scale * PlayerCharacter.SIZE), "%s: the player (Oliver) is drawn at the room's scale" % room_id)
+		check(is_equal_approx(scene.PLAYER_SCALE * PlayerCharacter.HEIGHT * scene.camera.zoom.y, PlayerCharacter.SCREEN_HEIGHT * scene.get_viewport_rect().size.y / 540.0) or not is_equal_approx(scene.get_viewport_rect().size.aspect(), 960.0 / 540.0), "%s: the player (Oliver) is his usual size on screen" % room_id)
 		check(scene._depth_root.get_child_count() >= 1 + room.get("furniture", []).size(), "%s: its furniture is drawn with her" % room_id)
 		for spawn_name in room.spawns:
 			var p: Array = room.spawns[spawn_name]

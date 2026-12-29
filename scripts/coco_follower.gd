@@ -68,7 +68,7 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.name = "Coco"
 	_sprite.texture = _textures["south0"]
-	_sprite.scale = Vector2.ONE * SPRITE_SCALE
+	_sprite.scale = Vector2.ONE * SPRITE_SCALE * (_host.PLAYER_SCALE / 0.16)
 	_sprite.offset = SPRITE_OFFSET
 	_host.add_figure(_sprite)
 	# She starts a step beside and behind Oliver, inside the picture.

@@ -40,15 +40,15 @@ Evervale
   - link: library_right_wing -> library_restricted (door, Gate)
 - **Old Temple** (`temple`) - not in demo; scene: `res://scenes/TempleCourtyard.tscn`
 - **Forest** (`forest`) - not in demo; scene: `res://scenes/Forest.tscn`
-- **Lake** (`lake`) - not in demo
+- **Lake** (`lake`) - not in demo; four connected blocks: `res://scenes/Lake.tscn` (north-east, entered from the map), `LakeNW.tscn`, `LakeSW.tscn`, `LakeSE.tscn`
 - **Mountain Trail** (`mountain_trail`) - not in demo
-- **Viewpoint** (`viewpoint`) - not in demo
+- **Viewpoint** (`viewpoint`) - not in demo; scene: `res://scenes/Viewpoint.tscn`
 - **Campground** (`campground`) - not in demo
 - **Farm** (`farm`) - not in demo
 - **Greenhouse** (`greenhouse`) - not in demo
 - **Riverbank** (`riverbank`) - not in demo
 - **Old Mill** (`old_mill`) - not in demo
-- **Beach** (`beach`) - not in demo
+- **Beach** (`beach`) - not in demo; scene: `res://scenes/Beach.tscn`
 - **Lighthouse** (`lighthouse`) - not in demo; scene: `res://scenes/LighthouseFront.tscn`
 - **Evervale College** (`college`) - not in demo
 - **School Garden** (`school_garden`) - not in demo
@@ -272,7 +272,7 @@ Each mission lists what unlocks it, where it starts, what completes it, and the 
 - **Evelyn Hale** (`evelyn_hale`) - Florist; Arthur's daughter; 29; home: `town_square`; missions: 10, 23
 - **Arthur Hale** (`arthur_hale`) - Former lighthouse keeper; 58; home: ``; missions: 23
 - **Professor Silas Wren** (`silas_wren`) - Evervale College professor; 48; home: ``; missions: 15, 20
-- **Walter Brooks** (`walter_brooks`) - Retired fisherman; 68; home: ``; missions: 
+- **Walter Brooks** (`walter_brooks`) - Retired fisherman; 68; home: ``; missions:  Fishes at the lake (`LakeSW.tscn`); can be talked to
 - **Eleanor Finch** (`eleanor_finch`) - Elderly resident; retired; home: ``; missions: 9
 - **Samuel Carter** (`samuel_carter`) - Farmer; 73; home: ``; missions: 16
 - **Clara Westwood** (`clara_westwood`) - Temple caretaker; home: ``; missions: 8

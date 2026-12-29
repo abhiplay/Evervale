@@ -1,70 +1,78 @@
 {
-  "_note": "Amelia's eight-direction walk, one strip sheet per direction (frames of 300 x 667, feet on row 640). walk_south is Amelia's transparent eight-frame front walk.",
+  "_note": "Amelia's eight-direction walk, one strip sheet per direction (frames of 400 x 667, feet on row 641). Cut from the sheets in docs/art_requests/cast/sheets by tools/cut_walk_rows.gd.",
   "fps": 12,
   "animations": [
     {
       "name": "walk_south",
       "file": "res://assets/characters/amelia/walk_south/walk_south.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_south.png"
     },
     {
       "name": "walk_north",
       "file": "res://assets/characters/amelia/walk_north/walk_north.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_north.png"
     },
     {
       "name": "walk_east",
       "file": "res://assets/characters/amelia/walk_east/walk_east.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_east.png"
     },
     {
       "name": "walk_south_east",
       "file": "res://assets/characters/amelia/walk_south_east/walk_south_east.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_south_east.png"
     },
     {
       "name": "walk_south_west",
       "file": "res://assets/characters/amelia/walk_south_west/walk_south_west.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_south_west.png"
     },
     {
       "name": "walk_north_east",
       "file": "res://assets/characters/amelia/walk_north_east/walk_north_east.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_north_east.png"
     },
     {
       "name": "walk_north_west",
       "file": "res://assets/characters/amelia/walk_north_west/walk_north_west.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_north_west.png"
     },
     {
       "name": "walk_west",
       "file": "res://assets/characters/amelia/walk_west/walk_west.png",
       "frames": 8,
-      "frame_width": 300,
+      "frame_width": 400,
       "frame_height": 667,
-      "anchor_y": 640
+      "anchor_y": 641,
+      "idle_file": "res://assets/characters/amelia/idle/idle_west.png"
     }
   ]
 }

@@ -8,6 +8,7 @@ func _init() -> void:
 	PICTURE_PATH = "res://assets/environments/temple_courtyard.webp"
 	COLLISION_DATA = "res://data/temple_courtyard_collision.json"
 	IMAGE_SIZE = Vector2(1672, 940)
+	PLAYER_SCALE = PlayerCharacter.scale_for(104)
 	SPAWN_DEFAULT = Vector2(840, 520)
 	SPAWN_FROM_MAP = Vector2(842, 735)
 	SPAWNS = {

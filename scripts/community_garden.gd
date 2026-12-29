@@ -70,6 +70,7 @@ func _init() -> void:
 	PICTURE_PATH = "res://assets/environments/garden/community_garden.webp"
 	COLLISION_DATA = "res://data/community_garden_collision.json"
 	IMAGE_SIZE = Vector2(1672, 941)
+	PLAYER_SCALE = PlayerCharacter.scale_for(120)
 	SPAWN_DEFAULT = Vector2(798, 770)
 	SPAWN_FROM_MAP = Vector2(798, 770)
 	SPAWNS = {
@@ -87,6 +88,10 @@ func _ready() -> void:
 	_mud = load("res://scripts/mud_event.gd").new(self)
 	add_child(_mud)
 	add_child(load("res://scripts/coco_follower.gd").new(self))  # Coco follows Oliver while the quest is on
+	if ResourceLoader.exists("res://scripts/memory_tray.gd"):
+		add_child(load("res://scripts/memory_tray.gd").new(self))  # the cutting tray of The Living Garden (EV-MQ-010)
+	if ResourceLoader.exists("res://scripts/ambient_events.gd"):
+		add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
 	if shed_things_available():
 		_grant_shed_reward()  # a reward the last visit did not get to grant (the flags are all set, the recipe flag is not)
 
@@ -113,6 +118,11 @@ func _do_action(action: String) -> void:
 		_look_in_shed(action.substr(5))
 	elif action.begins_with("mud_") and _mud != null:
 		_mud.inspect(action.substr(4))
+	else:
+		# Anything else belongs to a phase node, as in woodland_scene.gd.
+		for child in get_children():
+			if child.has_method("act") and String(child.act(action)) != "":
+				break
 
 
 ## The prompt of the shed is honest at each stage: "Look at the shed" while it is locked, "Open the shed" once it can be

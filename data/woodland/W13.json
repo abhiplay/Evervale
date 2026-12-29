@@ -16,6 +16,7 @@
     { "id": "W13_to_W12", "to": "W12", "spawn": "from_W13", "rect": [0, 410, 24, 48] }
   ],
   "blockers": [],
+  "scripts": ["res://scripts/river_crossing.gd", "res://scripts/ambient_events.gd"],
   "interactables": [
     { "id": "W13_bench", "pos": [730, 445], "label": "Weathered bench",
       "lines": ["A plank bench under the big tree, silvered by years of weather. Someone sat here to watch the water."] },

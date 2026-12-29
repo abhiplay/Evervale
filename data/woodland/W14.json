@@ -2,6 +2,7 @@
   "id": "W14",
   "name": "Abandoned Shelter",
   "picture": "res://assets/environments/woodland/W14-abandoned-shelter.png",
+  "scripts": ["res://scripts/living_garden.gd"],
   "default_spawn": "from_W15",
   "spawns": {
     "from_W15": [1600, 430]

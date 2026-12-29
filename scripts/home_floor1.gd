@@ -22,7 +22,7 @@ var settled := false
 func _init() -> void:
 	MAP_DATA = "res://data/maps/home_floor1.json"
 	# The rooms are drawn large, so the character is drawn larger here to match them.
-	PLAYER_SCALE = 0.24
+	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	MAP_PLACE = "home"
 	SCENE_ID = "home_floor1"
 
@@ -38,6 +38,8 @@ func _ready() -> void:
 	add_child(HouseInspection.new(self))
 	# Coco and Charlie, and the "Our New Home" talk once both are met.
 	add_child(HomePets.new(self))
+	if ResourceLoader.exists("res://scripts/ambient_events.gd"):
+		add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
 	if is_settled_now():
 		settle()
 	else:

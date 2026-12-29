@@ -1,5 +1,5 @@
 {
-  "_note": "The Evervale Library (LibraryRoom, scenes/Library*.tscn), built from the painted room pictures in assets/environments/library. All positions are picture pixels of the room. player_scale sizes Amelia to the room's painting (each was painted at its own scale). spawns are where she appears, by arrival; each exit is {rect, scene, spawn}, a walk-in area covering the doorway, the corridor's end or the flight of stairs, so stepping into it takes her through (like the house stairs) and an exit with requires stays shut until that world_state flag is set. gate is the front door to the town map. furniture is drawn over the picture and sorted with Amelia by its base line, so she walks behind it: {image, pos (top-left), base (the y of its foot)}; frames [cols, rows] and fps make an animation. The balcony railing is a cut-out of its own outline, always in front of her. notes are things to look at: closed doorways to rooms not built yet, and the locked gate (shown while its flag is unset). mask_shapes holds the shapes scripts/gen_library_masks.py draws the walk mask from: walk rectangles are floor, solid rectangles and ellipses are not. A room with variants (the right wing) swaps picture and mask when the flag is set.",
+  "_note": "The Evervale Library (LibraryRoom, scenes/Library*.tscn), built from the painted room pictures in assets/environments/library. All positions are picture pixels of the room. person_height is how tall a person is in a room painted from further away, in picture pixels; without it people are as large as the whole picture on screen allows (PlayerCharacter). spawns are where she appears, by arrival; each exit is {rect, scene, spawn}, a walk-in area covering the doorway, the corridor's end or the flight of stairs, so stepping into it takes her through (like the house stairs) and an exit with requires stays shut until that world_state flag is set. gate is the front door to the town map. furniture is drawn over the picture and sorted with Amelia by its base line, so she walks behind it: {image, pos (top-left), base (the y of its foot)}; frames [cols, rows] and fps make an animation. The balcony railing is a cut-out of its own outline, always in front of her. notes are things to look at: closed doorways to rooms not built yet, and the locked gate (shown while its flag is unset). mask_shapes holds the shapes scripts/gen_library_masks.py draws the walk mask from: walk rectangles are floor, solid rectangles and ellipses are not. A room with variants (the right wing) swaps picture and mask when the flag is set.",
   "unlock_flags": {
     "library_restricted_open": "The gold gate to the Restricted Section is open."
   },
@@ -12,7 +12,6 @@
         1564,
         1006
       ],
-      "player_scale": 0.21,
       "spawns": {
         "from_map": [
           782,
@@ -164,7 +163,7 @@
         1221,
         1288
       ],
-      "player_scale": 0.22,
+      "person_height": 135,
       "spawns": {
         "from_reception_left": [
           300,
@@ -442,7 +441,6 @@
         1254,
         1254
       ],
-      "player_scale": 0.3,
       "spawns": {
         "from_main": [
           120,
@@ -629,7 +627,6 @@
         1447,
         1087
       ],
-      "player_scale": 0.27,
       "spawns": {
         "from_right_wing": [
           725,
@@ -700,7 +697,6 @@
         1774,
         887
       ],
-      "player_scale": 0.24,
       "spawns": {
         "from_main_left": [
           230,

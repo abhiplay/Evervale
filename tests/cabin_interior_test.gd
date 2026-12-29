@@ -291,6 +291,10 @@ func _initialize() -> void:
 	check(tracker.active_mission() == "EV-MQ-011", "Remember Evervale is on")
 	check(s.act("cabin:mantel") == "look" and not save.state.inventory.has("lantern"), "the lantern waits for the evidence")
 	_dismiss(s)
+	# The real board (connection_board.gd, connection_board_test) makes room for the stand-in.
+	for child in s.get_children():
+		if child.get_script() != null and child.get_script().resource_path == "res://scripts/connection_board.gd":
+			child.free()
 	var stub := BoardStub.new()
 	s.add_child(stub)
 	_item(s, "cabin_table")["action"] = "board:lay"

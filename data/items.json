@@ -193,32 +193,32 @@
   "plant_hearthroot": {
     "name": "Hearthroot",
     "category": "personal",
-    "description": "A sturdy plant with warm brown roots, from Arthur's list. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A sturdy plant with warm brown roots, from Arthur's list.",
+    "icon": "res://assets/environments/woodland/props/plant_hearthroot.png"
   },
   "plant_twinheart": {
     "name": "Twinheart",
     "category": "personal",
-    "description": "Heart-shaped leaves that grow in pairs, from Arthur's list. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "Heart-shaped leaves that grow in pairs, from Arthur's list.",
+    "icon": "res://assets/environments/woodland/props/plant_twinheart.png"
   },
   "plant_emberveil": {
     "name": "Emberveil",
     "category": "personal",
-    "description": "Fine red flowers that hang like a veil, from Arthur's list. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "Fine red flowers that hang like a veil, from Arthur's list.",
+    "icon": "res://assets/environments/woodland/props/plant_emberveil.png"
   },
   "plant_clearwort": {
     "name": "Clearwort",
     "category": "personal",
-    "description": "A small flower with petals almost clear as glass, from Arthur's list. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A small flower with petals almost clear as glass, from Arthur's list.",
+    "icon": "res://assets/environments/woodland/props/plant_clearwort.png"
   },
   "plant_lanternlily": {
     "name": "Lantern lily",
     "category": "personal",
-    "description": "A pale lily shaped like a little lantern, from Arthur's list. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A pale lily shaped like a little lantern, from Arthur's list.",
+    "icon": "res://assets/environments/woodland/props/plant_lanternlily.png"
   },
   "apple": {
     "name": "Apple",
@@ -231,5 +231,18 @@
     "category": "personal",
     "description": "A jar of golden honey.",
     "icon": "res://assets/items/honey_jar.png"
+  },
+  "soil_token": {
+    "name": "Clay garden token",
+    "category": "personal",
+    "description": "A little disc of baked clay from a bed in the Community Garden, with a leaf pressed into it. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+  },
+  "coco_slip": {
+    "name": "Folded slip of paper",
+    "category": "documents",
+    "description": "A slip in Silas's writing that Coco found. Placeholder icon.",
+    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "view": [{"type": "letter", "title": "Folded slip of paper", "text": "Dusk comes at six. Count three bells on."}]
   }
 }

@@ -13,7 +13,9 @@ var COLLISION_DATA := "res://data/exterior_home_collision.json"
 var COLLISION_RECTS: Array = []
 var IMAGE_SIZE := Vector2(1629, 965)
 var PLAYER_SPEED := 180.0
-var PLAYER_SCALE := 0.16
+## How large people are in this picture, chosen to suit its doors and furniture. The view then comes as close as it takes for
+## them to be the same size on screen in every scene (PlayerCharacter.SCREEN_HEIGHT).
+var PLAYER_SCALE := PlayerCharacter.scale_for(110)
 var INTERACT_RADIUS := 70.0
 ## Where the character appears: the default, and by arrival ID.
 var SPAWN_DEFAULT := Vector2(748, 470)
@@ -78,6 +80,7 @@ func _ready() -> void:
 		_depth_root.y_sort_enabled = true
 		add_child(_depth_root)
 	_build_ground()
+	load("res://scripts/water_flow.gd").add_to(self, PICTURE_PATH) # rivers, falls and the sea move, where the picture has any
 	_build_collisions()
 	_build_player()
 	_build_ui()
@@ -92,6 +95,10 @@ func _ready() -> void:
 	if SCENE_ID == "exterior_home":
 		add_child(load("res://scripts/garden_quest.gd").new(self)) # A Garden of Our Own: plot, sockets, finale
 		add_child(load("res://scripts/coco_follower.gd").new(self)) # Coco follows Oliver while the quest is on
+		if ResourceLoader.exists("res://scripts/ambient_events.gd"):
+			add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
+		if load("res://scripts/ending_sequence.gd").is_due():
+			add_child(load("res://scripts/ending_sequence.gd").new(self)) # the ending, after lantern evening
 	# Walking into a place can complete a mission (the café), and the objective follows the mission that is on now.
 	MissionTracker.update()
 
@@ -217,6 +224,7 @@ func _build_collisions() -> void:
 
 
 func _build_player() -> void:
+	PLAYER_SCALE = PlayerCharacter.scale_in(IMAGE_SIZE, PLAYER_SCALE)
 	player = CharacterBody2D.new()
 	player.z_index = 0 if DEPTH_SORTED else 5
 	player.add_to_group("figures")
@@ -246,7 +254,7 @@ func _build_player() -> void:
 	click_walker = ClickWalker.new(player, Rect2(Vector2.ZERO, IMAGE_SIZE))
 	add_child(click_walker)
 
-	camera = FitCamera.new(IMAGE_SIZE)
+	camera = FitCamera.new(IMAGE_SIZE, PlayerCharacter.closeness(IMAGE_SIZE, PLAYER_SCALE), player, Vector2(0, -PLAYER_SCALE * PlayerCharacter.HEIGHT / 2.0))
 	add_child(camera)
 	camera.make_current()
 
@@ -444,7 +452,8 @@ func click_target(point: Vector2) -> Dictionary:
 		if not item.has("character"):
 			continue
 		var feet: Vector2 = item.pos
-		if Rect2(feet.x - 32.0, feet.y - 130.0, 64.0, 95.0).has_point(point) and point.distance_to(feet) < best_d:
+		var tall := maxf(1.0, PLAYER_SCALE / 0.2)
+		if Rect2(feet.x - 32.0 * tall, feet.y - 130.0 * tall, 64.0 * tall, 130.0 * tall - 35.0).has_point(point) and point.distance_to(feet) < best_d:
 			best_d = point.distance_to(feet)
 			best = {"pos": feet, "interact": true}
 	if not best.is_empty():

@@ -72,12 +72,74 @@ class WalkerGrid extends ClickWalker:
 			for col in _cols:
 				if not scene.is_walkable(_centre(Vector2i(col, row))):
 					_grid.set_point_solid(Vector2i(col, row), true)
+		# Down the middle of the lanes, not over the tips of the bends in their outlines.
+		_weigh_edges()
+
+	## Cells at the edge of a lane cost more. Only the cells right beside them are looked at, which keeps the first click quick.
+	func _weigh_edges() -> void:
+		for row in range(1, _rows - 1):
+			for col in range(1, _cols - 1):
+				var at := Vector2i(col, row)
+				if _grid.is_point_solid(at):
+					continue
+				for side in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+					if _grid.is_point_solid(at + side):
+						_grid.set_point_weight_scale(at, 4.0)
+						break
+
+	## Two cells side by side can still have the tip of a bend between them. A way that crosses one is planned again with those cells
+	## dear, so that it goes round (the first leg, from wherever he stands, is left as it is).
+	func route(from: Vector2, goals: Array[Vector2]) -> Array[Vector2]:
+		var points := super(from, goals)
+		for _again in 6:
+			var crossed := false
+			for i in range(1, points.size()):
+				if not _clear(points[i - 1], points[i]):
+					crossed = true
+					_grid.set_point_weight_scale(_cell_of(points[i - 1]), 50.0)
+					_grid.set_point_weight_scale(_cell_of(points[i]), 50.0)
+			if not crossed:
+				break
+			points = super(from, goals)
+		return points
+
+	## As long a straight stretch as is clear, then the next. The length is found by doubling and then halving, because every line is
+	## checked pixel by pixel.
+	func _straightened(points: Array[Vector2]) -> Array[Vector2]:
+		var result: Array[Vector2] = []
+		var last := points.size() - 1
+		var at := 0
+		while at < last:
+			var hop := 1
+			while at + hop * 2 <= last and _clear(points[at], points[at + hop * 2]):
+				hop *= 2
+			var more := hop
+			while more > 0:
+				if at + hop + more <= last and _clear(points[at], points[at + hop + more]):
+					hop += more
+				more /= 2
+			at += hop
+			result.append(points[at])
+		return result
+
+	## A bend counts as reached a little early, but only when the way on is clear from there; otherwise he first walks right up to
+	## the bend. The lanes have no solids to slide along, so a line that leaves one would stop him.
+	func steer(delta: float) -> Vector2:
+		var step: float = scene.PLAYER_SPEED * HudEvents.walk_multiplier() * maxf(delta, 1.0 / 120.0)
+		while _path.size() > 1 and _body.position.distance_to(_path[0]) <= maxf(arrive, step):
+			if not _clear(_body.position, _path[1]) and _clear(_body.position, _path[0]):
+				if _body.position.distance_to(_path[0]) > step:
+					return _body.position.direction_to(_path[0])
+				_body.position = _path[0]
+			_path.remove_at(0)
+		return super(delta)
 
 	func _fits(spot: Vector2) -> bool:
 		return _area.has_point(spot) and scene.is_walkable(spot)
 
 	func _clear(a: Vector2, b: Vector2) -> bool:
-		var steps := ceili(a.distance_to(b) / (cell * 0.5))
+		# Every pixel: a coarser step misses the thin tip of a bend.
+		var steps := ceili(a.distance_to(b))
 		for s in range(steps + 1):
 			if not scene.is_walkable(a.lerp(b, s / float(maxi(steps, 1)))):
 				return false

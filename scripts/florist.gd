@@ -25,7 +25,7 @@ func _init() -> void:
 		{"rect": Rect2(740, 800, 195, 70), "scene": "res://scenes/TownSquare.tscn", "spawn": "from_florist"},
 	]
 	# The shop is drawn large, so the character is drawn larger here to match the furniture.
-	PLAYER_SCALE = 0.2
+	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	HAS_DOOR = false
 	MAP_PLACE = "town_square"
 	SCENE_ID = "florist"

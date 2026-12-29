@@ -1,6 +1,7 @@
 {
   "id": "W21",
   "name": "Cave Mouth",
+  "scripts": ["res://scripts/cave_mouth.gd"],
   "picture": "res://assets/environments/woodland/W21-the-hollow-entrance.png",
   "default_spawn": "from_W20",
   "spawns": {
@@ -17,7 +18,8 @@
   "blockers": [],
   "interactables": [
     { "id": "W21_hollow_mouth", "pos": [845, 392], "label": "The cave mouth",
-      "lines": ["Cold air breathes out of the dark under the roots.", "It will not open for Oliver yet."] },
+      "lines": ["Cold air breathes out of the dark under the roots.", "It will not open for Oliver yet."],
+      "requires": "woodland_hollow_open", "lines_open": ["Cool air breathes out of the cave."] },
     { "id": "W21_paving", "pos": [830, 190], "label": "Old paving",
       "lines": ["The stones are cracked and sunken, but they were laid by someone."] },
     { "id": "W21_roots", "pos": [808, 330], "label": "Great roots",

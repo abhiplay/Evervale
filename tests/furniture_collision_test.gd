@@ -49,7 +49,8 @@ func _initialize() -> void:
 		for i in 180:
 			shop.move_player(Vector2(0, -1), 0.0)
 			await physics_frame
-		var expected := rect.end.y + FEET_REACH
+		# The feet grow with the figure (CharacterSprite.feet_collider).
+		var expected: float = rect.end.y + FEET_REACH * shop.PLAYER_SCALE / CharacterSprite.FEET_REFERENCE_SCALE
 		check(absf(shop.player.position.y - expected) <= 2.0, "%s stops her at its near edge (feet %.0f, expected %.0f)" % [body.name, shop.player.position.y, expected])
 		shop.move_player(Vector2.ZERO, 0.0)
 

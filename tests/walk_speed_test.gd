@@ -123,7 +123,7 @@ func _initialize() -> void:
 			if minf(float(r[2]), float(r[3])) <= step:
 				narrow.append("W%02d %s" % [id, str(r)])
 	check(narrow.is_empty(), "every woodland exit rectangle is wider than %.1f px %s" % [step, str(narrow)])
-	for path in ["res://scenes/ExteriorHome.tscn", "res://scenes/TownSquare.tscn", "res://scenes/Forest.tscn", "res://scenes/CommunityGarden.tscn", "res://scenes/TempleCourtyard.tscn", "res://scenes/LighthouseFront.tscn"]:
+	for path in ["res://scenes/ExteriorHome.tscn", "res://scenes/TownSquare.tscn", "res://scenes/Forest.tscn", "res://scenes/CommunityGarden.tscn", "res://scenes/TempleCourtyard.tscn", "res://scenes/LighthouseFront.tscn", "res://scenes/Beach.tscn", "res://scenes/Lake.tscn", "res://scenes/LakeNW.tscn", "res://scenes/LakeSW.tscn", "res://scenes/LakeSE.tscn", "res://scenes/Viewpoint.tscn"]:
 		_settled_state()
 		save.state.pending_spawn = "from_map"
 		var scene = load(path).instantiate()

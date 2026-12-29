@@ -9,6 +9,28 @@ const NAME := "Oliver"
 const ANIMATIONS := "res://data/oliver_animations.json"
 const SIZE := 1.30
 
+## Oliver's height on a 960 x 540 screen, the same in every scene; everyone else is sized from it.
+const SCREEN_HEIGHT := 88.0
+## His height in a picture is his scene's PLAYER_SCALE times this.
+const HEIGHT := 648.75
+## The PLAYER_SCALE of a scene painted close up: as large as the whole picture on screen allows.
+const WHOLE_PICTURE := 1.0
+
+
+## The PLAYER_SCALE that makes him this tall in a picture, in picture pixels.
+static func scale_for(picture_height: float) -> float:
+	return picture_height / HEIGHT
+
+
+## A scene's PLAYER_SCALE, held to the size at which the whole picture on screen shows him at SCREEN_HEIGHT.
+static func scale_in(picture: Vector2, wanted: float) -> float:
+	return minf(wanted, SCREEN_HEIGHT / HEIGHT / FitCamera.fit_scale(picture, Vector2(960, 540)))
+
+
+## How much closer than the whole picture the view must be for him to be SCREEN_HEIGHT tall.
+static func closeness(picture: Vector2, scale: float) -> float:
+	return SCREEN_HEIGHT / HEIGHT / scale / FitCamera.fit_scale(picture, Vector2(960, 540))
+
 const COMPANION_ID := "amelia_bennett"
 const COMPANION_NAME := "Amelia"
 const COMPANION_ANIMATIONS := "res://data/character_animations.json"

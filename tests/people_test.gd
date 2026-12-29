@@ -109,8 +109,8 @@ func _check_on_floor(scene) -> void:
 
 func _check_height(scene, node_name: String) -> void:
 	var figure: Node2D = scene.find_child(node_name, true, false)
-	var height: float = 78.0 * figure.scale.y
-	var amelia: float = 667.0 * scene.PLAYER_SCALE
+	var height: float = figure.figure_height
+	var amelia: float = 667.0 * scene.PLAYER_SCALE * PlayerCharacter.COMPANION_SIZE * 0.9
 	check(height > amelia * 0.8 and height < amelia * 1.1, "%s is about Amelia's height (%d vs %d)" % [node_name.trim_prefix("Person_"), height, amelia])
 
 

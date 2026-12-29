@@ -158,6 +158,10 @@ func _ready() -> void:
 	resized.connect(_layout)
 	_layout()
 	_buttons["new_game"].grab_focus.call_deferred()
+	# The ending asks for the Credits page (ending_sequence.gd).
+	if Engine.has_meta("evervale_open_panel"):
+		_open_panel.call_deferred(str(Engine.get_meta("evervale_open_panel")))
+		Engine.remove_meta("evervale_open_panel")
 
 
 func _build_buttons() -> void:

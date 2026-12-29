@@ -17,6 +17,7 @@
     { "id": "W07_to_W12", "to": "W12", "spawn": "from_W07", "rect": [748, 918, 134, 23] }
   ],
   "blockers": [],
+  "scripts": ["res://scripts/river_crossing.gd"],
   "interactables": [
     { "id": "W07_well", "pos": [590, 665], "label": "The old well", "lines": ["A moss-roofed well, ivy climbing its stones. The rope still hangs, though nobody has drawn from it in years."] },
     { "id": "W07_crossroads", "pos": [900, 430], "label": "Crossroads", "lines": ["Three trails meet here. The ground is packed hard, so somebody must still pass this way."] },
