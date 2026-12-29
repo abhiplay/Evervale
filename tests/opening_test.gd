@@ -12,11 +12,16 @@ func check(condition: bool, message: String) -> void:
 		failures.append(message)
 
 
+## Who said the last line.
+var _last_speaker := ""
+
+
 ## Plays the dialogue by pressing E for every line, until the condition holds or the frames run out.
 func _play(scene: Node, until: Callable, max_frames: int) -> void:
 	for i in max_frames:
 		await process_frame
 		if scene.scene_dialogue.is_open:
+			_last_speaker = scene.scene_dialogue._speaker
 			scene.scene_dialogue.advance()
 		if until.call():
 			return
@@ -64,7 +69,8 @@ func _initialize() -> void:
 	await _play(house, func(): return save.state.world_state.get("opening_stage", "") == "done", 4000)
 	check(save.state.world_state.get("opening_stage", "") == "done", "the house conversation ends the opening")
 	check(not _has_evelyn(house), "Evelyn has left the house")
-	check(save.state.world_state.get("house_task", "") == "active", "Amelia's look around the house has started")
+	check(save.state.world_state.get("house_task", "") == "active", "Oliver's look around the house has started")
+	check(_last_speaker == "Oliver", "Oliver says he will look around: Amelia has gone out with Evelyn")
 	check(not house.scripted, "control comes back after the opening")
 	var has_radio := false
 	for item in house.interactables:

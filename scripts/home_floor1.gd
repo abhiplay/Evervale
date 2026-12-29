@@ -34,7 +34,7 @@ func _ready() -> void:
 	if not is_settled_now():
 		interactables.append({"id": "radio", "pos": Vector2(500, 790), "label": "Look", "lines": [
 			"An old radio sits on the coffee table."]})
-	# Amelia's look around the house, once Evelyn has left.
+	# Oliver's look around the house, once Evelyn has left.
 	add_child(HouseInspection.new(self))
 	# Coco and Charlie, and the "Our New Home" talk once both are met.
 	add_child(HomePets.new(self))

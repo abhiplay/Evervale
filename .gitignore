@@ -17,3 +17,24 @@ desktop.ini
 
 # Godot editor temporary save files
 *.tmp
+
+# Licensed townsperson sprites: kept on the owner's computer only, never published (no scene uses them)
+/NPC/
+/assets/_backup_pre_figma_walks/characters/npcs/
+/assets/characters/npcs/bookshop_female_business_idle.png*
+/assets/characters/npcs/bookshop_female_business_walk.png*
+/assets/characters/npcs/cafe_female_casual_idle.png*
+/assets/characters/npcs/cafe_female_casual_walk.png*
+/assets/characters/npcs/cafe_male_casual_idle.png*
+/assets/characters/npcs/cafe_male_casual_walk.png*
+/assets/characters/npcs/florist_male_business_idle.png*
+/assets/characters/npcs/florist_male_business_walk.png*
+/assets/characters/npcs/henry_idle.png*
+/assets/characters/npcs/henry_walk.png*
+/assets/characters/npcs/library_foyer_male_casual_idle.png*
+/assets/characters/npcs/library_foyer_male_casual_walk.png*
+/assets/characters/npcs/library_hall_female_sporty_idle.png*
+/assets/characters/npcs/library_hall_female_sporty_walk.png*
+/assets/characters/npcs/library_hall_male_casual_idle.png*
+/assets/characters/npcs/library_hall_male_casual_walk.png*
+/assets/characters/npcs/rose_walk.png*

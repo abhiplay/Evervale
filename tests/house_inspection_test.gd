@@ -48,6 +48,7 @@ func _inspection(scene) -> Node:
 func _pump(scene, insp, until: Callable, frames: int) -> bool:
 	for i in frames:
 		if scene.scene_dialogue.is_open:
+			_speakers[scene.scene_dialogue._speaker] = true
 			scene.scene_dialogue.advance()
 		if root.get_node("/root/HudEvents").screen_open:
 			root.get_node("/root/Hud").viewer.close()
@@ -57,11 +58,15 @@ func _pump(scene, insp, until: Callable, frames: int) -> bool:
 	return false
 
 
-## Walks Amelia into an area and lets its line play out.
+## Walks Oliver into an area and lets its line play out.
 func _visit(scene, insp, area: Dictionary) -> void:
 	scene.player.position = _free_spot(scene, _rect(area.rect))
 	await _pump(scene, insp, func(): return insp._seen().has(area.id), 30)
 	await _pump(scene, insp, func(): return not insp._busy and not scene.scene_dialogue.is_open, 300)
+
+
+## Everyone who has spoken so far.
+var _speakers := {}
 
 
 func _initialize() -> void:
@@ -96,6 +101,8 @@ func _initialize() -> void:
 			check(root.get_node("/root/Hud").objective_panel.objective_description == "1 of 11 places checked.", "the objective counts the areas seen")
 			first = false
 	check(save.state.world_state.get("house_task", "") == "active", "the task is not done until the upstairs is seen")
+
+	check(_speakers.keys() == ["Oliver"], "Oliver, who the player is, says every line")
 
 	print("Walking back in does not say a line again")
 	var seen_before: int = save.state.world_state["house_seen"].size()

@@ -98,4 +98,12 @@ Every walking figure was repainted with ChatGPT in the drawing style of the hood
 - Steps 8, 1, 2 and 3 of the front and back views are mirrored from 4 to 7. West is a mirror of east.
 - The cutter gives every figure the same lift in brightness, contrast and colour (`GRADE`), so they stand out in the vivid scenes.
 - Do not turn on mipmaps for these pictures: they wash out the outlines at the size the figures are drawn.
-- No longer used by any scene, but still in the project: the licensed sheets in `assets/characters/npcs/` (`henry`, `cafe_*`, `bookshop_*`, `florist_*`, `library_*`), the earlier `rose`, `elder_ashby`, `town_*` sheets, and the leads' loose `frame_NN.png` files.
+- No longer used by any scene, and kept only on the owner's computer (git ignores them): the licensed sheets in `assets/characters/npcs/` (`henry`, `cafe_*`, `bookshop_*`, `florist_*`, `library_*`), the earlier `rose`, `elder_ashby`, `town_*` sheets, and the leads' loose `frame_NN.png` files.
+
+## Charlie, the black Labrador (29 December 2026)
+
+Painted with ChatGPT in the style of the cast: charcoal-black coat, grey muzzle, white star on the chest, red-brown collar with a brass tag.
+
+- Sheets: `pets/sheets/charlie_design.png` (five standing views), `_rest.png` (tail thumps, blink, belly rub, sitting), `_side.png`, `_front.png`, `_back.png` (eight steps each). Pose guides: `pets/walk/`, drawn by `tools/dog_pose_guide.mjs`.
+- Cut with `godot --headless --path . -s res://tools/cut_pet.gd -- charlie 170` into `assets/characters/charlie/`. The game turns the east walk round for west.
+- In the house he lies down, and rolls over when his petting line is closed. The walk, standing and sitting pictures are ready but no scene uses them yet, apart from the character preview.

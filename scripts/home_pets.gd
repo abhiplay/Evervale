@@ -12,6 +12,8 @@ var _host: Node2D
 var _data: Dictionary
 var _shown := false
 var _busy := false
+## True while Charlie's line is being read.
+var _petting := false
 ## The pet pictures, by pet id, once they are shown.
 var pets := {}
 
@@ -25,9 +27,18 @@ func _physics_process(_delta: float) -> void:
 	var world: Dictionary = SaveSystem.state.world_state
 	if not _shown and world.get("opening_stage", "") == "done":
 		_show_pets()
+	_watch_petting()
 	if talk_pending() and not _busy and not _host.scripted and not _host.transitioning \
 			and not _host.scene_dialogue.is_open and not HudEvents.screen_open:
 		_play_talk()
+
+
+## Charlie rolls over for his belly rub when his line is closed: the words cover the room while they are up.
+func _watch_petting() -> void:
+	var petting: bool = _host.scene_dialogue.is_open and _host.nearby.get("id", "") == "charlie"
+	if _petting and not _host.scene_dialogue.is_open and pets.has("charlie"):
+		pets.charlie.belly_rub()
+	_petting = petting
 
 
 ## True when the "Our New Home" talk should play: the look around is done, both pets are met, and it has not played.
@@ -44,14 +55,25 @@ func talk_pending() -> bool:
 func _show_pets() -> void:
 	_shown = true
 	for pet in _data.pets:
-		var node: Node2D = _coco_sprite(pet) if pet.has("sheet") else _placeholder(pet)
+		var node: Node2D = _coco_sprite(pet) if pet.has("sheet") else _charlie()
 		node.name = "Pet_" + pet.id
 		# Just under the player (5), so Amelia is drawn over a pet she walks past.
 		node.z_index = 4
 		_host.add_figure(node)
 		pets[pet.id] = node
 		_host.interactables.append({"id": pet.id, "pos": Vector2.ZERO, "label": pet.label, "lines": pet.lines, "character": pet.id})
+	_add_names()
 	place_pets()
+
+
+## Their names over them while Amelia or Oliver is near, as for the people of a scene (NameTags).
+func _add_names() -> void:
+	var names := _host.get_node_or_null("NameTags") as NameTags
+	if names == null:
+		names = NameTags.new(_host)
+		_host.add_child(names)
+	for pet in _data.pets:
+		names.add_name(pets[pet.id], pet.name, _host.PLAYER_SCALE * PlayerCharacter.HEIGHT * pet.name_height)
 
 
 ## Puts each pet at its spot: its settled spot once the house is settled (HomeFloor1.settled), otherwise its first one.
@@ -83,26 +105,11 @@ func _coco_sprite(pet: Dictionary) -> Node2D:
 	return sprite
 
 
-## A stand-in for a pet with no art yet: a dark dog shape lying down, with its name above.
-func _placeholder(pet: Dictionary) -> Node2D:
-	var node := Node2D.new()
-	# Drawn at twice its size, so a Labrador comes up to about Amelia's knees.
-	node.scale = Vector2.ONE * 2.0 * (_host.PLAYER_SCALE / 0.24)
-	node.draw.connect(_draw_placeholder.bind(node, pet))
-	node.queue_redraw()
-	return node
-
-
-func _draw_placeholder(node: Node2D, pet: Dictionary) -> void:
-	var colour := Color(pet.placeholder_colour)
-	# Body (a flattened circle), head, ear and tail.
-	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))
-	node.draw_circle(Vector2(0, -40), 26, colour)
-	node.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	node.draw_circle(Vector2(26, -26), 13, colour)
-	node.draw_circle(Vector2(33, -36), 5, colour.lightened(0.15))
-	node.draw_line(Vector2(-24, -18), Vector2(-40, -26), colour, 5.0)
-	node.draw_string(ThemeDB.fallback_font, Vector2(-40, -48), pet.name, HORIZONTAL_ALIGNMENT_CENTER, 80, 13, Color.WHITE)
+## Charlie lying on the floor, thumping his tail (DogSprite), as tall against Oliver as a Labrador is.
+func _charlie() -> Node2D:
+	var dog := DogSprite.new()
+	dog.oliver_height = _host.PLAYER_SCALE * PlayerCharacter.HEIGHT
+	return dog
 
 
 func _play_talk() -> void:

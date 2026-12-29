@@ -57,11 +57,13 @@ func _initialize() -> void:
 		check(sprite.animation == "walk_right", "%s walking right plays walk_right" % who)
 		sprite.queue_free()
 	# The loader still gives older 7-column sheets seven frames.
-	var old := NpcSprite.new()
-	old.sheet_base = "res://assets/characters/npcs/henry"
-	root.add_child(old)
-	check(old.sprite_frames.get_frame_count("walk_down") == NpcSprite.WALK_COLUMNS, "an older 679 px sheet (Henry) still has %d walk frames" % NpcSprite.WALK_COLUMNS)
-	old.queue_free()
+	# Those sheets are licensed and are not in the repository, so this is checked only where they are present.
+	if ResourceLoader.exists("res://assets/characters/npcs/henry_walk.png"):
+		var old := NpcSprite.new()
+		old.sheet_base = "res://assets/characters/npcs/henry"
+		root.add_child(old)
+		check(old.sprite_frames.get_frame_count("walk_down") == NpcSprite.WALK_COLUMNS, "an older 679 px sheet (Henry) still has %d walk frames" % NpcSprite.WALK_COLUMNS)
+		old.queue_free()
 
 	for who: String in ["townsman", "townswoman"]:
 		var p: Texture2D = load("res://assets/portraits/%s/neutral.png" % who)

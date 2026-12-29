@@ -57,19 +57,19 @@ func inside(host: Node2D) -> void:
 	])
 	await host.scene_dialogue.say("Amelia", [{"text": "Oh, there's a radio on the table. Evelyn, whose is that?", "emotion": "surprised"}])
 	await host.scene_dialogue.say("Evelyn", [{"text": "I honestly don't know whose it is. It's been here all along.", "emotion": "neutral"}])
-	# Evelyn tells Amelia to explore, then leaves through the front door. Amelia's look around the house starts.
+	# Evelyn tells them to explore, then leaves through the front door. Oliver's look around the house starts.
 	await host.scene_dialogue.say("Evelyn", [
 		{"text": "Explore the area while you're here. Take your time.", "emotion": "smile"},
 		{"text": "If you need any help, find me in town, at the florist shop.", "emotion": "smile"},
 	])
-	# Evelyn walks round Amelia, who stands in the middle of the room, and out through the door. Oliver walks out with her,
-	# since he is out unpacking; he comes back for the box talk.
+	# Evelyn walks round Oliver, who stands in the middle of the room, and out through the door. Amelia walks out with her,
+	# since she is out unpacking; she comes back later.
 	await _walk_together(host, [[evelyn, Vector2(670, 880)]], 1.2)
 	await _walk_together(host, [[evelyn, Vector2(725, 935)], [oliver, Vector2(790, 935)]], 1.2)
 	evelyn.queue_free()
 	oliver.queue_free()
 	SaveSystem.state.world_state["house_task"] = "active"
-	await host.scene_dialogue.say("Amelia", [{"text": "I'll start by looking around the house, every corner of it.", "emotion": "smile"}])
+	await host.scene_dialogue.say("Oliver", [{"text": "I'll start by looking around the house, every corner of it.", "emotion": "smile"}])
 	# Evelyn placed the radio herself; she says she doesn't know for now. The later reveal checks this flag.
 	SaveSystem.state.world_state["evelyn_radio_denied"] = true
 	SaveSystem.state.world_state["opening_stage"] = "done"

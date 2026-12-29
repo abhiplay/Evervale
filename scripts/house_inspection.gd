@@ -6,6 +6,8 @@ extends Node
 ## that used to follow were retired; see docs/DESIGN_DELTA.md.)
 
 const DATA_PATH := "res://data/home_events.json"
+## The player is Oliver, and he looks around alone: Amelia is outside with Evelyn.
+const SPEAKER := "Oliver"
 const HIGHLIGHT_COLOUR := Color("#e8c77a")
 ## A floating question mark over each place not yet looked at: its radius, how far it sits below the place's top edge, how
 ## far it bobs, and the size of the mark.
@@ -51,7 +53,7 @@ func _physics_process(_delta: float) -> void:
 ## game is said again next time.
 func _visit(area: Dictionary) -> void:
 	_busy = true
-	await _host.scene_dialogue.say("Amelia", area.lines)
+	await _host.scene_dialogue.say(SPEAKER, area.lines)
 	_seen().append(area.id)
 	var finished := _seen_all()
 	if finished:
@@ -59,7 +61,7 @@ func _visit(area: Dictionary) -> void:
 	SaveSystem.save_game()
 	_refresh()
 	if finished:
-		await _host.scene_dialogue.say("Amelia", _data.done_lines)
+		await _host.scene_dialogue.say(SPEAKER, _data.done_lines)
 	_busy = false
 
 

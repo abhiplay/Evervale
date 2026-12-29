@@ -70,6 +70,18 @@ func _initialize() -> void:
 	check(save.state.world_state.get("talked_to", []).has("coco"), "petting Coco counts as meeting her")
 	house.scene_dialogue.advance()
 	check(not pets.talk_pending(), "no talk while the look around is still on")
+
+	print("Charlie's belly rub")
+	var dog: DogSprite = pets.pets.charlie
+	check(dog.animation == "rest", "Charlie lies on the floor")
+	await _until(func(): return not house.scene_dialogue.is_open, 60)
+	house.player.position = dog.position + Vector2(40, 0)
+	house._update_nearby()
+	house._unhandled_input(_interact_event())
+	await _until(func(): return pets._petting, 60)
+	house.scene_dialogue.advance()
+	check(await _until(func(): return dog.animation == "rub", 120), "he rolls over once his line is closed")
+	check(await _until(func(): return dog.animation == "rest", 1500), "then he lies down again")
 	_close(house)
 
 	print("The Our New Home talk")
