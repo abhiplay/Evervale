@@ -31,6 +31,7 @@ func play(host: Node2D, data_path: String, done_flag: String, cutscene_id: Strin
 	await SceneWalkers.walk_together(host, [[companion, beside]], SIDE_SECONDS)
 	SceneWalkers.face_each_other(host, host.player, companion)
 	var steps: Array = data.steps
+	host.scene_dialogue.conversation(steps.filter(func(step): return step.has("say")).map(func(step): return [step.say]))
 	for index in steps.size():
 		step_started.emit(index)
 		var step: Dictionary = steps[index]

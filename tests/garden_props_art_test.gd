@@ -53,8 +53,8 @@ func _initialize() -> void:
 	check(garden._plot_node != null and garden._plot_node.texture.resource_path.ends_with("plot_dry.png"), "the dry plot shows plot_dry")
 	check(garden._plot_node.position == Garden.PLOT_RECT.get_center(), "the plot sprite is centred on the plot rectangle")
 	save.state.world_state["garden_plot_watered"] = true
-	await process_frame
-	await process_frame
+	await physics_frame
+	await physics_frame
 	check(garden._plot_node.texture.resource_path.ends_with("plot_watered.png"), "watering shows plot_watered first")
 	await create_timer(Garden.SPROUT_DELAY + 0.4).timeout
 	check(garden._plot_node.texture.resource_path.ends_with("plot_sprout.png"), "then the sprouts")

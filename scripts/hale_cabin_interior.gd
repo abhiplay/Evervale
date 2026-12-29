@@ -61,14 +61,17 @@ const BEATS := {
 	],
 	"lantern": [["Oliver", "There is still oil in it. We'll want a light."]],
 }
+## What Oliver finds out here by himself, told full screen like a talk.
+const STORY_BEATS := ["letter", "photos"]
 ## The notice frame holds about 34 letters (NotificationSystem).
 const NOTICE_ITEM := "Added: "
 const NOTICE_TRAILS := "Map note: the old trails are open"
 
 const RING_COLOUR := Color(0.95, 0.88, 0.65, 0.55)
 const WOOD_DARK := Color("#2c170a")
-const WOOD := Color("#8a5426")
-const WOOD_LIT := Color("#c98a45")
+const CLOCK_ART := preload("res://assets/cabin/props/wall_clock.png")
+const SMALL_FRAME_ART := preload("res://assets/cabin/props/frame_small.png")
+const SHED_FRAME_ART := preload("res://assets/cabin/props/frame_square.png")
 const CLOCK_CENTRE := Vector2(728, 222)
 const CLOCK_RADIUS := 21.0
 ## The four small frames on the mantel (EV-PH-02..05), and the bigger one over the frame painted in the picture: empty until the
@@ -346,6 +349,9 @@ func _note_cutscene(id: String) -> void:
 ## Plays a beat, speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
 func _play(beat: String) -> void:
 	scripted = true
+	scene_dialogue.conversation(BEATS[beat])
+	if beat in STORY_BEATS:
+		scene_dialogue.story_moment()
 	for part in BEATS[beat]:
 		await scene_dialogue.say(part[0], part.slice(1))
 	scripted = false
@@ -432,21 +438,16 @@ func _update_drawing() -> void:
 func _draw() -> void:
 	_draw_clock()
 	for i in SMALL_FRAMES.size():
-		_draw_frame(SMALL_FRAMES[i], PHOTOS[i], 2.5)
-	_draw_frame(SHED_FRAME, "EV-PH-01" if Puzzle.solved(PUZZLE_PHOTOS) else "", 5.0)
+		_draw_frame(SMALL_FRAMES[i], PHOTOS[i], 2.5, SMALL_FRAME_ART)
+	_draw_frame(SHED_FRAME, "EV-PH-01" if Puzzle.solved(PUZZLE_PHOTOS) else "", 6.5, SHED_FRAME_ART)
 	for centre in _rings:
 		draw_arc(centre, 30.0, 0.0, TAU, 48, RING_COLOUR, 2.0, true)
 
 
 func _draw_clock() -> void:
 	draw_circle(CLOCK_CENTRE + Vector2(2, 3), CLOCK_RADIUS + 4.0, Color(0, 0, 0, 0.35))
-	draw_circle(CLOCK_CENTRE, CLOCK_RADIUS + 4.0, WOOD_DARK)
-	draw_circle(CLOCK_CENTRE, CLOCK_RADIUS + 2.5, WOOD)
-	draw_arc(CLOCK_CENTRE, CLOCK_RADIUS + 2.5, PI * 1.05, PI * 1.6, 16, WOOD_LIT, 1.5, true)
-	draw_circle(CLOCK_CENTRE, CLOCK_RADIUS, Color("#d9bf8c"))
-	for i in 12:
-		var out := Vector2.UP.rotated(TAU * i / 12.0)
-		draw_line(CLOCK_CENTRE + out * (CLOCK_RADIUS - 2.0), CLOCK_CENTRE + out * (CLOCK_RADIUS - (6.0 if i % 3 == 0 else 4.0)), WOOD_DARK, 1.5, true)
+	var reach := Vector2.ONE * (CLOCK_RADIUS + 5.0)
+	draw_texture_rect(CLOCK_ART, Rect2(CLOCK_CENTRE - reach, reach * 2.0), false)
 	# Stopped at twenty to five; set to a quarter past nine once the puzzle is solved.
 	var minutes := 9 * 60 + 15 if Puzzle.solved(PUZZLE_CLOCK) else 4 * 60 + 40
 	draw_line(CLOCK_CENTRE, CLOCK_CENTRE + Vector2.UP.rotated(TAU * minutes / 720.0) * 10.0, WOOD_DARK, 2.5, true)
@@ -455,15 +456,13 @@ func _draw_clock() -> void:
 
 
 ## A small frame on the mantel, with the photograph's own front in it, or empty.
-func _draw_frame(rect: Rect2, photo_id: String, border: float) -> void:
+func _draw_frame(rect: Rect2, photo_id: String, border: float, art: Texture2D) -> void:
 	draw_rect(Rect2(rect.position + Vector2(2, 2), rect.size), Color(0, 0, 0, 0.35))
-	draw_rect(rect, WOOD_DARK)
-	draw_rect(rect.grow(-1.0), WOOD)
-	draw_line(rect.position + Vector2(1, 1.5), Vector2(rect.end.x - 1.0, rect.position.y + 1.5), WOOD_LIT, 1.0)
 	var inner := rect.grow(-border)
 	draw_rect(inner, Color("#1d120a"))
 	if photo_id != "":
 		draw_texture_rect(_thumb(photo_id), inner, false)
+	draw_texture_rect(art, rect, false)
 
 
 ## The photograph's front made small once, so it does not shimmer at the size of a frame.

@@ -19,6 +19,8 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 GameData="*res://scripts/game_data.gd"
 SaveSystem="*res://scripts/save_system.gd"
 HudEvents="*res://scripts/ui/hud_events.gd"
+Music="*res://scripts/music.gd"
+MenuSounds="*res://scripts/ui/menu_sounds.gd"
 Hud="*res://scenes/ui/hud/MainHUD.tscn"
 
 [display]

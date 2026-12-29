@@ -4,7 +4,7 @@ extends Node2D
 ##
 ## Nothing at all is added before EV-MQ-011 is the active mission (owner decision D23). After that, what is here follows the flags alone
 ## (phase()), so a save made in the middle of any beat goes on from there. Nothing chases, nothing can fail.
-## The beds and the light are drawn in code (placeholder art); the hooded woman has her own walk. The dusk is a tint on the
+## The light is drawn in code; the hooded woman has her own walk. The dusk is a tint on the
 ## whole scene ("NightTint", the name DialogueStage looks for, so that the garden is dusky behind the people talking too).
 
 const Puzzle = preload("res://scripts/puzzle.gd")
@@ -72,7 +72,8 @@ const NOTICE_SQUARE := "The village gathers in the square"
 const BEDS := [["Belonging", "plant_hearthroot"], ["Love", "plant_twinheart"], ["Sacrifice", "plant_emberveil"], ["Truth", "plant_clearwort"], ["Promise", "plant_lanternlily"]]
 const BED_FIRST := Vector2(980, 668)
 const BED_STEP := 66.0
-const BED_HALF := Vector2(28, 13)
+const BED_ART := preload("res://assets/environments/woodland/props/garden_bed.png")
+const BED_WIDE := 65.0
 
 const DUSK := Color(0.66, 0.6, 0.84)
 const RING := Color(0.95, 0.88, 0.65, 0.55)
@@ -325,12 +326,13 @@ func _promise() -> void:
 ## Speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
 func _say(parts: Array) -> void:
 	scene.scripted = true
+	scene.scene_dialogue.story_moment()
 	for part in parts:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false
 
 
-# ---------------------------------------------------------------- drawing (placeholders)
+# ---------------------------------------------------------------- drawing
 
 func _bed(i: int) -> Vector2:
 	return BED_FIRST + Vector2(i * BED_STEP, 0)
@@ -346,12 +348,8 @@ func _draw() -> void:
 	var now := phase()
 	if beds_shown():
 		for i in BEDS.size():
-			var rect := Rect2(_bed(i) - BED_HALF, BED_HALF * 2.0)
-			draw_rect(rect.grow(4.0), Color(0, 0, 0, 0.3))
-			draw_rect(rect.grow(3.0), Color("#8d8a7c"))
-			draw_rect(rect, Color("#2c1e13"))
-			for furrow in 3:
-				draw_line(rect.position + Vector2(3, 6 + furrow * 7), rect.position + Vector2(rect.size.x - 3, 6 + furrow * 7), Color("#4a3422"), 1.5)
+			var high := BED_WIDE * BED_ART.get_height() / BED_ART.get_width()
+			draw_texture_rect(BED_ART, Rect2(_bed(i) - Vector2(BED_WIDE, high) / 2.0, Vector2(BED_WIDE, high)), false)
 			if _flag(FLOWERS):
 				for x in [-15.0, 15.0, 0.0]:
 					Garden.draw_plant(self, BEDS[i][1], _bed(i) + Vector2(x, 4.0 if x != 0.0 else 9.0), 0.75)

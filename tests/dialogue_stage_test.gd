@@ -47,7 +47,32 @@ func _initialize() -> void:
 		await create_timer(0.1).timeout
 	check(gone, "and the stage goes down after her last line")
 
-	print("Someone else speaking")
+	print("Oliver's own remark, and what a thing says")
+	for speaker in ["Oliver", ""]:
+		talk.say(speaker, ["The rug is worn in a few places."])
+		await _frames(3)
+		check(talk.small and talk.is_open and not stage.visible and not events.dialogue_stage, "'%s': a small caption, with the game in view" % speaker)
+		var box := Rect2(talk._caption.position, talk._caption.size)
+		check(talk._caption.visible and not talk._skip_button.visible and box.position.y > 400.0 and Rect2(Vector2.ZERO, house.get_viewport().get_visible_rect().size).encloses(box), "in its box at the foot of the screen %s" % box)
+		check(box.encloses(Rect2(talk._text_label.position, talk._text_label.size)), "with the words inside it")
+		talk.advance()
+		check(not talk.is_open and not talk.visible, "gone at the next press")
+	talk.say("Oliver", ["The old bridge has lost its middle planks, and they have drifted down into the reeds by the bank. A long hook might reach them, or a rope could go through the rings."])
+	await _frames(2)
+	check(talk._text_label.get_line_count() <= 2 and talk._caption.position.y + talk._caption.size.y <= 540.0, "a long remark is read over pages")
+	while talk.is_open:
+		talk.advance()
+	talk.conversation([["Oliver", "Look."], ["Amelia", "I see it."]])
+	talk.say("Oliver", ["Look."])
+	await _frames(2)
+	check(not talk.small and stage.visible, "but when somebody answers him it is full screen from his first word")
+	talk.advance()
+	for i in 20:
+		if stage.visible:
+			await create_timer(0.1).timeout
+
+	print("A moment of the story")
+	talk.story_moment()
 	talk.say("Oliver", [{"text": "Amelia? What was that noise?", "emotion": "surprised"}])
 	await _frames(20)
 	check(stage.visible, "plays on the stage")

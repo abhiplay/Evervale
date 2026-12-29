@@ -418,7 +418,7 @@ New ids CS-011 to CS-017. CS-004, CS-005 and CS-006 are retired ids from the sou
   - "Emberveil, first frost, for what one gives up for others."
   - "Lantern lily, the lantern nights of late autumn, for a promise kept each year."
   - "All five grew together in the first garden, past the rose arch."
-- **EV-CL-008 confession** (`letter`): "Arthur, I found her at the old garden. Or she found me. She asked me not to bring you there, not yet, not until there was a way that would not cost the village. I promised her. I have kept every promise but the one I made to you. — S."
+- **EV-CL-008 confession** (`letter`): "A., I found her at the old garden. Or she found me. She asked me not to bring you there, not yet, not until there was a way that would not cost the village. I promised her. I have kept every promise but the one I made to you. — S."
 
 ---
 

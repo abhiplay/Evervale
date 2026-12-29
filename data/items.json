@@ -73,8 +73,8 @@
   "seed_packet_old": {
     "name": "Old seed packet",
     "category": "personal",
-    "description": "A paper packet of seeds from the shed, the writing on it faded. PLACEHOLDER ICON until its art is painted.",
-    "icon": "res://assets/items/garden_daisy.png"
+    "description": "A paper packet of seeds from the shed, the writing on it faded.",
+    "icon": "res://assets/items/seed_packet_old.png"
   },
   "journal_hale_pages": {
     "name": "Gardening journal",
@@ -86,48 +86,48 @@
   "clearing_tool": {
     "name": "Clearing tool",
     "category": "key",
-    "description": "A sturdy hand tool for moving fallen branches and brush. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A sturdy hand tool for moving fallen branches and brush.",
+    "icon": "res://assets/items/clearing_tool.png"
   },
   "miners_tool": {
     "name": "Miner's tool",
     "category": "key",
-    "description": "A heavy pick for breaking rock and roots. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A heavy pick for breaking rock and roots.",
+    "icon": "res://assets/items/miners_tool.png"
   },
   "trail_cache_key": {
     "name": "Trail Cache Key",
     "doc_id": "EV-IT-021",
     "category": "key",
-    "description": "A small worn key from the hollow in the roots. A leaf, a fence and a lens are scratched on its bow. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A small worn key from the hollow in the roots. A leaf, a fence and a lens are scratched on its bow.",
+    "icon": "res://assets/items/trail_cache_key.png"
   },
   "cabin_map_partial": {
     "name": "Partial cabin map",
     "category": "documents",
-    "description": "Half a hand-drawn map. The trail runs east through the clearing; the rest has been torn away. Placeholder image: reuses the letter art.",
-    "icon": "res://assets/items/letter_arthur.webp",
-    "view": [{"type": "image", "image": "res://assets/items/letter_arthur.webp"}]
+    "description": "Half a hand-drawn map. The trail runs east through the clearing; the rest has been torn away.",
+    "icon": "res://assets/items/cabin_map_partial.png",
+    "view": [{"type": "image", "image": "res://assets/items/cabin_map_partial.png"}]
   },
   "machete": {
     "name": "Machete",
     "category": "key",
-    "description": "A broad blade for cutting through thorns and vines. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A broad blade for cutting through thorns and vines.",
+    "icon": "res://assets/items/machete.png"
   },
   "cabinet_key": {
     "name": "Small brass key",
     "doc_id": "EV-IT-031",
     "category": "key",
-    "description": "A small brass key that was taped behind the last frame on the cabin mantel. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A small brass key that was taped behind the last frame on the cabin mantel.",
+    "icon": "res://assets/items/cabinet_key.png"
   },
   "silas_notebook": {
     "name": "Silas's notebook",
     "doc_id": "EV-CL-005",
     "category": "documents",
-    "description": "A field notebook from the cabin cabinet, written in Silas's small, even hand. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "description": "A field notebook from the cabin cabinet, written in Silas's small, even hand.",
+    "icon": "res://assets/items/silas_notebook.png",
     "view": [
       {"type": "letter", "title": "Silas's notebook", "text": "Spring. A. and I catalogued the root bloom by the old fence again. The roots curl in the same mark the founders cut on the trail trees."},
       {"type": "letter", "title": "Silas's notebook", "text": "The night of the first autumn storm. The river rose over the stones. By morning the child was not in her bed, and her cloak was gone from its hook."},
@@ -147,8 +147,8 @@
   "lantern": {
     "name": "Old lantern",
     "category": "personal",
-    "description": "The lantern from the cabin mantel. There is still oil in it. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "The lantern from the cabin mantel. There is still oil in it.",
+    "icon": "res://assets/items/lantern.png"
   },
   "rope": {
     "name": "Coil of rope",
@@ -165,30 +165,33 @@
   "fishing_rod": {
     "name": "Old fishing rod",
     "category": "personal",
-    "description": "A long rod with a strong hook, left in a crate by the river. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A long rod with a strong hook, left in a crate by the river.",
+    "icon": "res://assets/items/fishing_rod.png"
   },
   "locket": {
     "name": "Small locket",
     "doc_id": "EV-CL-007",
     "category": "personal",
-    "description": "A small round locket from under the river bank. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
-    "view": [{"type": "letter", "title": "Small locket", "text": "A child's locket on a fine chain. Inside, a pressed flower and a tiny picture too faded to read."}]
+    "description": "A small round locket from under the river bank.",
+    "icon": "res://assets/items/locket.png",
+    "view": [{"type": "image", "image": "res://assets/items/locket_open.png"},
+      {"type": "letter", "title": "Small locket", "text": "A child's locket on a fine chain. Inside, a pressed flower and a tiny picture too faded to read."}]
   },
   "child_drawing": {
     "name": "A child's drawing",
     "category": "documents",
-    "description": "A crayon drawing, folded around the locket to keep it dry. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
-    "view": [{"type": "letter", "title": "A child's drawing", "text": "Crayon on thin paper: three stones in a river, a tall tree, a small figure holding a lantern, and a big figure holding her hand."}]
+    "description": "A crayon drawing, folded around the locket to keep it dry.",
+    "icon": "res://assets/items/child_drawing.png",
+    "view": [{"type": "image", "image": "res://assets/items/child_drawing_large.png"},
+      {"type": "letter", "title": "A child's drawing", "text": "Crayon on thin paper: three stones in a river, a tall tree, a small figure holding a lantern, and a big figure holding her hand."}]
   },
   "specimen_list": {
     "name": "Arthur's specimen list",
     "category": "documents",
-    "description": "Five plants in Arthur Hale's hand: when each one blooms, and what it was planted for. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
-    "view": [{"type": "letter", "title": "Arthur's specimen list", "text": "Clearwort, blooms at the first thaw, planted for truth spoken plainly.\n\nTwinheart, late spring, for love kept.\n\nHearthroot, midsummer, planted where a household began.\n\nEmberveil, first frost, for what one gives up for others.\n\nLantern lily, the lantern nights of late autumn, for a promise kept each year.\n\nAll five grew together in the first garden, past the rose arch."}]
+    "description": "Five plants in Arthur Hale's hand: when each one blooms, and what it was planted for.",
+    "icon": "res://assets/items/specimen_list.png",
+    "view": [{"type": "image", "image": "res://assets/items/specimen_list_large.png"},
+      {"type": "letter", "title": "Arthur's specimen list", "text": "Clearwort, blooms at the first thaw, planted for truth spoken plainly.\n\nTwinheart, late spring, for love kept.\n\nHearthroot, midsummer, planted where a household began.\n\nEmberveil, first frost, for what one gives up for others.\n\nLantern lily, the lantern nights of late autumn, for a promise kept each year.\n\nAll five grew together in the first garden, past the rose arch."}]
   },
   "plant_hearthroot": {
     "name": "Hearthroot",
@@ -235,14 +238,14 @@
   "soil_token": {
     "name": "Clay garden token",
     "category": "personal",
-    "description": "A little disc of baked clay from a bed in the Community Garden, with a leaf pressed into it. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png"
+    "description": "A little disc of baked clay from a bed in the Community Garden, with a leaf pressed into it.",
+    "icon": "res://assets/items/soil_token.png"
   },
   "coco_slip": {
     "name": "Folded slip of paper",
     "category": "documents",
-    "description": "A slip in Silas's writing that Coco found. Placeholder icon.",
-    "icon": "res://assets/ui/hud/Icons/icon_inventory.png",
+    "description": "A slip in Silas's writing that Coco found.",
+    "icon": "res://assets/items/coco_slip.png",
     "view": [{"type": "letter", "title": "Folded slip of paper", "text": "Dusk comes at six. Count three bells on."}]
   }
 }

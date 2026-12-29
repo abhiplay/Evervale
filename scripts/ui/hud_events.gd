@@ -23,6 +23,8 @@ signal photo_view_requested(photo_id: String)
 signal dialogue_changed(is_open: bool)
 ## Asks the HUD to open the symbol puzzle screen for a puzzle id in data/puzzles.json (EV-PZ-001).
 signal puzzle_requested(puzzle_id: String)
+## A menu sound for what is not a button's press (MenuSounds): "back", "save".
+signal menu_sound(id: String)
 
 ## True while a screen (the inventory) is open. Gameplay then takes no movement and no E.
 var screen_open := false

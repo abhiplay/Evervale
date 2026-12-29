@@ -68,6 +68,9 @@ func _initialize() -> void:
 	house._unhandled_input(_interact_event())
 	check(house.scene_dialogue.is_open, "petting Coco says her line")
 	check(save.state.world_state.get("talked_to", []).has("coco"), "petting Coco counts as meeting her")
+	var stage: DialogueStage = house.scene_dialogue.stage
+	await _frames(2)
+	check(_shown_whole(stage) and stage.pet.texture == pets.pets.coco.texture, "the talk shows Coco, clear of the words")
 	house.scene_dialogue.advance()
 	check(not pets.talk_pending(), "no talk while the look around is still on")
 
@@ -79,8 +82,10 @@ func _initialize() -> void:
 	house._update_nearby()
 	house._unhandled_input(_interact_event())
 	await _until(func(): return pets._petting, 60)
+	check(await _until(func(): return dog.animation == "rub", 120), "he rolls over while his line is up")
+	await _frames(2)
+	check(_shown_whole(stage) and stage.pet.texture == dog.sprite_frames.get_frame_texture(dog.animation, dog.frame), "the talk shows Charlie as he moves, clear of the words")
 	house.scene_dialogue.advance()
-	check(await _until(func(): return dog.animation == "rub", 120), "he rolls over once his line is closed")
 	check(await _until(func(): return dog.animation == "rest", 1500), "then he lies down again")
 	_close(house)
 
@@ -97,6 +102,8 @@ func _initialize() -> void:
 	save.state.world_state["talked_to"].append("charlie")
 	var started: bool = await _until(func(): return house.scripted, 300)
 	check(started, "once both pets are met, the talk starts")
+	await _until(func(): return house.scene_dialogue.is_open, 300)
+	check(not house.scene_dialogue.stage.pet.visible, "which is Amelia and Oliver's, not a pet's")
 	var lines_seen := 0
 	for i in MAX_FRAMES:
 		if not house.scripted:
@@ -131,6 +138,15 @@ func _interact_event() -> InputEventAction:
 	event.action = "interact"
 	event.pressed = true
 	return event
+
+
+## True when the stage draws the pet, all of it on the screen and above the words.
+func _shown_whole(stage: DialogueStage) -> bool:
+	if not stage.visible or not stage.pet.visible:
+		return false
+	var box := stage.pet.get_transform() * stage.pet.get_rect()
+	var view := root.get_visible_rect().size
+	return box.position.x >= 0.0 and box.end.x <= view.x and stage.pet.position.y > view.y * 0.4 and stage.pet.position.y <= view.y * SceneDialogue.NAME_Y
 
 
 func _pets(scene) -> Node:

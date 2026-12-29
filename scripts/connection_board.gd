@@ -106,6 +106,7 @@ func _connect_evidence() -> void:
 
 func _say() -> void:
 	scene.scripted = true
+	scene.scene_dialogue.story_moment()
 	await scene.scene_dialogue.say(TRUTH_SPEAKER, TRUTH_LINES)
 	scene.scripted = false
 

@@ -92,7 +92,7 @@ func _add(who: String, at: Vector2, height: float, way: Vector2) -> Node2D:
 		figure = person
 	elif who == "Charlie":
 		var dog := DogSprite.new()
-		dog.oliver_height = height * 1.05 if height == SMALL else height * 1.7
+		dog.oliver_height = height * 1.05 if height == SMALL else height * 1.55
 		figure = dog
 	else:
 		var angler := Angler.new()

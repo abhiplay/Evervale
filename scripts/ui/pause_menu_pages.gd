@@ -142,48 +142,66 @@ static func print_card(parent: Control, print_name: String, picture: Texture2D, 
 	return card
 
 
-# --- The root: the pinned photograph and the current objective ------------------------------------------------------------
+# --- The root: the current objective, with a photograph of its place -----------------------------------------------------
 
 static func root(m) -> void:
 	var right: Control = m._right
-	var picture := Facts.picture_here(scene_id(m), SaveSystem.state)
+	var title := str(m.objective.get("title", ""))
+	var picture := Facts.picture_of_objective(title, scene_id(m), SaveSystem.state)
+	var heading := Kit.flourish_title("Current Objective", 32, 600, 44)
+	heading.name = "objective_heading"
+	heading.position = Vector2(32, -4)
+	right.add_child(heading)
 	var pinned := Control.new()
 	pinned.name = "photo"
 	pinned.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	right.add_child(pinned)
-	# A second print behind, turned further, then the photograph of where the player is, a paper clip and a lavender sprig.
-	var behind: Rect2 = picture[1]
-	print_card(pinned, "photo_back", Kit.crop(picture[0], Rect2(behind.position + Vector2(behind.size.x * 0.2, 0.0), behind.size)), Rect2(178, 34, 300, 196), -0.11)
-	print_card(pinned, "photo_front", Kit.crop(picture[0], picture[1]), Rect2(222, 14, 314, 208), 0.04)
-	var clip := Kit.paper_clip(86.0)
-	clip.position = Vector2(488, -12)
+	var words := str(m.objective.get("description", ""))
+	var count := Facts.counter(words)
+	var hint := Facts.without_counter(words)
+	# The places of the house to look at (house_inspection.gd). Their list, like a long hint, needs room: the photograph is smaller.
+	var places: Array = m.places if SaveSystem.state.world_state.get("house_task", "") != "done" else []
+	var tall := 246.0 if places.is_empty() and hint.length() <= 90 and (title + count).length() <= 32 else 196.0
+	var wide := roundf((tall - 24.0) * 640.0 / 368.0) + 24.0
+	var left := (664.0 - wide) / 2.0
+	# A blank print behind, turned further, then the photograph, a paper clip and a lavender sprig.
+	print_card(pinned, "photo_back", null, Rect2(left + 6, 56, wide - 12, tall - 8), -0.05)
+	print_card(pinned, "photo_front", Kit.crop(picture[0], picture[1]), Rect2(left, 50, wide, tall), 0.03)
+	var clip := Kit.paper_clip(76.0)
+	clip.position = Vector2(left + wide - 62, 30)
 	clip.rotation = 0.12
 	pinned.add_child(clip)
 	var sprig := UiKit.picture(Kit.texture(LAVENDER))
 	sprig.name = "lavender"
-	Kit.place(sprig, Rect2(470, 120, 140, 140))
-	sprig.pivot_offset = Vector2(70, 70)
+	Kit.place(sprig, Rect2(left + wide - 50, tall - 48, 110, 110))
+	sprig.pivot_offset = Vector2(55, 55)
 	sprig.rotation = -0.55
 	pinned.add_child(sprig)
-	var heading := Kit.flourish_title("Current Objective", 36, 600, 54)
-	heading.name = "objective_heading"
-	heading.position = Vector2(32, 250)
-	right.add_child(heading)
-	var column: VBoxContainer = m._scrolling(Rect2(40, 308, 584, m.CONTENT_BOTTOM - 308))
+	var column: VBoxContainer = m._scrolling(Rect2(40, 66 + tall, 584, m.CONTENT_BOTTOM - 66 - tall))
 	column.add_theme_constant_override("separation", 8)
-	var title := str(m.objective.get("title", ""))
 	var inside := band(column, "objective_card", false, 12)
 	if title == "":
 		m._empty(inside, "No objective right now. Take a look around.")
 		return
-	var words := str(m.objective.get("description", ""))
-	var count := Facts.counter(words)
-	tick_line(m, inside, title + ("   " + count if count != "" else ""), bool(m.objective.get("complete", false)), Kit.INK, 28, true).name = "objective_row"
-	for place in m.places:
-		tick_line(m, inside, str(place.get("label", "")), bool(place.get("seen", false)), Kit.INK if place.get("seen", false) else Kit.INK_SOFT, 26)
+	tick_line(m, inside, title + ("   " + count if count != "" else ""), bool(m.objective.get("complete", false)), Kit.INK, 32 if places.is_empty() else 29, true).name = "objective_row"
+	if not places.is_empty():
+		# The places to look at, two to a line.
+		var grid := GridContainer.new()
+		grid.name = "places"
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 0)
+		inside.add_child(grid)
+		for place in places:
+			var seen := bool(place.get("seen", false))
+			tick_line(m, grid, str(place.get("label", "")), seen, Kit.INK_SOFT if seen else Kit.INK, 22).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return
+	if hint != "":
+		m._words(inside, hint, 26, Kit.INK).name = "objective_hint"
 	var stops := Facts.next_stops()
-	if m.places.is_empty() and not stops.is_empty():
-		icon_line(m, inside, PIN, "Go to: " + ", ".join(PackedStringArray(stops)), Kit.INK_HEADING, true).name = "next_stop"
+	if not stops.is_empty():
+		var here := Facts.at_next_stop(scene_id(m))
+		icon_line(m, inside, PIN, ("You are here: " if here else "Go to: ") + ", ".join(PackedStringArray(stops)), Kit.INK_HEADING, true).name = "next_stop"
 
 
 # --- Journal ------------------------------------------------------------------------------------------------------------

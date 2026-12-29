@@ -88,7 +88,7 @@ func _initialize() -> void:
 	for i in 30:
 		await _walk(forest, Vector2.RIGHT, 1)
 		frames[coco.frame_name()] = true
-	check(frames.size() == 2 and frames.has("coco_walk_east_0") and frames.has("coco_walk_east_1"), "two east frames alternate (%s)" % str(frames.keys()))
+	check(frames.size() == 4 and frames.has("coco_walk_east_0") and frames.has("coco_walk_east_3"), "four east steps follow each other (%s)" % str(frames.keys()))
 	var gap: float = forest.player.position.distance_to(sprite.position)
 	check(gap > 20.0 and gap < 120.0, "she is behind him by a small lag (%.0f px)" % gap)
 	check(sprite.position.x < forest.player.position.x, "she is behind him (left of him while he walks right)")

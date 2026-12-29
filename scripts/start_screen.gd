@@ -348,6 +348,7 @@ func _build_media() -> void:
 	sound.loop = true
 	_ambient = AudioStreamPlayer.new()
 	_ambient.stream = sound
+	_ambient.bus = &"Music"
 	_ambient.volume_linear = AMBIENT_VOLUME
 	add_child(_ambient)
 	_ambient.play()

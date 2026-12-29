@@ -125,6 +125,7 @@
         "Something is hidden where the hours are kept."
       ],
       "text_alternative": "A field notebook in a small, even hand. It holds notes about a plant and its roots, an entry about a storm, and on the last page a small sketch of a clock.",
+      "front": "res://assets/items/silas_notebook.png",
       "placeholder": true,
       "zoom_points": []
     },
@@ -151,6 +152,7 @@
         "With them was a list of five plants in Arthur's hand."
       ],
       "text_alternative": "A child's round locket on a fine chain, a crayon drawing of a river, a tree and two figures, and a handwritten list of five plants.",
+      "front": "res://assets/items/locket_open.png",
       "placeholder": true,
       "zoom_points": []
     },
@@ -159,10 +161,11 @@
       "kind": "clue",
       "title": "A letter Silas never sent to Arthur",
       "facts": [
-        "\"Arthur, I found her at the old garden. Or she found me. She asked me not to bring you there, not yet, not until there was a way that would not cost the village.\"",
+        "\"A., I found her at the old garden. Or she found me. She asked me not to bring you there, not yet, not until there was a way that would not cost the village.\"",
         "\"I promised her. I have kept every promise but the one I made to you. S.\""
       ],
       "text_alternative": "A letter from Silas to Arthur, hidden behind the rose arch. He writes that he found her at the old garden, that she asked him not to bring Arthur there yet, and that he promised.",
+      "front": "res://assets/items/letter_last.png",
       "placeholder": true,
       "zoom_points": []
     }

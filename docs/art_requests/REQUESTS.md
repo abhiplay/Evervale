@@ -105,5 +105,30 @@ Every walking figure was repainted with ChatGPT in the drawing style of the hood
 Painted with ChatGPT in the style of the cast: charcoal-black coat, grey muzzle, white star on the chest, red-brown collar with a brass tag.
 
 - Sheets: `pets/sheets/charlie_design.png` (five standing views), `_rest.png` (tail thumps, blink, belly rub, sitting), `_side.png`, `_front.png`, `_back.png` (eight steps each). Pose guides: `pets/walk/`, drawn by `tools/dog_pose_guide.mjs`.
+- The side walk was repainted, as the near front leg never lifted: `_side_1_to_4.png`, `_side_3.png`, `_side_5_and_6.png` and `_side_5_to_8.png` hold the paintings, and `tools/join_dog_side.gd` puts the best of each step into `_side.png`.
 - Cut with `godot --headless --path . -s res://tools/cut_pet.gd -- charlie 170` into `assets/characters/charlie/`. The game turns the east walk round for west.
 - In the house he lies down, and rolls over when his petting line is closed. The walk, standing and sitting pictures are ready but no scene uses them yet, apart from the character preview.
+
+## Items, props and papers (29 December 2026)
+Painted in the ChatGPT project, each on flat green, with our own pictures attached for the style. The sheets are in `items/` and are cut with `tools/cut_items.gd`.
+
+| Sheet | Attached | Becomes |
+|---|---|---|
+| `icons_tools.png` (4 x 2) | `ref_icons.png` | clearing_tool, miners_tool, machete, fishing_rod, lantern, trail_cache_key, cabinet_key, locket in `assets/items/` (icons, nogreen) |
+| `icons_papers.png` (3 x 2) | `ref_icons.png` | silas_notebook, child_drawing, specimen_list, soil_token, coco_slip, seed_packet_old (icons) |
+| `props_garden.png` (3 x 2) | `ref_props.png` | lantern_lit:120, garden_tray:102, garden_bed:64, pressing_stand:180, pressing_stand_paper:180, wall_hollow:104 in `assets/environments/woodland/props/` |
+| `props_cabin.png` (3 x 1) | `ref_cabin.png` | wall_clock:104, frame_small:52, frame_square:90 in `assets/cabin/props/` (nogreen) |
+| `locket_open.png`, `child_drawing_large.png`, `plant_list.png`, `letter_last.png`, `half_map.png` | the sheets above, `ref_plants.png`, `letter_unsent.png` | the close-ups in `assets/items/` |
+| `../woman_hooded.png` | | `assets/portraits/hooded_woman/neutral.png` (portrait, 720 high) |
+
+## Portraits (29 December 2026)
+Every speaker repainted in the style of the hooded woman. The request is `portraits/prompt.mjs`; attached was the board `portraits/ref_<who>.png` (the hooded woman for the style, the earlier portrait and the walking figure for the person). `ref_family.png` has the drawn family photograph, for Arthur's wife and daughter.
+
+- `<who>_1.png` (4 x 2): neutral, smile, happy, laughing, surprised, thinking, worried, sad.
+- `<who>_2.png` of Oliver, Amelia, Evelyn (4 x 2): angry, confused, determined, scared, talk_01 to talk_04. Of the others (4 x 1): talk_02, gesture, warm, wince; Elder Ashby's has a fifth, a clearer smile.
+- `hale_mother_1.png`: neutral, smile, talk_02, sad. `hale_daughter_1.png`: neutral, smile, talk_02, worried.
+- Cut with `tools/cut_portraits.gd` (its first lines show how): the head stays at one place in all pictures of a person, and the second sheet gets the colours of the first.
+- Everyone looks to the right. The dialogue stage turns round whoever stands on the right (Amelia).
+
+## Coco, the orange cat (29 December 2026)
+Redrawn in the style of Charlie (`pets/ref_cat.png` was attached): `pets/cat_sit.png` (eight frames), `cat_walk.png` (side, front, back: standing and four steps), `cat_side.png` (the side walk again, with the legs changing over). Cut with `tools/cut_cat.gd` into `assets/characters/coco_walk/` and `coco_sit.png`. West is east turned round; half of the front and back steps have their legs turned round. She is 0.32 of Oliver's height. `coco-idle.png` is no longer used by the game.

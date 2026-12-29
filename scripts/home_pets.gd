@@ -33,10 +33,10 @@ func _physics_process(_delta: float) -> void:
 		_play_talk()
 
 
-## Charlie rolls over for his belly rub when his line is closed: the words cover the room while they are up.
+## Charlie rolls over for his belly rub while his line is up: the talk shows him close up (DialogueStage).
 func _watch_petting() -> void:
 	var petting: bool = _host.scene_dialogue.is_open and _host.nearby.get("id", "") == "charlie"
-	if _petting and not _host.scene_dialogue.is_open and pets.has("charlie"):
+	if petting and not _petting and pets.has("charlie"):
 		pets.charlie.belly_rub()
 	_petting = petting
 
@@ -60,6 +60,8 @@ func _show_pets() -> void:
 		# Just under the player (5), so Amelia is drawn over a pet she walks past.
 		node.z_index = 4
 		_host.add_figure(node)
+		node.add_to_group(DialogueStage.PETS)
+		node.set_meta("talk_id", pet.id)
 		pets[pet.id] = node
 		_host.interactables.append({"id": pet.id, "pos": Vector2.ZERO, "label": pet.label, "lines": pet.lines, "character": pet.id})
 	_add_names()
@@ -90,7 +92,7 @@ func place_pets() -> void:
 				item.pos = pets[pet.id].position
 
 
-## Coco sitting, cycling through her idle sheet. Her feet are at her position.
+## Coco sitting, going through the pictures of her sheet in the order given with her. Her feet are at her position.
 func _coco_sprite(pet: Dictionary) -> Node2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = load(pet.sheet)
@@ -99,9 +101,9 @@ func _coco_sprite(pet: Dictionary) -> Node2D:
 	sprite.scale = Vector2.ONE * pet.scale * (_host.PLAYER_SCALE / 0.24)
 	sprite.centered = true
 	sprite.offset = Vector2(0, -sprite.texture.get_height() / float(pet.frames[1]) / 2.0)
-	var frame_count: int = pet.frames[0] * pet.frames[1]
+	var order: Array = pet.get("order", range(pet.frames[0] * pet.frames[1]))
 	var tween := sprite.create_tween().set_loops()
-	tween.tween_method(func(f: float): sprite.frame = int(f) % frame_count, 0.0, float(frame_count), frame_count / float(pet.fps))
+	tween.tween_method(func(f: float): sprite.frame = int(order[int(f) % order.size()]), 0.0, float(order.size()), order.size() / float(pet.fps))
 	return sprite
 
 

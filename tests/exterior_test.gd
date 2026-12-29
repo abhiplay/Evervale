@@ -83,6 +83,12 @@ func _scene_solids(scene: Node) -> Array[Rect2]:
 				var box_size: Vector2 = child.shape.size
 				var centre: Vector2 = body.position + child.position
 				found.append(Rect2(centre - box_size / 2.0, box_size))
+			# The ground closed off with the cut-out trees (data/scene_layers.json) is an upright rectangle too.
+			elif child is CollisionPolygon2D and body.name == "SceneLayerSolids":
+				var box := Rect2(child.polygon[0], Vector2.ZERO)
+				for point in child.polygon:
+					box = box.expand(point)
+				found.append(box)
 	return found
 
 

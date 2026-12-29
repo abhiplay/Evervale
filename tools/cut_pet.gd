@@ -26,9 +26,11 @@ func _initialize() -> void:
 	# The dog sitting up is as tall as the dog standing.
 	var r: float = tall * 1.0 / rest[7].get_height()
 	_strip(rest, _same(r, 8), a[0], "rest", true)
-	# The side walk is painted with a lower, longer dog: smaller, so his head is as large as in the other views.
-	for view in [["side", "east", 2, 0.86], ["front", "south", 0, 1.0], ["back", "north", 4, 1.0]]:
+	for view in [["side", "east", 2, 1.0], ["front", "south", 0, 1.0], ["back", "north", 4, 1.0]]:
 		var steps := _figures(_load(a[0] + "_" + view[0]), 2, 4)
+		# Step by step as well: steps from different paintings must not flicker.
+		for step in steps:
+			_match_coat(step)
 		var heights := steps.map(func(f): return f.get_height())
 		heights.sort()
 		_strip(steps, _same(views[view[2]].get_height() * z * view[3] / heights[4], 8), a[0], "walk_" + view[1], view[1] == "east")

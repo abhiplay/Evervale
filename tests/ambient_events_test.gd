@@ -96,6 +96,10 @@ func _listen() -> void:
 		await process_frame
 
 
+## Whether the last talk showed Coco close up.
+var pet_seen := false
+
+
 ## Walks there, presses E and hears it out. True when that thing was what E was for.
 func _use(id: String) -> bool:
 	var item := _item(id)
@@ -107,6 +111,7 @@ func _use(id: String) -> bool:
 		print("    at %s, nearest is %s" % [scene.player.position, scene.nearby.get("id", "")])
 		return false
 	await _press()
+	pet_seen = scene.scene_dialogue.stage.visible and scene.scene_dialogue.stage.pet.visible
 	await _listen()
 	return true
 
@@ -186,7 +191,7 @@ func _initialize() -> void:
 	_state("EV-MQ-009", [], ["woodland_deep_open"])
 	await _open("woodland_W06")
 	check(node._coco != null, "she is there when the boat has something in it")
-	check(await _use("ambient_scent") and _heard("follow us") and _heard("boat"), "she sniffs toward the river")
+	check(await _use("ambient_scent") and _heard("follow us") and _heard("boat") and pet_seen, "she sniffs toward the river, and is seen close up")
 	check(await _use("ambient_scent") and not _heard("follow us") and _heard("boat"), "the greeting is said once")
 	save.state.world_state["river_tool_taken"] = true
 	node._tick()
@@ -275,7 +280,7 @@ func _initialize() -> void:
 	check(save.state.world_state.coco_cares == ["pet"], "petting her counts once, however often")
 	check(await _click(_item("coco").pos + Vector2(0, -12)) == 1, "a click pets her, once")
 	check(await _click(Vector2(943, 735)) == 1 and _has("apple") == 1, "an apple from the bowl")
-	check(await _use("coco") and _has("apple") == 0 and _heard("bats the apple"), "rolled to her")
+	check(await _use("coco") and _has("apple") == 0 and _heard("bats the apple") and pet_seen, "rolled to her, and she is seen close up")
 	check(await _click(Vector2(1155, 655)) == 1 and _has("honey_jar") == 1, "honey from the shelf")
 	check(await _use("coco") and _has("honey_jar") == 0 and _heard("sneezes"), "shown to her")
 	check(_item("ambient_apple").is_empty() and _item("ambient_honey").is_empty(), "each is there once")

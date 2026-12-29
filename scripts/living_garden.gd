@@ -61,6 +61,13 @@ const RECESS_AFTER := "He found her. And he kept it from Arthur."
 
 const RING := Color(0.95, 0.88, 0.65, 0.5)
 const PLANT_HEIGHT := 48.0
+const STAND_EMPTY := preload("res://assets/environments/woodland/props/pressing_stand.png")
+const STAND_FULL := preload("res://assets/environments/woodland/props/pressing_stand_paper.png")
+## How wide the stand is drawn, and the foot of the plant on each of its five sheets, from STAND_ART.
+const STAND_WIDE := 122.0
+const SHEETS := [Vector2(-39, -47), Vector2(-19, -45.5), Vector2(1, -44.5), Vector2(21, -43), Vector2(41, -41.5)]
+const HOLLOW_ART := preload("res://assets/environments/woodland/props/wall_hollow.png")
+const HOLLOW_WIDE := 66.0
 ## Held here for good: a picture that is let go after _draw() shows as a white box.
 const PLANT_ART := {
 	"plant_hearthroot": preload("res://assets/environments/woodland/props/plant_hearthroot.png"),
@@ -289,6 +296,7 @@ func _progress() -> void:
 ## Speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
 func _say(parts: Array) -> void:
 	scene.scripted = true
+	scene.scene_dialogue.conversation(parts)
 	for part in parts:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false
@@ -348,37 +356,31 @@ func _draw_machete(at: Vector2) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
-## A slanted board on two legs with five sheets in a row: empty, or each with its plant.
+## A slanted board on two legs with five places in a row: empty, or each with a sheet and its plant.
 func _draw_stand() -> void:
 	draw_set_transform(STAND_ART)
-	_blob(self, Vector2(0, 1), Vector2(62, 8), Color(0, 0, 0, 0.38), false)
-	for x in [-46.0, 40.0]:
-		_shape(self, [Vector2(x, -30), Vector2(x + 7, -30), Vector2(x + 7, 2), Vector2(x, 2)], WOOD.darkened(0.25))
-	_shape(self, [Vector2(-52, -66), Vector2(52, -66), Vector2(60, -26), Vector2(-60, -26)], WOOD)
-	_shape(self, [Vector2(-60, -26), Vector2(60, -26), Vector2(60, -19), Vector2(-60, -19)], WOOD_LIGHT)
-	var order: Array = Puzzle.definition(PUZZLE_ID).get("answer", [])
-	for i in 5:
-		var middle := Vector2((i - 2) * 21.5, -45)
-		_shape(self, [middle + Vector2(-8.5, -15), middle + Vector2(8.5, -15), middle + Vector2(9.5, 14), middle + Vector2(-9.5, 14)], PAPER if _solved_seen else WOOD.darkened(0.45))
-	if _solved_seen:
-		for i in mini(order.size(), 5):
-			draw_plant(self, "plant_" + str(order[i]), STAND_ART + Vector2((i - 2) * 21.5, -34), 0.52)
-	draw_set_transform(STAND_ART)
-	draw_line(Vector2(-51, -64), Vector2(51, -64), WOOD_LIGHT, 2.0, true)
+	_blob(self, Vector2(0, -2), Vector2(60, 9), Color(0, 0, 0, 0.38), false)
 	draw_set_transform(Vector2.ZERO)
+	var texture: Texture2D = STAND_FULL if _solved_seen else STAND_EMPTY
+	var high := STAND_WIDE * texture.get_height() / texture.get_width()
+	draw_texture_rect(texture, Rect2(STAND_ART + Vector2(-STAND_WIDE / 2.0, 3.0 - high), Vector2(STAND_WIDE, high)), false)
+	if _solved_seen:
+		var order: Array = Puzzle.definition(PUZZLE_ID).get("answer", [])
+		for i in mini(order.size(), 5):
+			draw_plant(self, "plant_" + str(order[i]), STAND_ART + SHEETS[i], 0.5)
 	if is_active() and not _solved_seen and missing().is_empty():
 		draw_arc(STAND_ART + Vector2(0, -44), 46.0, 0.0, TAU, 48, RING, 2.0, true)
 
 
-## The gap that opened between the stones at the foot of the arch.
+## The gap that opened between the stones at the foot of the arch, with the letter in it until it is taken.
 func _draw_recess() -> void:
-	draw_set_transform(RECESS_ART)
-	_shape(self, [Vector2(-13, -18), Vector2(-2, -23), Vector2(11, -17), Vector2(13, 2), Vector2(8, 13), Vector2(-10, 14), Vector2(-14, 0)], Color(0.04, 0.035, 0.03, 0.93))
+	var high := HOLLOW_WIDE * HOLLOW_ART.get_height() / HOLLOW_ART.get_width()
+	draw_texture_rect(HOLLOW_ART, Rect2(RECESS_ART + Vector2(-HOLLOW_WIDE / 2.0, 24.0 - high), Vector2(HOLLOW_WIDE, high)), false)
 	if not _flag(RECESS):
-		_shape(self, [Vector2(-8, -3), Vector2(6, -8), Vector2(9, 1), Vector2(-5, 6)], PAPER)
-		draw_line(Vector2(-7, -3), Vector2(2, 0), EDGE, 1.0, true)
-		draw_line(Vector2(6, -7), Vector2(2, 0), EDGE, 1.0, true)
-	_shape(self, [Vector2(6, 9), Vector2(20, 6), Vector2(25, 13), Vector2(18, 20), Vector2(5, 18)], Color(0.50, 0.49, 0.43))
-	draw_set_transform(Vector2.ZERO)
+		draw_set_transform(RECESS_ART)
+		_shape(self, [Vector2(-5, -1), Vector2(5, -5), Vector2(8, 2), Vector2(-2, 6)], PAPER)
+		draw_line(Vector2(-4, -1), Vector2(2, 1), EDGE, 1.0, true)
+		draw_line(Vector2(5, -4), Vector2(2, 1), EDGE, 1.0, true)
+		draw_set_transform(Vector2.ZERO)
 	if is_active() and not _flag(RECESS):
-		draw_arc(RECESS_ART + Vector2(0, -3), 30.0, 0.0, TAU, 40, RING, 2.0, true)
+		draw_arc(RECESS_ART + Vector2(0, -3), 38.0, 0.0, TAU, 40, RING, 2.0, true)

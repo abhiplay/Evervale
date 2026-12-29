@@ -209,6 +209,7 @@ func close() -> void:
 
 ## Esc: cancels a question first, then goes from a section back to the root, then resumes the game.
 func go_back() -> void:
+	HudEvents.menu_sound.emit("back")
 	if confirming != "":
 		confirming = ""
 		_rebuild_right()
@@ -643,6 +644,7 @@ func _confirmed() -> void:
 
 func _save_game() -> void:
 	if SaveSystem.save_game():
+		HudEvents.menu_sound.emit("save")
 		_status = "Game saved at %s." % More.Facts.date_and_time(More.Facts.saved_at())[1]
 	else:
 		_status = "The game could not be saved."

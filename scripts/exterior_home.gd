@@ -80,6 +80,8 @@ func _ready() -> void:
 		_depth_root.y_sort_enabled = true
 		add_child(_depth_root)
 	_build_ground()
+	if DEPTH_SORTED:
+		load("res://scripts/scene_layers.gd").apply(self) # trees, rocks and pillars of the picture that he can stand behind
 	load("res://scripts/water_flow.gd").add_to(self, PICTURE_PATH) # rivers, falls and the sea move, where the picture has any
 	_build_collisions()
 	_build_player()

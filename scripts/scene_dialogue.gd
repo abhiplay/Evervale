@@ -4,7 +4,10 @@ extends Control
 ## {"text", "emotion"}. E, Enter, a click or a tap moves on. say() returns once the last line has been dismissed, so a
 ## scene script can wait.
 ##
-## Lines play full screen (DialogueStage): the room up close behind, the speaker drawn large on their side (Amelia on
+## Two looks. Talking with someone, a pet's moment and the story's own moments play full screen. A remark of Oliver's own, or what
+## a thing says when used, is a small caption at the foot of the screen, and the game stays in view (see _is_big).
+##
+## Full screen (DialogueStage): the room up close behind, the speaker drawn large on their side (Amelia on
 ## the right, everyone else on the left), the speaker's name in their colour and the words over the room beside them, a
 ## small arrow at the bottom while a line is up, and Hide and Skip in the bottom corner. The HUD steps aside.
 ## The speaker's mouth moves for a moment when a line appears.
@@ -24,6 +27,7 @@ const PORTRAITS := {
 	"Townsman": "res://assets/portraits/townsman/",
 	"Townswoman": "res://assets/portraits/townswoman/",
 	"Walter": "res://assets/portraits/walter/",
+	"The hooded woman": "res://assets/portraits/hooded_woman/",
 }
 ## Which side of the screen each speaker stands on. Anyone not listed stands on the left.
 const STAGE_SIDES := {"Amelia": "right"}
@@ -36,6 +40,7 @@ const NAME_COLOURS := {
 	"Rose": Color("#ff8f8f"),
 	"Radio": Color("#d9c7a6"),
 	"Walter": Color("#8fd0c8"),
+	"The hooded woman": Color("#b9cf8a"),
 }
 const NAME_COLOUR := Color("#ffd27a")
 const FONTS := ["Trebuchet MS", "Segoe UI", "Helvetica Neue", "Arial"]
@@ -54,6 +59,11 @@ const STAGE_GRACE := 0.2
 ## When a line appears, the talking expression shows for this long, then the line's own expression.
 const TALK_SECONDS := 1.2
 const TALK_FRAME := "talk_02"
+## Whose words are a remark when nobody else is in the talk: Oliver's own (the player), and what things say.
+const REMARKS := ["", "Oliver"]
+const CAPTION_WIDTH := 640.0
+const CAPTION_PAD := Vector2(20, 9)
+const CAPTION_FOOT := 16.0
 ## Lines of text a page holds. A longer line is shown on more than one page.
 const MAX_LINES := 2
 
@@ -68,6 +78,13 @@ var _speaker := ""
 var _textures := {}
 ## The full-screen stage behind the words, first in this box's UI layer.
 var stage: DialogueStage
+## Whether the line that is up is a small caption, and the caption's box.
+var small := false
+var _caption: Panel
+## The noticeboard, while it is being read (read_board).
+var board: NoticeboardView
+## The talk that begins next is a conversation or a story moment, so its first remark is full screen as well.
+var _big_next := false
 var _hide_button: Button
 var _skip_button: Button
 var _more: MoreArrow
@@ -79,6 +96,17 @@ var _grace_left := 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_caption = Panel.new()
+	_caption.name = "Caption"
+	_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(0.09, 0.06, 0.04, 0.86)
+	box.border_color = Color("#c9a25a")
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(12)
+	_caption.add_theme_stylebox_override("panel", box)
+	_caption.visible = false
+	add_child(_caption)
 	_speaker_label = _label(26, 700)
 	_speaker_label.add_theme_constant_override("outline_size", 6)
 	_text_label = _label(23, 500)
@@ -160,6 +188,11 @@ func _layout(on_side: String = "none") -> void:
 	var view := get_viewport().get_visible_rect().size
 	position = Vector2.ZERO
 	size = view
+	_speaker_label.add_theme_font_size_override("font_size", 17 if small else 26)
+	_text_label.add_theme_font_size_override("font_size", 19 if small else 23)
+	if small:
+		_text_label.size = Vector2(minf(CAPTION_WIDTH, view.x - 40.0) - CAPTION_PAD.x * 2.0 - 24.0, 0)
+		return
 	var x: float = view.x * TEXT_X.get(on_side, TEXT_X.none)
 	_speaker_label.position = Vector2(x, view.y * NAME_Y)
 	_speaker_label.size = Vector2(view.x * TEXT_WIDTH, 36)
@@ -171,12 +204,76 @@ func _layout(on_side: String = "none") -> void:
 	_hide_button.position = _skip_button.position - Vector2(_hide_button.size.x + 10, 0)
 
 
+## Puts the caption's box round the words of the page that is up.
+func _place_caption() -> void:
+	var view := get_viewport().get_visible_rect().size
+	var line := _text_label.get_line_height() + _text_label.get_theme_constant("line_spacing")
+	var words := Vector2(_text_label.size.x, line * clampi(_text_label.get_line_count(), 1, MAX_LINES))
+	var name_high := 23.0 if _speaker_label.text != "" else 0.0
+	_caption.size = Vector2(words.x + CAPTION_PAD.x * 2.0 + 24.0, words.y + name_high + CAPTION_PAD.y * 2.0)
+	_caption.position = Vector2((view.x - _caption.size.x) / 2.0, view.y - _caption.size.y - CAPTION_FOOT)
+	_speaker_label.position = _caption.position + CAPTION_PAD
+	_speaker_label.size = Vector2(words.x, name_high)
+	_text_label.position = _caption.position + CAPTION_PAD + Vector2(0, name_high)
+	_text_label.size = words
+	_more.base_position = _caption.position + _caption.size - _more.size - Vector2(12, 12)
+	_more.position = _more.base_position
+
+
+## Shows the noticeboard up close with its notices (see NoticeboardView), until the next press.
+func read_board(picture: String, notices: Array) -> void:
+	_queue.clear()
+	_layout()
+	small = false
+	_ui_hidden = false
+	is_open = true
+	visible = true
+	board = NoticeboardView.new(picture, notices)
+	add_child(board)
+	board.lay_out(size)
+	for part in [_speaker_label, _text_label, _hide_button, _skip_button, _caption]:
+		part.visible = false
+	_more.base_position = Vector2((size.x - _more.size.x) / 2.0, size.y - 26.0)
+	_more.visible = true
+	_more.move_to_front()
+	_menu_sound("open")
+	talk_changed.emit(true)
+	await closed
+
+
+func _menu_sound(id: String) -> void:
+	var events := get_node_or_null("/root/HudEvents")
+	if events != null:
+		events.menu_sound.emit(id)
+
+
+## Says what is coming, before the first line of a talk of several parts ([[speaker, line, ...], ...]): with anyone but Oliver in it, it
+## is a conversation from its first line on.
+func conversation(parts: Array) -> void:
+	if parts.any(func(part): return not REMARKS.has(part[0])):
+		_big_next = true
+
+
+## The next line is a moment of the story (something found out, a letter), full screen even when Oliver is alone.
+func story_moment() -> void:
+	_big_next = true
+
+
+## Whether a line is full screen: someone else speaks, the talk is already full screen, a pet is being talked to, or it was announced.
+func _is_big(speaker: String) -> bool:
+	return _big_next or not REMARKS.has(speaker) or stage.visible and not stage.closing or stage.is_about_pet(_host())
+
+
 ## Shows the lines one at a time, with the speaker's name (or no name if speaker is empty).
 func say(speaker: String, lines: Array) -> void:
 	if lines.is_empty():
 		return
 	_queue.clear()
-	_portrait_folder = PORTRAITS.get(speaker, "")
+	if stage.get_parent() == null:
+		_attach_stage()
+	small = not _is_big(speaker)
+	_big_next = false
+	_portrait_folder = PORTRAITS.get(speaker, "") if not small else ""
 	_speaker = speaker
 	var on_side: String = STAGE_SIDES.get(speaker, "left") if _portrait_folder != "" else "none"
 	_layout(on_side)
@@ -186,10 +283,9 @@ func say(speaker: String, lines: Array) -> void:
 	visible = true
 	_ui_hidden = false
 	_grace_left = 0.0
-	if stage.get_parent() == null:
-		_attach_stage()
-	stage.open(_host())
-	_set_stage_flag(true)
+	if not small:
+		stage.open(_host())
+		_set_stage_flag(true)
 	talk_changed.emit(true)
 	_speaker_label.text = speaker
 	_speaker_label.add_theme_color_override("font_color", NAME_COLOURS.get(speaker, NAME_COLOUR))
@@ -229,8 +325,9 @@ func _hide_words() -> void:
 func _set_words_visible(on: bool) -> void:
 	_speaker_label.visible = on and _speaker_label.text != ""
 	_text_label.visible = on
-	_hide_button.visible = on
-	_skip_button.visible = on
+	_hide_button.visible = on and not small
+	_skip_button.visible = on and not small
+	_caption.visible = on and small
 	_more.visible = on
 	stage.figure.visible = on and stage.figure.texture != null and _portrait_folder != ""
 
@@ -249,6 +346,10 @@ func advance() -> void:
 		_ui_hidden = false
 		_set_words_visible(true)
 		return
+	if board != null:
+		board.queue_free()
+		board = null
+		_menu_sound("close")
 	if _queue.is_empty():
 		is_open = false
 		visible = false
@@ -385,6 +486,10 @@ func _sentences(text: String) -> Array:
 func _show(entry: Dictionary) -> void:
 	_text_label.text = entry.text
 	_emotion = entry.emotion
+	if small:
+		_talk_left = 0.0
+		_place_caption()
+		return
 	var has_art := _portrait_folder != ""
 	_talk_left = TALK_SECONDS if has_art else 0.0
 	stage.show_speaker(_texture(TALK_FRAME) if has_art else null, STAGE_SIDES.get(_speaker, "left"))

@@ -1,4 +1,10 @@
 {
+	"everyday": [
+		{"title": "Lantern Festival", "text": "Next month. Volunteers needed for the stalls."},
+		{"title": "Lost cat", "text": "Grey tabby, a little shy. Please look in your sheds."},
+		{"title": "Bake sale", "text": "Pies and fresh bread, here in the square."},
+		{"title": "The old river", "text": "A photograph from many years ago."}
+	],
 	"tag_labels": {
 		"fact": "(a fact)",
 		"uncertain": "(only a rumour)",

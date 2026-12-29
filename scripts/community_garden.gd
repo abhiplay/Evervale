@@ -267,6 +267,7 @@ func _look_in_shed(kind: String) -> void:
 		HudEvents.emit_signal("photo_view_requested", SHED_PHOTO_ID)
 		await _viewer_closed()
 	if first:
+		scene_dialogue.story_moment()
 		await scene_dialogue.say("Oliver", SHED_LINES[kind])
 		var finished := _grant_shed_reward()  # after his words, so the notices do not come first
 		MissionTracker.update()

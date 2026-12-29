@@ -6,6 +6,7 @@ extends Control
 ##
 ## The background is the room's own painting when data/dialogue_backdrops.json names one for this scene, or for the zone
 ## (a home_events.json area) Amelia stands in. Until then it is the room's picture around Amelia, close up, so it always matches the room as it is now (bare or settled, empty or furnished). At night it takes the night's tint.
+## A talk with Coco or Charlie closes in on the pet instead, and shows it as it moves (group PETS).
 
 const BACKDROPS := "res://data/dialogue_backdrops.json"
 const AREAS := "res://data/home_events.json"
@@ -14,11 +15,22 @@ const CLOSE_UP := 0.72
 ## The speaker's height on screen, as a share of the screen's height.
 const FIGURE_HEIGHT := 0.9
 const FADE_SECONDS := 0.25
+## The pets a talk can be about. Each has the meta "talk_id": the id of its interactable.
+const PETS := &"talk_pets"
+## The close-up for a pet, and where its feet are on the screen (shares of it): above the words, and between a speaker on the left and one on
+## the right.
+const PET_CLOSE_UP := 0.45
+const PET_FEET := Vector2(0.5, 0.64)
 
 var backdrop: TextureRect
 var figure: TextureRect
 ## Which side the speaker stands on: "left" or "right".
 var side := "left"
+## The pet this talk is about, drawn in the close-up; hidden when it is not about one.
+var pet: Sprite2D
+## Whose talk a scripted scene says it is (a "talk_id"). Otherwise it is the pet Oliver stands by, and a scripted talk is about none.
+var about := ""
+var _pet_source: Node2D
 var _shade: TextureRect
 var _host: Node2D
 var _fade: Tween
@@ -40,6 +52,11 @@ func _ready() -> void:
 	# A little dimmer than the room itself, so the speaker and the words stand out.
 	backdrop.modulate = Color(0.8, 0.78, 0.78)
 	add_child(backdrop)
+	pet = Sprite2D.new()
+	pet.name = "Pet"
+	pet.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	pet.visible = false
+	add_child(pet)
 	figure = TextureRect.new()
 	figure.name = "Figure"
 	figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -65,18 +82,32 @@ func _ready() -> void:
 	add_child(_shade)
 
 
+## Whether a talk in the scene now would be a pet's.
+func is_about_pet(host: Node2D) -> bool:
+	_host = host
+	return _pet_talked_to() != null
+
+
 ## Brings the stage up for a conversation in the host scene: the background for where Amelia stands, faded in. Calling it
 ## while the stage is already up keeps it as it is, so a conversation of many speakers does not flicker between them.
 func open(host: Node2D) -> void:
 	_host = host
+	var subject := _pet_talked_to()
 	var view := get_viewport().get_visible_rect().size
 	size = view
 	_shade.position = Vector2(0, view.y * 0.45)
 	_shade.size = Vector2(view.x, view.y * 0.55)
-	if visible and not closing and modulate.a > 0.99:
-		return
+	if visible and not closing:
+		# A pet's own talk may go on after its interactable is gone; a scripted talk that follows is not about the pet.
+		var moved_on: bool = subject != _pet_source if subject != null else pet.visible and about == "" and _host.get("scripted") == true
+		if modulate.a > 0.99 and not moved_on:
+			return
 	closing = false
+	_pet_source = subject
+	pet.visible = subject != null
 	_set_backdrop()
+	if subject != null:
+		_close_in_on_pet()
 	visible = true
 	_fade_to(1.0)
 
@@ -95,6 +126,8 @@ func show_speaker(texture: Texture2D, on_side: String) -> void:
 	side = on_side
 	figure.texture = texture
 	figure.visible = texture != null
+	# Everyone is drawn looking to the right: who stands on the right is turned round, to face the talk.
+	figure.flip_h = on_side == "right"
 	if texture == null:
 		return
 	var view := get_viewport().get_visible_rect().size
@@ -119,6 +152,59 @@ func _process(_delta: float) -> void:
 	var night := _host.get_node_or_null("NightTint") as CanvasModulate
 	var tint := night.color if night != null and not night.is_queued_for_deletion() else Color.WHITE
 	backdrop.self_modulate = tint
+	pet.self_modulate = tint
+	_copy_pet()
+
+
+## The pet beside Oliver that he is talking to or petting, or null.
+func _pet_talked_to() -> Node2D:
+	if _host == null:
+		return null
+	var id := about
+	if id == "" and _host.get("scripted") != true and _host.get("nearby") is Dictionary:
+		id = _host.nearby.get("id", "")
+	for node in get_tree().get_nodes_in_group(PETS):
+		if _host.is_ancestor_of(node) and node.get_meta("talk_id") == id:
+			return node
+	return null
+
+
+## The room's picture close up round the pet, with the pet in its own place in it.
+func _close_in_on_pet() -> void:
+	var picture := _picture(_host)
+	if picture == null:
+		pet.visible = false
+		return
+	var full := picture.texture.get_size()
+	var view := get_viewport().get_visible_rect().size
+	var region: Vector2 = view * PET_CLOSE_UP / absf(picture.global_scale.x)
+	region *= minf(1.0, minf(full.x / region.x, full.y / region.y))
+	var spot := picture.to_local(_pet_source.global_position) - picture.offset + (full / 2.0 if picture.centered else Vector2.ZERO)
+	var corner := (spot - region * PET_FEET).clamp(Vector2.ZERO, full - region)
+	var atlas := AtlasTexture.new()
+	atlas.atlas = picture.texture
+	atlas.region = Rect2(corner, region)
+	backdrop.texture = atlas
+	var closer := view.x / region.x
+	pet.position = (spot - corner) * closer
+	pet.scale = _pet_source.global_scale / picture.global_scale * closer
+	_copy_pet()
+
+
+## The pet's picture of this moment. If it leaves the scene while the words are up, it stays as it was last seen.
+func _copy_pet() -> void:
+	if not pet.visible or not is_instance_valid(_pet_source):
+		return
+	if _pet_source is AnimatedSprite2D:
+		pet.texture = _pet_source.sprite_frames.get_frame_texture(_pet_source.animation, _pet_source.frame)
+	else:
+		pet.texture = _pet_source.texture
+		pet.hframes = _pet_source.hframes
+		pet.vframes = _pet_source.vframes
+		pet.frame = _pet_source.frame
+	pet.centered = _pet_source.centered
+	pet.offset = _pet_source.offset
+	pet.flip_h = _pet_source.flip_h
 
 
 func _fade_to(alpha: float) -> void:

@@ -371,6 +371,7 @@ func _progress() -> void:
 ## Speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
 func _say(parts: Array) -> void:
 	scene.scripted = true
+	scene.scene_dialogue.conversation(parts)
 	for part in parts:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false

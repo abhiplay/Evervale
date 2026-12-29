@@ -44,6 +44,31 @@ func _initialize() -> void:
 	check(not figure.visible, "a speaker with no portrait art shows no portrait")
 	box.advance()
 
+	print("Every speaker's set")
+	var some := ["neutral", "smile", "happy", "laughing", "surprised", "thinking", "worried", "sad"]
+	var town := some + ["talk_02", "gesture", "warm", "wince"]
+	var lead := some + ["angry", "confused", "determined", "scared", "talk_01", "talk_02", "talk_03", "talk_04"]
+	var sets := {"oliver": lead, "amelia": lead, "evelyn": lead, "henry": town, "rose": town, "elder_ashby": town, "townsman": town, "townswoman": town,
+		"arthur": some, "silas": some, "hale_mother": ["neutral", "smile", "talk_02", "sad"], "hale_daughter": ["neutral", "smile", "talk_02", "worried"]}
+	for who in sets:
+		var size := Vector2.ZERO
+		var whole := true
+		for face in sets[who]:
+			var path := "res://assets/portraits/%s/%s.png" % [who, face]
+			var picture: Texture2D = load(path) if ResourceLoader.exists(path) else null
+			if picture == null or picture.get_height() != 720 or (size != Vector2.ZERO and picture.get_size() != size):
+				whole = false
+				print("       ", path)
+			else:
+				size = picture.get_size()
+		check(whole, "%s: %d faces of one size, so the head stays put" % [who, sets[who].size()])
+	box.say("Amelia", ["Hello."])
+	check(figure.flip_h, "Amelia, on the right, is turned to face the talk")
+	box.advance()
+	box.say("Oliver", ["Hello."])
+	check(not figure.flip_h, "Oliver, on the left, is not")
+	box.advance()
+
 	print("")
 	if failures.is_empty():
 		print("ALL CHECKS PASSED")

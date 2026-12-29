@@ -30,7 +30,7 @@ func _initialize() -> void:
 	var house = await _open()
 	check(not house.settled and house.get_node("Sprite_0").texture == bare_picture, "the floor is bare")
 	check(not house.has_node("RadioProp"), "the radio is part of the bare picture, so there is no prop")
-	check(_bodies(house) == 1 and house.has_node("WalkMaskSolids"), "the bare floor's solids come from its walk mask")
+	check(_bodies(house) == 2 and house.has_node("WalkMaskSolids") and house.has_node("SceneLayerSolids"), "the bare floor's solids come from its walk mask and its cut-outs")
 	_close(house)
 
 	print("A house loaded after the Our New Home talk")
@@ -40,7 +40,7 @@ func _initialize() -> void:
 	house = await _open()
 	await _frames(3)
 	check(house.settled and house.get_node("Sprite_0").texture == settled_picture, "the furnished picture shows")
-	check(_bodies(house) == 1 and house.has_node("WalkMaskSolids"), "the settled floor's solids come from its walk mask")
+	check(_bodies(house) == 2 and house.has_node("WalkMaskSolids") and house.has_node("SceneLayerSolids"), "the settled floor's solids come from its walk mask and its cut-outs, once each")
 	check(_solid_at(house, Vector2(450, 850)), "the pouf is solid")
 	check(not _solid_at(house, Vector2(414, 818)), "the pouf's round edge leaves its corner walkable")
 	check(not house.has_node("RadioProp"), "the radio has moved upstairs, so the coffee table is bare")

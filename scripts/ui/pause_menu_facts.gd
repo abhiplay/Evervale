@@ -81,6 +81,12 @@ static func counter(text: String) -> String:
 	return "" if found == null else "(%s/%s)" % [found.get_string(1), found.get_string(2)]
 
 
+## The words without the count they begin with ("0 of 3 kinds picked. "), which the page shows beside the title.
+static func without_counter(text: String) -> String:
+	var rest := RegEx.create_from_string("^(\\(\\d+ of \\d+\\) |\\d+ of \\d+ [^.]*\\.( |$))").sub(text, "")
+	return rest if rest != "" else text
+
+
 ## The active mission's progress, for the steps reached so far only: {id, title, steps: [{title, done, current,
 ## description, counter}], done}. A step is one objective title (steps that share a title are one); the opening's untitled
 ## steps are left out. Steps not reached yet are neither named nor counted. Empty when no mission is on.
@@ -128,6 +134,15 @@ static func next_stops() -> Array:
 		if dest.has("name"):
 			names.append(str(dest.name))
 	return names
+
+
+## Whether the current objective's place is where the player is now.
+static func at_next_stop(scene_id: String) -> bool:
+	var step := MissionTracker.current_step()
+	for dest_id in step.get("destinations", [step.get("destination", "")]):
+		if (json(DESTINATIONS_FILE).get(str(dest_id), {}).get("reached_in", []) as Array).has(scene_id):
+			return true
+	return false
 
 
 ## The world-map place ids the current objective points to (for the map's marker).
@@ -413,6 +428,7 @@ const HOME_PICTURE := ["res://assets/environments/home_exterior.png", Rect2(0.3,
 const TOWN_PICTURE := ["res://assets/environments/town_front.webp", Rect2(0.18, 0.12, 0.66, 0.46)]
 const GARDEN_PICTURE := ["res://assets/environments/garden/community_garden.webp", Rect2(0.1, 0.1, 0.8, 0.7)]
 const FOREST_PICTURE := ["res://assets/environments/forest.webp", Rect2(0.1, 0.1, 0.8, 0.7)]
+const OBJECTIVE_PICTURE := "res://assets/ui/objectives/%s.webp"
 const SCENE_PICTURES := {
 	"exterior_home": HOME_PICTURE, "home_floor1": ["res://assets/environments/home_floor1.webp", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"bedroom_upstairs": ["res://assets/environments/bedroom_upstairs.webp", Rect2(0.1, 0.05, 0.8, 0.75)],
@@ -425,6 +441,16 @@ const PLACE_PICTURES := {
 	"home": HOME_PICTURE, "town_square": TOWN_PICTURE, "greenhouse": GARDEN_PICTURE, "forest": FOREST_PICTURE,
 	"cafe": SCENE_PICTURES["cafe"], "bookshop": SCENE_PICTURES["bookstore"],
 }
+
+
+## The photograph of the objective: the spot it is about (its step's "picture", taken by tools/shoot_objectives.gd), or where the
+## player is when the objective on show is not the missions' own. [path, crop].
+static func picture_of_objective(title: String, scene_id: String, state: Dictionary) -> Array:
+	var step := MissionTracker.current_step()
+	var path := OBJECTIVE_PICTURE % str(step.get("picture", ""))
+	if title != "" and str(step.get("title", "")) == title and ResourceLoader.exists(path):
+		return [path, Rect2(0, 0, 1, 1)]
+	return picture_here(scene_id, state)
 
 
 ## The picture of where the player is: the scene's own, else the map place's, else home. [path, crop].

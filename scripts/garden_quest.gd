@@ -17,6 +17,9 @@ const PLOT_RECT := Rect2(480, 560, 100, 60)
 const PLOT_SPOT := Vector2(530, 652)
 ## The plot sprite (204x139) is drawn at this scale, centred on PLOT_RECT.
 const PLOT_SCALE := 0.52
+const POUR := preload("res://assets/audio/garden/pour.wav")
+## How long the water is poured before he speaks again.
+const POUR_SECONDS := 1.9
 ## Seconds the freshly watered soil shows before the sprouts appear.
 const SPROUT_DELAY := 1.4
 ## The sockets: id, where the flower stands (foot point), the item it takes, the flower's name and its planted picture.
@@ -46,6 +49,9 @@ var _plot_node: Sprite2D
 var _socket_ground := {}
 var _flower_nodes := {}
 var _border_nodes: Array = []
+## The plot stays dry in the picture until the water is on it.
+var _still_dry := false
+var _pour := AudioStreamPlayer.new()
 
 
 ## The plot: dry soil, dark watered soil for a moment after watering, then the sprouts. `wet` is true from the watering on.
@@ -84,6 +90,9 @@ func _init(host: Node2D) -> void:
 
 
 func _ready() -> void:
+	_pour.stream = POUR
+	_pour.bus = &"Sound"
+	add_child(_pour)
 	_sync()
 
 
@@ -116,7 +125,7 @@ func _done_sockets() -> Array:
 ## Rebuilds what is shown when the saved state it depends on has changed.
 func _sync() -> void:
 	var world := _world()
-	var key := "%s|%s|%s|%s|%s|%s" % [_plot_available(), world.get("garden_plot_watered", false), _sockets_shown(), str(_done_sockets()), world.get("garden_decorated", false), _active()]
+	var key := "%s|%s|%s|%s|%s|%s|%s" % [_still_dry, _plot_available(), world.get("garden_plot_watered", false), _sockets_shown(), str(_done_sockets()), world.get("garden_decorated", false), _active()]
 	if key == _key:
 		return
 	_key = key
@@ -142,7 +151,7 @@ func _rebuild_sprites() -> void:
 	if not _active():
 		return
 	if _plot_available():
-		var wet: bool = _world().get("garden_plot_watered", false) == true
+		var wet: bool = _world().get("garden_plot_watered", false) == true and not _still_dry
 		var fresh := _plot_node == null
 		if fresh:
 			_plot_node = PlotSprite.new()
@@ -211,11 +220,21 @@ func interact_plot() -> void:
 	if _busy or not _plot_available() or _world().get("garden_plot_watered", false) == true:
 		return
 	_busy = true
+	_still_dry = true
 	_world()["garden_plot_watered"] = true
 	SaveSystem.save_game()
 	_sync()
 	await _host.scene_dialogue.say("Oliver", [
 		{"text": "Starter kit, one patch of bare soil. Here goes.", "emotion": "thinking"},
+	])
+	# The water is heard, the soil darkens, and then he looks at it.
+	_pour.play()
+	_still_dry = false
+	_sync()
+	_host.scripted = true
+	await get_tree().create_timer(POUR_SECONDS).timeout
+	_host.scripted = false
+	await _host.scene_dialogue.say("Oliver", [
 		{"text": "There. It already looks darker, and I think I see a little green coming through.", "emotion": "smile"},
 	])
 	MissionTracker.update()
@@ -252,6 +271,7 @@ func interact_socket(socket_id: String) -> void:
 	else:
 		SaveSystem.save_game()
 	_sync()
+	_pour.play()
 	await _host.scene_dialogue.say("Amelia", _comment(socket_id))
 	if finished:
 		# The finale runs exactly once, so this curiosity is said once.

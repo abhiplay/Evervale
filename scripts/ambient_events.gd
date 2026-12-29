@@ -237,10 +237,12 @@ func _show_coco(here: bool) -> void:
 	if here and _coco == null:
 		_coco = Sprite2D.new()
 		_coco.texture = load(COCO_ART % "east")
-		_coco.scale = Vector2.ONE * 0.52 * (scene.PLAYER_SCALE / 0.16)
-		_coco.offset = Vector2(0, -40)
+		_coco.scale = Vector2.ONE * 0.26 * (scene.PLAYER_SCALE / 0.16)
+		_coco.offset = Vector2(0, -80)
 		_coco.position = SPOTS.scent.pos + Vector2(-34, 2)
 		scene.add_figure(_coco)
+		_coco.add_to_group(DialogueStage.PETS)
+		_coco.set_meta("talk_id", "ambient_scent")
 	elif not here and _coco != null:
 		_coco.queue_free()
 		_coco = null
@@ -283,6 +285,7 @@ func act(action: String) -> String:
 		"light":
 			_once("distant_lantern_seen", "light")
 		"scent":
+			scene.scene_dialogue.stage.about = "ambient_scent" # Coco is seen close up
 			var parts: Array = BEATS["scent_" + scent()]
 			if not _flag("coco_scent_met"):
 				_mark("coco_scent_met")
@@ -300,6 +303,7 @@ func act(action: String) -> String:
 ## Coco at home: three small kindnesses, each once, and then what she has found. Petting her is always possible.
 func _coco_at_home() -> String:
 	var now := coco_now()
+	scene.scene_dialogue.stage.about = COCO
 	if now == "slip":
 		_grant("slip")
 		_say(BEATS.slip + [["Amelia", "\"%s\"" % Puzzle.definition(HINT_PUZZLE).hints[0]]])
@@ -346,9 +350,11 @@ func _heal() -> void:
 ## Speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
 func _say(parts: Array) -> void:
 	scene.scripted = true
+	scene.scene_dialogue.conversation(parts)
 	for part in parts:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false
+	scene.scene_dialogue.stage.about = ""
 
 
 # ---------------------------------------------------------------- drawing (placeholders)

@@ -2,7 +2,7 @@ extends Node
 ## The village noticeboard's rumours (EV-MQ-004 A Name from the Past, data/rumours.json). While the mission is on, the Town
 ## Square's noticeboard is offered as a rumour board: reading it shows every rumour with a small tag (fact, only a rumour, a
 ## tale), sets board_read and the world flag northern_trail_rumour (the lantern light and the cabin north of the old fence).
-## Outside the mission the board keeps its old two lines. This node also owns the cabin lead (cabin_lead_known), reached two
+## Outside the mission it shows the everyday notices. Either way the board itself is seen up close (NoticeboardView). This node also owns the cabin lead (cabin_lead_known), reached two
 ## ways, first wins, both idempotent: the elder told them (elder_cabin_told, set by her conversation in data/people.json), or
 ## the rumour read together with Rose's Hale talk (rose_hale_told and board_read), where Oliver puts it together himself.
 ## Added to the Town Square with one line:
@@ -49,8 +49,7 @@ func _dialogue_open() -> bool:
 	return host != null and host.get("scene_dialogue") != null and host.scene_dialogue.is_open
 
 
-## The noticeboard interactable is a rumour board (an "action" instead of lines) while the mission is on, and the plain
-## board again otherwise.
+## The noticeboard interactable is a rumour board while the mission is on, and the everyday board otherwise.
 func _sync_board() -> void:
 	var host := _host()
 	if host == null or host.get("interactables") == null:
@@ -58,12 +57,8 @@ func _sync_board() -> void:
 	for item in host.interactables:
 		if item.get("id", "") != BOARD_ID:
 			continue
-		if _active():
-			item["action"] = BOARD_ACTION
-			item["label"] = "Read the rumour board"
-		elif item.has("action"):
-			item.erase("action")
-			item["label"] = "Noticeboard"
+		item["action"] = BOARD_ACTION
+		item["label"] = "Read the rumour board" if _active() else "Noticeboard"
 
 
 ## The rumours as dialogue lines, each with its tag label in front.
@@ -75,12 +70,22 @@ func rumour_lines() -> Array:
 	return lines
 
 
+## The rumours as notices for the board.
+func rumour_notices() -> Array:
+	var labels: Dictionary = _data.get("tag_labels", {})
+	return _data.get("rumours", []).map(func(rumour): return {"text": rumour.text, "note": labels.get(rumour.tag, "")})
+
+
 ## Reads the board: shows the rumours, sets board_read and northern_trail_rumour (flags first), then the cabin lead if Rose's
 ## talk was already heard. Reading again shows the rumours again and changes nothing.
 func read() -> void:
-	if _busy or not _active():
+	if _busy:
 		return
 	_busy = true
+	if not _active():
+		await _host().scene_dialogue.read_board("everyday", _data.get("everyday", []))
+		_busy = false
+		return
 	var world: Dictionary = SaveSystem.state.world_state
 	var first: bool = not _flag("board_read")
 	world["board_read"] = true
@@ -88,7 +93,7 @@ func read() -> void:
 		world["northern_trail_rumour"] = true
 	var host := _host()
 	if host != null and host.get("scene_dialogue") != null:
-		await host.scene_dialogue.say("", rumour_lines())
+		await host.scene_dialogue.read_board("plain", rumour_notices())
 	if first:
 		SaveSystem.save_game()
 	MissionTracker.update()
@@ -121,6 +126,7 @@ func _grant_lead(oliver_line: bool) -> void:
 	SaveSystem.save_game()
 	var host := _host()
 	if oliver_line and host != null and host.get("scene_dialogue") != null:
+		host.scene_dialogue.story_moment()
 		await host.scene_dialogue.say("Oliver", _data.get("oliver_lead", []))
 	HudEvents.notification_requested.emit(LEAD_NOTICE)
 	MissionTracker.update()

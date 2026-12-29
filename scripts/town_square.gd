@@ -34,9 +34,7 @@ func _ready() -> void:
 	super()
 	# Henry's tip about the old shed (A Garden of Our Own): the "Map pin added" notice when he has told them.
 	add_child(load("res://scripts/henry_shed_pin.gd").new())
-	interactables.append({"id": "noticeboard", "pos": Vector2(565, 560), "label": "Noticeboard", "lines": [
-		"Lantern Festival is on next month. Volunteers are needed for the stalls.",
-		"A lost cat poster, a bake sale and an old photo of the river."]})
+	interactables.append({"id": "noticeboard", "pos": Vector2(565, 560), "label": "Noticeboard", "action": "noticeboard"})
 	# The Evervale Emporium (the grocery store) is on the right of the square. Its door is not built yet, so it says so.
 	interactables.append({"id": "emporium_door", "pos": Vector2(1312, 505), "label": "Evervale Emporium", "lines": [
 		"The Evervale Emporium is still being stocked. Its doors open soon."]})

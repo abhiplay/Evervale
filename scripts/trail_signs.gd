@@ -192,6 +192,7 @@ func use_cache() -> String:
 		# Flag first, then the dialogue and the reward.
 		world[FLAG_OPENED] = true
 		SaveSystem.save_game()
+		scene.scene_dialogue.story_moment()
 		scene.scene_dialogue.say("Oliver", raw.get("lines_solved", []) + raw.get("lines_take", []))
 		grant_reward()
 		MissionTracker.update()

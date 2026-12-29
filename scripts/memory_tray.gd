@@ -5,6 +5,9 @@ extends Node2D
 
 const Garden = preload("res://scripts/living_garden.gd")
 
+const TRAY_ART := preload("res://assets/environments/woodland/props/garden_tray.png")
+const TRAY_WIDE := 98.0
+
 const TRAY_ID := "cutting_tray"
 const ACTION := "tray:cutting"
 const LABEL := "Cutting tray"
@@ -84,19 +87,18 @@ func _say(lines: Array) -> void:
 	scene.scripted = false
 
 
-## A shallow wooden tray of soil with a young plant for each one still to raise (placeholder art).
+## A shallow wooden tray of soil with a young plant for each one still to raise.
 func _draw() -> void:
 	if not Garden.is_active() or not Garden.has_item(LIST):
 		return
 	draw_set_transform(ART)
-	Garden._blob(self, Vector2(0, 14), Vector2(52, 7), Color(0, 0, 0, 0.35), false)
-	Garden._shape(self, [Vector2(-42, -12), Vector2(42, -12), Vector2(48, 8), Vector2(-48, 8)], Garden.WOOD)
-	Garden._shape(self, [Vector2(-37, -9), Vector2(37, -9), Vector2(42, 4), Vector2(-42, 4)], Color(0.17, 0.11, 0.07))
-	Garden._shape(self, [Vector2(-48, 8), Vector2(48, 8), Vector2(48, 15), Vector2(-48, 15)], Garden.WOOD_LIGHT.darkened(0.2))
+	Garden._blob(self, Vector2(0, 14), Vector2(54, 7), Color(0, 0, 0, 0.35), false)
 	draw_set_transform(Vector2.ZERO)
+	var high := TRAY_WIDE * TRAY_ART.get_height() / TRAY_ART.get_width()
+	draw_texture_rect(TRAY_ART, Rect2(ART + Vector2(-TRAY_WIDE / 2.0, 17.0 - high), Vector2(TRAY_WIDE, high)), false)
 	var missing: Array = Garden.missing()
 	for i in Garden.PLANTS.size():
 		if Garden.PLANTS[i] in missing:
-			Garden.draw_plant(self, Garden.PLANTS[i], ART + Vector2((i - 2) * 16.0, 1), 0.55)
+			Garden.draw_plant(self, Garden.PLANTS[i], ART + Vector2((i - 2) * 16.0, -4), 0.55)
 	if is_on():
 		draw_arc(ART + Vector2(0, -4), 54.0, 0.0, TAU, 48, Garden.RING, 2.0, true)

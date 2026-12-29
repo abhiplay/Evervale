@@ -17,6 +17,10 @@ const SAYS := [
 	["Rose", "I know your face. I can't think from where... I will, though."],
 	["Amelia", "She's home."],
 ]
+## A standing lantern: this high on the picture, its foot on the spot, its glass this far above it.
+const LANTERN_ART := preload("res://assets/environments/woodland/props/lantern_lit.png")
+const LANTERN_HIGH := 58.0
+const GLASS := Vector2(0, -32)
 const NIGHT := Color(0.56, 0.53, 0.78)
 ## Lanterns on the pavement beside the four doors (the noticeboard stands before the left side of the café's).
 const LANTERNS := [Vector2(288, 482), Vector2(380, 482), Vector2(698, 482), Vector2(846, 486), Vector2(920, 486),
@@ -74,7 +78,7 @@ func _ready() -> void:
 	for spot in LANTERNS:
 		var glow := Sprite2D.new()
 		glow.texture = light
-		glow.position = spot + Vector2(0, -16)
+		glow.position = spot + GLASS
 		glow.use_parent_material = true
 		_lights.add_child(glow)
 
@@ -94,6 +98,7 @@ func _play() -> void:
 	if not SaveSystem.state.cutscenes_viewed.has("CS-016"):
 		SaveSystem.state.cutscenes_viewed.append("CS-016")
 	SaveSystem.save_game()
+	scene.scene_dialogue.conversation(SAYS)
 	for part in SAYS:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false
@@ -101,7 +106,7 @@ func _play() -> void:
 	MissionTracker.update()
 
 
-# ---------------------------------------------------------------- drawing (placeholders)
+# ---------------------------------------------------------------- drawing
 
 func _light() -> GradientTexture2D:
 	var light := GradientTexture2D.new()
@@ -117,8 +122,6 @@ func _light() -> GradientTexture2D:
 
 
 func _draw_lantern(on: Node2D) -> void:
-	on.draw_rect(Rect2(-9, -4, 18, 4), Color("#3a2a1c"))
-	on.draw_rect(Rect2(-7, -26, 14, 22), Color(1.7, 1.35, 0.7))
-	on.draw_rect(Rect2(-7, -26, 14, 22), Color("#3a2a1c"), false, 2.0)
-	on.draw_rect(Rect2(-9, -30, 18, 4), Color("#3a2a1c"))
-	on.draw_arc(Vector2(0, -31), 6.0, PI, TAU, 12, Color("#3a2a1c"), 2.0)
+	var wide := LANTERN_HIGH * LANTERN_ART.get_width() / LANTERN_ART.get_height()
+	# Made up for the night, which dims it like everything else.
+	on.draw_texture_rect(LANTERN_ART, Rect2(-wide / 2.0, 3.0 - LANTERN_HIGH, wide, LANTERN_HIGH), false, Color(1.5, 1.4, 1.15))

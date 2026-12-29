@@ -548,7 +548,7 @@ func _mid_game(menu, save, events, hud, stand_in) -> void:
 	print("No spoilers")
 	menu.open()
 	var everything := _all_words(menu)
-	for banned in ["Mara", "Witch", "the Hollow", "Hollow", "Unremembered", "Silas", "Evelyn Hale", "Gardening journal", "The Hale family in the garden", "Signs on the Trail", "Learn where Arthur's cabin was", "The flickering lamp", "Silas Lab", "Resources", "Music Volume"]:
+	for banned in ["Mara", "Witch", "the Hollow", "Hollow", "Unremembered", "Silas", "Evelyn Hale", "Gardening journal", "The Hale family in the garden", "Signs on the Trail", "Learn where Arthur's cabin was", "The flickering lamp", "Silas Lab", "Resources"]:
 		check(not everything.contains(banned), "nothing shows \"%s\"" % banned)
 	check(not everything.contains(" of 4 clues") and not everything.contains("clues to find") and not everything.contains("Step "), "no totals of things still to find")
 	var small: Array = []

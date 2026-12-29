@@ -49,6 +49,7 @@ func _do_action(action: String) -> void:
 		words = [item.talk_again[turn % item.talk_again.size()]]
 		world["walter_turn"] = turn + 1
 	scripted = true
+	scene_dialogue.conversation(words.map(func(line): return [line.speaker]))
 	for line in words:
 		await scene_dialogue.say(line.speaker, [line])
 	scripted = false

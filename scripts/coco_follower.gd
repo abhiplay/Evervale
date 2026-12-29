@@ -5,20 +5,21 @@ extends Node
 ##
 ## She never steers through the scene: she walks along Oliver's own recent trail (the positions he has walked), a little behind
 ## him (LAG pixels of path), so she stays on ground he could stand on. She is a figure in the depth-sorted group (add_figure).
-## Walk frames: assets/characters/coco_walk/coco_walk_<south|east|north|west>_<0|1>.png, about 6 frames a second while moving,
+## Drawn like Charlie (tools/cut_cat.gd). Walk frames: assets/characters/coco_walk/coco_walk_<south|east|north|west>_<0..3>.png, four steps, 8 a second while moving,
 ## her standing pose when still. The mud event can make her stop and sniff (sniff()) for a few seconds; it works without her.
 
 const FRAMES_PATH := "res://assets/characters/coco_walk/coco_walk_%s_%d.png"
 ## Standing pose per direction (her own art, not a walk frame); falls back to walk frame 0 if a file is missing.
 const IDLE_PATH := "res://assets/characters/coco_walk/coco_idle_%s.png"
 const DIRS := ["south", "east", "north", "west"]
-const FPS := 6.0
+const STEPS := 4
+const FPS := 8.0
 const LAG := 52.0
 const MAX_SPEED := 250.0
 const CATCH_UP := 7.0
-## Scale of the 128 px canvas, and where the cat's body sits above her foot point (canvas pixels, before the scale).
-const SPRITE_SCALE := 0.52
-const SPRITE_OFFSET := Vector2(0, -40)
+## Scale of the 256 px canvas, and where the cat's body sits above her foot point (canvas pixels, before the scale).
+const SPRITE_SCALE := 0.26
+const SPRITE_OFFSET := Vector2(0, -80)
 ## A jump of Oliver bigger than this in one frame (a teleport) restarts the trail there.
 const JUMP := 160.0
 const STEP := 3.0
@@ -57,7 +58,7 @@ func _ready() -> void:
 	if _host == null or not quest_on() or _host.get("player") == null:
 		return
 	for dir in DIRS:
-		for i in 2:
+		for i in STEPS:
 			var texture = load(FRAMES_PATH % [dir, i])
 			if texture == null:
 				return # the art cannot load: no follower, nothing else changes
@@ -197,5 +198,5 @@ func _apply() -> void:
 	if not moving and _textures.has(_facing + "idle"):
 		_sprite.texture = _textures[_facing + "idle"]
 		return
-	var frame := int(_anim) % 2 if moving else 0
+	var frame := int(_anim) % STEPS if moving else 0
 	_sprite.texture = _textures[_facing + str(frame)]

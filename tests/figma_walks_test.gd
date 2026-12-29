@@ -67,12 +67,12 @@ func _initialize() -> void:
 
 	for who: String in ["townsman", "townswoman"]:
 		var p: Texture2D = load("res://assets/portraits/%s/neutral.png" % who)
-		check(p != null and p.get_size() == Vector2(384, 497), "%s neutral portrait is 384x497" % who)
+		check(p != null and p.get_height() == 720, "%s neutral portrait is 720 tall" % who)
 		var pi := p.get_image()
 		pi.convert(Image.FORMAT_RGBA8)
 		check(_corners_clear(pi), "%s portrait has a transparent background" % who)
 	var g: Texture2D = load("res://assets/portraits/townsman/gesture.png")
-	check(g != null and g.get_size() == Vector2(384, 497), "townsman gesture portrait is 384x497")
+	check(g != null and g.get_size() == (load("res://assets/portraits/townsman/neutral.png") as Texture2D).get_size(), "townsman gesture portrait is as big as the neutral one")
 	check(SceneDialogue.PORTRAITS.get("Townsman", "") == "res://assets/portraits/townsman/", "PORTRAITS maps Townsman")
 	check(SceneDialogue.PORTRAITS.get("Townswoman", "") == "res://assets/portraits/townswoman/", "PORTRAITS maps Townswoman")
 	for who in ["Townsman", "Townswoman"]:

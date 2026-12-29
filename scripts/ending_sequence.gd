@@ -89,14 +89,15 @@ func _add_amelia_and_coco() -> void:
 	scene.add_figure(amelia)
 	var coco := Sprite2D.new()
 	coco.texture = load("res://assets/characters/coco_walk/coco_idle_south.png")
-	coco.scale = Vector2.ONE * 0.52 * (scene.PLAYER_SCALE / 0.16)
-	coco.offset = Vector2(0, -40)
+	coco.scale = Vector2.ONE * 0.26 * (scene.PLAYER_SCALE / 0.16)
+	coco.offset = Vector2(0, -80)
 	coco.position = COCO_SITS
 	scene.add_figure(coco)
 
 
 func _play() -> void:
 	await get_tree().create_timer(1.2).timeout
+	scene.scene_dialogue.story_moment()
 	await scene.scene_dialogue.say("", EVENING)
 	# The talk covers the picture, so the shape is seen between two talks. The stage of the talk stays up in a scripted scene
 	# unless it is changing (SceneDialogue._follow_stage); Oliver stays where he is either way.
@@ -109,6 +110,7 @@ func _play() -> void:
 	sight.tween_property(shape, "modulate:a", 0.0, SHAPE_FADES)
 	await sight.finished
 	scene.transitioning = false
+	scene.scene_dialogue.story_moment()
 	await scene.scene_dialogue.say("", SHAPE)
 	await scene.scene_dialogue.say("", LAST)
 	_finish()

@@ -10,6 +10,9 @@ extends "res://scripts/exterior_home.gd"
 ##
 ## The floor's collision comes from its walk mask (WalkMask): the bare floor's, then the settled floor's.
 
+const SceneLayers = preload("res://scripts/scene_layers.gd")
+## The furnished picture's own layers in data/scene_layers.json.
+const SETTLED_LAYERS := "HomeFloor1_settled"
 const SETTLED_PICTURE := "res://assets/environments/home_floor1.webp"
 const BARE_MASK := "res://data/walkmasks/home_floor1_bare.png"
 const SETTLED_MASK := "res://data/walkmasks/home_floor1_settled.png"
@@ -44,6 +47,7 @@ func _ready() -> void:
 		settle()
 	else:
 		WalkMask.apply(self, BARE_MASK)
+		SceneLayers.apply(self)
 
 
 ## True once the house should be shown settled: the "Our New Home" talk (CS-003) has been played.
@@ -75,6 +79,7 @@ func settle() -> void:
 		if child is Sprite2D and child.texture == bare:
 			child.texture = furnished
 	WalkMask.apply(self, SETTLED_MASK)
+	SceneLayers.apply(self, SETTLED_LAYERS)
 	# The way-finding grid was made for the bare floor's solids.
 	click_walker.invalidate()
 	for rect in settled_solids():
