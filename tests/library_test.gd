@@ -4,7 +4,7 @@ extends SceneTree
 ## every arrival point of its room; walking through each door lands at the matching arrival point; the gold gate to the
 ## Restricted Section stays shut (and says so) until its flag is set, then shows the open picture and lets her through;
 ## the town map's Library leads into Reception; and the furniture is drawn with her. Frame limits only.
-## Run: Godot --headless --path . -s res://tests/library_test.gd
+## Run: Godot --headless --path . -s res://tests/library_test.gd [-- <room id>,<room id>,gate]   (only those rooms, to check several at once)
 
 const DATA := "res://data/library.json"
 
@@ -44,8 +44,10 @@ func _initialize() -> void:
 				var r: Array = exit.rect
 				check(not Rect2(r[0], r[1], r[2], r[3]).grow(10).has_point(Vector2(p[0], p[1])), "%s: arriving at %s is clear of the door to %s" % [room_id, spawn_name, target_id])
 
+	var only := OS.get_cmdline_user_args()[0].split(",") if not OS.get_cmdline_user_args().is_empty() else PackedStringArray()
+	var rooms: Array = data.rooms.keys().filter(func(id): return only.is_empty() or id in only)
 	print("Walking in each room")
-	for room_id in data.rooms:
+	for room_id in rooms:
 		var room: Dictionary = data.rooms[room_id]
 		var scene = await _open("res://scenes/%s.tscn" % _scene_name(room_id))
 		check(scene.has_node("WalkMaskSolids"), "%s: its collision comes from its walk mask" % room_id)
@@ -67,7 +69,7 @@ func _initialize() -> void:
 		_close(scene)
 
 	print("Walking into each door from each arrival point")
-	for room_id in data.rooms:
+	for room_id in rooms:
 		var room: Dictionary = data.rooms[room_id]
 		for spawn_name in room.spawns:
 			for exit in room.exits:
@@ -85,7 +87,7 @@ func _initialize() -> void:
 					_close(walked_in)
 
 	print("Through each door")
-	for room_id in data.rooms:
+	for room_id in rooms:
 		var room: Dictionary = data.rooms[room_id]
 		for exit in room.exits:
 			if exit.has("requires"):
@@ -104,6 +106,18 @@ func _initialize() -> void:
 			if arrived != null:
 				_close(arrived)
 
+	if only.is_empty() or "gate" in only:
+		await _gate()
+
+	print("")
+	if failures.is_empty():
+		print("ALL CHECKS PASSED")
+	else:
+		print("%d CHECK(S) FAILED" % failures.size())
+	quit(0 if failures.is_empty() else 1)
+
+
+func _gate() -> void:
 	print("The Restricted Section's gate")
 	_fresh()
 	var wing = await _open("res://scenes/LibraryRightWing.tscn")
@@ -113,10 +127,10 @@ func _initialize() -> void:
 		if item.id == "restricted_gate":
 			gate_note = true
 	check(gate_note, "the locked gate can be looked at")
-	wing.player.position = Vector2(615, 330)
+	wing.player.position = Vector2(805, 180)
 	await _frames(20)
 	check(current_scene == wing and not wing.transitioning, "walking at the shut gate goes nowhere")
-	check(wing.player.position.y > 390, "the shut gate is solid")
+	check(wing.player.position.y > 235, "the shut gate is solid")
 	_close(wing)
 	save.state.world_state["library_restricted_open"] = true
 	wing = await _open("res://scenes/LibraryRightWing.tscn")
@@ -126,18 +140,11 @@ func _initialize() -> void:
 		if item.id == "restricted_gate":
 			still_note = true
 	check(not still_note, "and the locked note is gone")
-	wing.click_walker.go_to(Vector2(615, 330))
+	wing.click_walker.go_to(Vector2(805, 180))
 	var inside = await _arrival(wing, 1200)
 	check(inside != null and inside.get("SCENE_ID") == "library_restricted", "and she can walk through into the Restricted Section")
 	if inside != null:
 		_close(inside)
-
-	print("")
-	if failures.is_empty():
-		print("ALL CHECKS PASSED")
-	else:
-		print("%d CHECK(S) FAILED" % failures.size())
-	quit(0 if failures.is_empty() else 1)
 
 
 func _scene_name(room_id: String) -> String:

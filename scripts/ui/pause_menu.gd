@@ -117,6 +117,8 @@ var _subtitle: Label
 var _content_tween: Tween
 var _fade_tween: Tween
 var _status := ""
+## The slot a question on the Game Management pages is about (0: the autosave).
+var asked_slot := 0
 var _objective_signalled := false
 var _volume_labels := {}
 ## Where the settings are kept, and whether they are kept at all: only a run of the game on the real save keeps them. A test
@@ -207,14 +209,15 @@ func close() -> void:
 	closed.emit()
 
 
-## Esc: cancels a question first, then goes from a section back to the root, then resumes the game.
+## Esc, or a right click: cancels a question first, then goes from a section back to the root, then resumes the game.
 func go_back() -> void:
 	HudEvents.menu_sound.emit("back")
+	var asked_by := "%s_button_%d" % ["load" if confirming == "load" else "save", asked_slot]
 	if confirming != "":
 		confirming = ""
 		_rebuild_right()
 		# The question is gone: the keyboard goes back to the button that asked it.
-		var origin := _right.find_child("load_button", true, false)
+		var origin := _right.find_child(asked_by, true, false)
 		if origin != null:
 			_focus_later.bind(origin).call_deferred()
 	elif screen != "root":
@@ -223,6 +226,13 @@ func go_back() -> void:
 		_focus_later.bind(nav[came_from]).call_deferred()
 	else:
 		close()
+
+
+## A right click is Esc for the mouse. It is taken here, before the buttons and pages of the menu, so it works anywhere on it.
+func _input(event: InputEvent) -> void:
+	if is_open and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		get_viewport().set_input_as_handled()
+		go_back()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -606,8 +616,9 @@ func _action(parent: Control, text: String, callback: Callable, disabled := fals
 
 # --- Actions ----------------------------------------------------------------------------------------------------------
 
-func _ask(question: String) -> void:
+func _ask(question: String, slot := 0) -> void:
 	confirming = question
+	asked_slot = slot
 	_rebuild_right()
 	var cancel := _right.find_child("cancel_button", true, false)
 	if cancel != null:
@@ -626,7 +637,7 @@ func _confirmed() -> void:
 	confirming = ""
 	match asked:
 		"load":
-			if SaveSystem.load_game():
+			if SaveSystem.load_slot(asked_slot):
 				SaveSystem.state.pending_spawn = ""
 				HudEvents.inventory_changed.emit()
 				close()
@@ -634,6 +645,8 @@ func _confirmed() -> void:
 			else:
 				_status = "There is no save to load."
 				_rebuild_right()
+		"replace":
+			_write_slot(asked_slot)
 		"menu":
 			SaveSystem.save_game()
 			close()
@@ -642,14 +655,22 @@ func _confirmed() -> void:
 			quit_action.call()
 
 
-func _save_game() -> void:
-	if SaveSystem.save_game():
+## Save on a slot: an empty one is saved into at once, one that holds a game asks first.
+func _save_game(slot: int) -> void:
+	if SaveSystem.read_slot(slot).is_empty():
+		_write_slot(slot)
+	else:
+		_ask("replace", slot)
+
+
+func _write_slot(slot: int) -> void:
+	if SaveSystem.save_slot(slot):
 		HudEvents.menu_sound.emit("save")
-		_status = "Game saved at %s." % More.Facts.date_and_time(More.Facts.saved_at())[1]
+		_status = "Saved in slot %d at %s." % [slot, More.Facts.date_and_time(More.Facts.saved_at(slot))[1]]
 	else:
 		_status = "The game could not be saved."
 	_rebuild_right()
-	var again := _right.find_child("save_button", true, false)
+	var again := _right.find_child("save_button_%d" % slot, true, false)
 	if again != null:
 		_focus_later.bind(again).call_deferred()
 

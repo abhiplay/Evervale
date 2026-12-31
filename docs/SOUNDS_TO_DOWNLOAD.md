@@ -1,5 +1,7 @@
 # Sounds to download
 
+**Not needed any more (31 December 2026):** the game now has free recordings from Wikimedia Commons ([SOUND_SOURCES.md](SOUND_SOURCES.md)). This list is kept in case one should be swapped for a better one.
+
 Real recordings from [BigSoundBank](https://bigsoundbank.com), by Joseph Sardin. They are free to use and share, also in a game that is sold (CC0). Each page was checked on 29 December 2026 and says "Free and Royalty Free".
 
 The site asks that a person downloads them, not an AI assistant:

@@ -31,7 +31,7 @@ func _initialize() -> void:
 	var elder: Dictionary = {}
 	var all_text := ""
 	for person in data.people:
-		if person.id == "elder_ashby":
+		if person.id == "elder_ashby" and person.scene == "town_square": # she is also at the gathering of S13
 			elder = person
 		if person.has("lines_when") or person.id == "elder_ashby":
 			all_text += JSON.stringify(person.get("lines", [])) + JSON.stringify(person.get("lines_when", []))
@@ -72,7 +72,7 @@ func _initialize() -> void:
 	for item in town.interactables:
 		spots[item.id] = item.pos
 	var rose_click: Dictionary = town.click_target(spots.rose_west + Vector2(0, -80))
-	check(rose_click.interact and rose_click.pos == spots.rose_west, "a click on Rose's upper body targets Rose, not the Emporium door")
+	check(rose_click.interact and rose_click.pos == spots.rose_west, "a click on Rose's upper body targets Rose, not the Emporium behind her")
 	var elder_click: Dictionary = town.click_target(spots.elder_ashby + Vector2(0, -120))
 	check(elder_click.interact and elder_click.pos == spots.elder_ashby, "a click on the elder's head targets the elder")
 	var door_click: Dictionary = town.click_target(Vector2(651, 478))

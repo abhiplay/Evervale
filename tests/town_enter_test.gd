@@ -20,7 +20,7 @@ func _initialize() -> void:
 	print("Clicking the Town Square and its shops")
 	var map = await _open("home")
 	var town: Dictionary = map.zone_by_id("town_square")
-	check(map.click_at(Vector2(700, 640)) == "ignored" and map.click_at(Vector2(650, 530)) == "ignored", "a click on the plaza or on a shop does nothing: the Town Square is entered at its gate")
+	check(map.click_at(Vector2(760, 470)) == "ignored" and map.click_at(Vector2(755, 400)) == "ignored", "a click on the plaza or on a shop does nothing: the Town Square is entered at its gate")
 	check(map.walk_to_place(town) == "walking", "walking to the Town Square goes to its gate")
 	var frames := 0
 	while map.is_walking() and frames < 3000:

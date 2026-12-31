@@ -4,6 +4,8 @@ extends Control
 ## when something can be done, and fades in and out.
 
 const SIZE := Vector2(340, 52)
+## Room in the bar beside the words: its ornate ends, the keycap and the gap.
+const BESIDE_WORDS := 176.0
 
 @export var prompt_text := "":
 	set(value):
@@ -22,7 +24,9 @@ var _tween: Tween
 func _ready() -> void:
 	custom_minimum_size = SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame := UiKit.picture(UiKit.texture(UiAssets.FRAME_WIDE))
+	var frame := Control.new()
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.draw.connect(_draw_frame.bind(frame, UiKit.texture(UiAssets.FRAME_WIDE)))
 	add_child(UiKit.fill(frame))
 	var content := Control.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -53,7 +57,27 @@ func _apply() -> void:
 	_label.text = prompt_text
 	# A long prompt takes a smaller word size, so it stays inside the bar.
 	_label.add_theme_font_size_override("font_size", 24 if prompt_text.length() <= 14 else 18)
+	# And one too long for that gets a longer bar.
+	if prompt_text != "":
+		var words := _label.get_theme_font("font").get_string_size(prompt_text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label.get_theme_font_size("font_size")).x
+		custom_minimum_size = Vector2(maxf(SIZE.x, ceilf(words) + BESIDE_WORDS), SIZE.y)
 	_fade(prompt_text != "")
+
+
+## The bar as painted at its usual length; a longer one is stretched in the plain part between the two ends only.
+func _draw_frame(frame: Control, art: Texture2D) -> void:
+	if art == null:
+		return
+	var whole := art.get_size()
+	var k := minf(SIZE.x / whole.x, SIZE.y / whole.y)
+	var end := whole.x * 0.3
+	var wide := end * k
+	var high := whole.y * k
+	var long := whole.x * k + frame.size.x - SIZE.x
+	var at := (frame.size - Vector2(long, high)) / 2.0
+	frame.draw_texture_rect_region(art, Rect2(at, Vector2(wide, high)), Rect2(0, 0, end, whole.y))
+	frame.draw_texture_rect_region(art, Rect2(at + Vector2(wide, 0), Vector2(long - wide * 2.0, high)), Rect2(end, 0, whole.x - end * 2.0, whole.y))
+	frame.draw_texture_rect_region(art, Rect2(at + Vector2(long - wide, 0), Vector2(wide, high)), Rect2(whole.x - end, 0, end, whole.y))
 
 
 func _fade(show_it: bool) -> void:

@@ -140,7 +140,23 @@ func _initialize() -> void:
 	house.player.position = Vector2(1100, 760)
 	stage._host = house
 	check(stage._zone("home_floor1") == "kitchen", "standing in the kitchen, the zone is the kitchen")
-	check(stage._painting() == null, "with no painting listed yet, the room's own picture is used")
+	check(_file(stage._painting()) == "home_kitchen", "and the kitchen's painting is behind the talk")
+	house.player.position = Vector2(700, 420)
+	check(_file(stage._painting()) == "home_living_room", "elsewhere downstairs it is the living room's")
+	save.state.cutscenes_viewed = []
+	check(_file(stage._painting()) == "home_living_room_empty", "before the furniture is there, it is the empty room")
+	house.player.position = Vector2(1100, 760)
+	check(_file(stage._painting()) == "home_kitchen_empty", "and in the kitchen the empty kitchen")
+	save.state.cutscenes_viewed = ["CS-003"]
+
+	print("Every painting in the list")
+	var listed: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogue_backdrops.json")).backdrops
+	var odd: Array = []
+	for entry in listed:
+		var painting: Texture2D = load(entry.image) if ResourceLoader.exists(entry.image) else null
+		if painting == null or absf(painting.get_width() / float(painting.get_height()) - 16.0 / 9.0) > 0.02:
+			odd.append(entry.image)
+	check(listed.size() > 40 and odd.is_empty(), "is there, and as wide as the screen %s" % [odd])
 
 	print("")
 	if failures.is_empty():
@@ -148,6 +164,11 @@ func _initialize() -> void:
 	else:
 		print("%d CHECK(S) FAILED" % failures.size())
 	quit(0 if failures.is_empty() else 1)
+
+
+## A painting's file name without its ending, or "".
+func _file(painting: Texture2D) -> String:
+	return painting.resource_path.get_file().get_basename() if painting != null else ""
 
 
 func _frames(n: int) -> void:

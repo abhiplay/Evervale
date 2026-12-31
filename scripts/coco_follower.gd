@@ -68,6 +68,7 @@ func _ready() -> void:
 			_textures[dir + "idle"] = idle
 	_sprite = Sprite2D.new()
 	_sprite.name = "Coco"
+	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_sprite.texture = _textures["south0"]
 	_sprite.scale = Vector2.ONE * SPRITE_SCALE * (_host.PLAYER_SCALE / 0.16)
 	_sprite.offset = SPRITE_OFFSET

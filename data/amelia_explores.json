@@ -1,0 +1,10 @@
+{
+  "_note": "Amelia's own look around the new house, from the moment Evelyn leaves until the 'Our New Home' talk (scripts/amelia_explores.gd). Each spot is [x, y, look x, look y]: where her feet are, in the picture's pixels, and the way she looks there. She leaves the glowing circle for Oliver to find. She comes to him only for the finds of data/home_events.json that have a 'reply'. Upstairs she is only there once he has found something, and comes up by 'enters'.",
+  "home_floor1": {"spots": [
+    [310, 480, 0, -1], [200, 640, -1, 0], [720, 205, 0, -1], [765, 400, 1, -1], [500, 810, 0, -1], [380, 640, 1, 1],
+    [1100, 860, 0, 1], [1000, 745, -1, 0], [1285, 735, 1, 0], [960, 585, 1, -1], [600, 915, 0, 1]
+  ]},
+  "bedroom_upstairs": {"enters": [300, 860], "spots": [
+    [720, 350, 0, -1], [240, 500, -1, 0], [1215, 600, 1, 0], [900, 850, 0, 1], [520, 360, 0, -1]
+  ]}
+}

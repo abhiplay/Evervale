@@ -48,8 +48,11 @@ static func walk_together(host: Node2D, moves: Array, seconds: float) -> void:
 		elapsed += delta
 		if not pending or elapsed >= limit:
 			break
-		await host.get_tree().process_frame
-		if not is_instance_valid(host):
+		var tree := host.get_tree()
+		await tree.process_frame
+		while tree.paused: # they stand still with the game (the opening film plays over the scene)
+			await tree.process_frame
+		if not is_instance_valid(host) or not host.is_inside_tree():
 			# The scene is gone, and whoever waits for this walk must not go on either (a talk would save its done flag). Waiting on a
 			# node that is freed before it is ever ready ends the walk and everything waiting for it, quietly.
 			var gone := Node.new()

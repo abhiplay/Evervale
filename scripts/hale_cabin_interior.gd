@@ -1,7 +1,7 @@
 extends "res://scripts/exterior_home.gd"
 ## Inside the Hale cabin (EV-MQ-006 The Cabin on the Map, 007 Five Moments, 008 What Silas Hid; docs/FULL_GAME_BUILD_PLAN.md
-## section 5). One painted room with four places to use: the table, the wall clock, the chest under the window (the story's
-## "cabinet") and the mantel. What each one does follows the story, from the missions and the flags, never from the objective on
+## section 5). One painted room with four places to use: the table, the wall clock, the cabinet under the window
+## and the mantel. What each one does follows the story, from the missions and the flags, never from the objective on
 ## show, because the player may use them in any order. The clock and the photographs on the mantel are drawn in code.
 ##
 ## Every one-off writes its flag in memory together with what it gives, and saves after that; _heal() gives again anything a save
@@ -22,7 +22,7 @@ const NOTEBOOK := "silas_notebook"
 const SPOTS := {
 	"cabin_table": {"pos": Vector2(760, 625), "art": Rect2(662, 430, 190, 175), "ring": Vector2(757, 482), "action": "cabin:study"},
 	"cabin_clock": {"pos": Vector2(728, 345), "art": Rect2(700, 192, 56, 60), "ring": Vector2(728, 222), "action": "cabin:clock"},
-	"cabin_chest": {"pos": Vector2(853, 365), "art": Rect2(812, 272, 82, 70), "ring": Vector2(853, 318), "action": "cabin:chest"},
+	"cabin_chest": {"pos": Vector2(853, 365), "art": Rect2(809, 251, 88, 96), "ring": Vector2(853, 302), "action": "cabin:chest"},
 	"cabin_mantel": {"pos": Vector2(395, 390), "art": Rect2(300, 180, 186, 186), "ring": Vector2(433, 219), "action": "cabin:mantel"},
 }
 const WINDOW_TRIGGER := Vector2(835, 360)
@@ -72,6 +72,12 @@ const WOOD_DARK := Color("#2c170a")
 const CLOCK_ART := preload("res://assets/cabin/props/wall_clock.png")
 const SMALL_FRAME_ART := preload("res://assets/cabin/props/frame_small.png")
 const SHED_FRAME_ART := preload("res://assets/cabin/props/frame_square.png")
+const CABINET_ART := preload("res://assets/cabin/props/cabinet.png")
+## The cabinet stands where the picture has a chest, and hides it. The lantern is painted on the mantel: once Oliver has taken it, a piece of the
+## chimney beside it covers the place.
+const CABINET := Rect2(809, 251, 88, 96)
+const LANTERN_GONE := Rect2(330, 180, 31, 64)
+const CHIMNEY_BESIDE := Vector2(366, 150)
 const CLOCK_CENTRE := Vector2(728, 222)
 const CLOCK_RADIUS := 21.0
 ## The four small frames on the mantel (EV-PH-02..05), and the bigger one over the frame painted in the picture: empty until the
@@ -420,7 +426,7 @@ func _go_to(scene_path: String, spawn: String) -> void:
 	super(scene_path, spawn)
 
 
-# ---------------------------------------------------------------- drawing (placeholders, over the picture and under Oliver)
+# ---------------------------------------------------------------- drawing (over the picture and under Oliver)
 
 func _update_drawing() -> void:
 	_rings.clear()
@@ -429,13 +435,16 @@ func _update_drawing() -> void:
 			_rings.append(SPOTS[id].ring)
 	if _flag("cabin_photos_taken") and not _flag("cabin_reflection_seen"):
 		_rings.append(WINDOW_RING)
-	var now := "%s %s" % [_rings, _solved_seen]
+	var now := "%s %s %s" % [_rings, _solved_seen, _flag("cabin_lantern_taken")]
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
 
 
 func _draw() -> void:
+	draw_texture_rect(CABINET_ART, CABINET, false)
+	if _flag("cabin_lantern_taken"):
+		draw_texture_rect_region(load(PICTURE_PATH), LANTERN_GONE, Rect2(CHIMNEY_BESIDE, LANTERN_GONE.size))
 	_draw_clock()
 	for i in SMALL_FRAMES.size():
 		_draw_frame(SMALL_FRAMES[i], PHOTOS[i], 2.5, SMALL_FRAME_ART)

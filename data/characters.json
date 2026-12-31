@@ -19,6 +19,7 @@
     {"id": "eleanor_finch", "name": "Eleanor Finch", "playable": false, "home": null, "role": "Elderly resident; retired", "presence": "in_person", "missions": []},
     {"id": "samuel_carter", "name": "Samuel Carter", "playable": false, "home": null, "role": "Farmer; 73", "presence": "in_person", "missions": []},
     {"id": "clara_westwood", "name": "Clara Westwood", "playable": false, "home": null, "role": "Temple caretaker", "presence": "in_person", "missions": []},
-    {"id": "daniel_foster", "name": "Daniel Foster", "playable": false, "home": null, "role": "Photographer; 31", "presence": "in_person", "missions": []}
+    {"id": "daniel_foster", "name": "Daniel Foster", "playable": false, "home": null, "role": "Photographer; 31", "presence": "in_person", "missions": []},
+    {"id": "elder_ashby", "name": "Elder Ashby", "playable": false, "home": null, "role": "Village elder", "presence": "in_person", "missions": []}
   ]
 }

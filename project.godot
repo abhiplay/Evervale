@@ -11,6 +11,9 @@ config_version=5
 [application]
 
 config/name="Evervale"
+boot_splash/bg_color=Color(0.0588, 0.051, 0.0706, 1)
+boot_splash/image="res://assets/ui/boot_picture.png"
+config/icon="res://assets/ui/icon.png"
 run/main_scene="res://scenes/StartScreen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -21,6 +24,7 @@ SaveSystem="*res://scripts/save_system.gd"
 HudEvents="*res://scripts/ui/hud_events.gd"
 Music="*res://scripts/music.gd"
 MenuSounds="*res://scripts/ui/menu_sounds.gd"
+SceneSounds="*res://scripts/scene_sounds.gd"
 Hud="*res://scenes/ui/hud/MainHUD.tscn"
 
 [display]

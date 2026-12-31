@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks the menu sounds (scripts/ui/menu_sounds.gd) with real keys: the pause menu opens and closes with a page, its buttons tap,
-## moving the choice is softer, sliders tick, Esc in a section goes back, a save rings; the title menu has them too.
+## a thing picked up is heard (but not one put back while a scene opens), moving the choice is softer, sliders tick, Esc in a section goes back, a save rings; the title menu has them too.
 ## Run: Godot --headless --path . -s res://tests/menu_sounds_test.gd
 
 var failures := 0
@@ -25,9 +25,24 @@ func _initialize() -> void:
 		check(player.stream != null and player.bus == &"Sound" and player.stream.get_length() < 1.5, "%s is there (%.2f s), on the sound volume" % [id, player.stream.get_length()])
 	check(sounds.process_mode == Node.PROCESS_MODE_ALWAYS, "they are heard while the game is paused")
 
-	print("The pause menu")
+	print("Picking things up")
 	change_scene_to_file("res://scenes/ExteriorHome.tscn")
+	while current_scene == null:
+		await process_frame
+	var heard: int = sounds.count
+	save.add_item("watering_can")
+	await _wait(0.3)
+	check(sounds.count == heard, "a thing put back while the scene opens is silent")
 	await _wait(0.5)
+	save.add_item("watering_can")
+	save.add_item("watering_can")
+	await _wait(0.3)
+	check(sounds.last == "pickup" and sounds.count == heard + 1, "things picked up together are heard once")
+	save.remove_item("watering_can")
+	await _wait(0.3)
+	check(sounds.count == heard + 1, "giving something away is silent")
+
+	print("The pause menu")
 	var menu = root.get_node("/root/Hud").pause_menu
 	var before: int = sounds.count
 	await _wait(0.3)
@@ -48,7 +63,7 @@ func _initialize() -> void:
 	menu.open()
 	await _wait(0.3)
 	before = sounds.count
-	menu._save_game()
+	menu._write_slot(1)
 	await _wait(0.3)
 	check(sounds.last == "save" and sounds.count == before + 1, "a save rings")
 	menu.close()

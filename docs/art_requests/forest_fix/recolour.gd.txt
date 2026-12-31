@@ -1,0 +1,42 @@
+extends SceneTree
+# args: W [apply]. Without apply: a before/after sheet only.
+const D="res://assets/environments/woodland/"
+const L="res://assets/environments/layers/"
+func band(h,a,b,soft): return clampf(minf((h-(a-soft))/soft,((b+soft)-h)/soft),0,1) # h in degrees
+func grass(c): # yellow-green moss to the forest's softer green
+	var w=band(c.h*360,46,92,10)*smoothstep(0.35,0.7,c.s)
+	return Color.from_hsv(c.h+w*5/360.0,c.s*(1-0.19*w),c.v*(1-0.02*w),c.a)
+func water(c): # bright teal to the streams' grey-blue
+	var w=band(c.h*360,152,215,14)*smoothstep(0.10,0.28,c.s)
+	return Color.from_hsv(c.h+w*(197/360.0-c.h)*0.6,c.s*(1-0.50*w),c.v*(1+0.04*w),c.a)
+func rocks(c): # yellow pile to grey mossy stone
+	var w=band(c.h*360,18,75,12)
+	return Color.from_hsv(c.h+w*8/360.0,c.s*(1-0.32*w),c.v*(1-0.08*w),c.a)
+func files(dir): 
+	var o=[]
+	for f in DirAccess.get_files_at(dir): if f.ends_with(".png"): o.append(dir+f)
+	return o
+func _load(p): var i=Image.load_from_file(ProjectSettings.globalize_path(p)); i.convert(Image.FORMAT_RGBA8); return i
+func change(p,f):
+	var i=_load(p); for y in i.get_height(): for x in i.get_width():
+		var c=i.get_pixel(x,y); if c.a>0: i.set_pixel(x,y,f.call(c))
+	return i
+func _initialize():
+	var a=OS.get_cmdline_user_args()
+	var jobs=[[D+"W05-mossy-clearing.png",grass],[D+"W13-fishermans-rest.png",water],[D+"blockers/graded/w10_boulder_pile_blocked.png",rocks]]
+	if a.size()>1:
+		for p in files(L+"W05/")+files(L+"W05_open/")+[D+"blockers/w05_ring_open.png",D+"blockers/graded/w05_overgrowth_blocked.png"]: jobs.append([p,grass])
+		for p in files(L+"W13/"): jobs.append([p,water])
+		for j in jobs:
+			var i=change(j[0],j[1]); if j[0].contains("/W05-") or j[0].contains("/W13-"): i.convert(Image.FORMAT_RGB8)
+			i.save_png(ProjectSettings.globalize_path(j[0]))
+		print("changed ",jobs.size()); quit(); return
+	var o=Image.create(1920,1080,false,Image.FORMAT_RGBA8); o.fill(Color.BLACK)
+	var w10=_load(D+"W10-ancient-watchpoint.png"); var r0=_load(jobs[2][0]); var r1=change(jobs[2][0],rocks)
+	var t=[_load(D+"W04-fallen-tree-crossing.png"),_load(jobs[0][0]),change(jobs[0][0],grass),_load(D+"W09-creekside-path.png"),_load(jobs[1][0]),change(jobs[1][0],water)]
+	for r in [r0,r1]:
+		var k=287.7/r.get_width(); r.resize(288,int(r.get_height()*k),Image.INTERPOLATE_LANCZOS)
+		var b=w10.duplicate(); b.blend_rect(r,Rect2i(Vector2i.ZERO,r.get_size()),Vector2i(1530-144,466-r.get_height())); t.append(b.get_region(Rect2i(872,100,800,450)))
+	t.append(_load(D+"W15-old-stone-circle.png"))
+	for i in 9: t[i].resize(636,356,Image.INTERPOLATE_LANCZOS); o.blit_rect(t[i],Rect2i(0,0,636,356),Vector2i(i%3*640,i/3*360))
+	o.save_png(a[0]+"/recol.png"); quit()

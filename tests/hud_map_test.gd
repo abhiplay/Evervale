@@ -1,6 +1,6 @@
 extends SceneTree
 ## Checks the Map button in the HUD: inside a building it opens that building's plan, pressed again it closes, and outside
-## (the courtyard) it opens nothing and keeps the notice. Run: Godot --headless --path . -s res://tests/hud_map_test.gd
+## (the courtyard) it opens the map of the same section. Run: Godot --headless --path . -s res://tests/hud_map_test.gd
 
 var failures: Array[String] = []
 
@@ -35,8 +35,6 @@ func _initialize() -> void:
 	events.screen_requested.emit("map")
 	await process_frame
 	check(not hud.floor_map.visible and not events.screen_open, "the Map button closes the plan again")
-	hud.floor_map.show_plan(load("res://scripts/floor_plan.gd").for_scene("home_floor1"), "ground_floor")
-	hud.floor_map.close()
 	root.remove_child(house)
 	house.free()
 	await process_frame
@@ -50,7 +48,7 @@ func _initialize() -> void:
 		await process_frame
 	events.screen_requested.emit("map")
 	await process_frame
-	check(not hud.floor_map.visible and not events.screen_open, "outdoors there is no plan, so the Map button opens nothing")
+	check(hud.floor_map.visible and events.screen_open and hud.floor_map._section.here == "garden", "outdoors it opens the same section, with the pin in the garden")
 
 	print("")
 	if failures.is_empty():

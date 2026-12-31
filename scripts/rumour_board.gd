@@ -3,7 +3,7 @@ extends Node
 ## Square's noticeboard is offered as a rumour board: reading it shows every rumour with a small tag (fact, only a rumour, a
 ## tale), sets board_read and the world flag northern_trail_rumour (the lantern light and the cabin north of the old fence).
 ## Outside the mission it shows the everyday notices. Either way the board itself is seen up close (NoticeboardView). This node also owns the cabin lead (cabin_lead_known), reached two
-## ways, first wins, both idempotent: the elder told them (elder_cabin_told, set by her conversation in data/people.json), or
+## ways, first wins, both idempotent: the elder told them (elder_cabin_told, set by the conversation in data/people.json), or
 ## the rumour read together with Rose's Hale talk (rose_hale_told and board_read), where Oliver puts it together himself.
 ## Added to the Town Square with one line:
 ##   add_child(load("res://scripts/rumour_board.gd").new())

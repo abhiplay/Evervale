@@ -60,6 +60,10 @@ func _initialize() -> void:
 				art_blockers.append(b)
 		check(art_blockers.size() >= 1, "%s has a blocker with art" % id)
 		for b in art_blockers:
+			if not b.art.has("blocked"):
+				# Painted in the scene itself; woodland_cleared_test opens these.
+				check(b.art.has("cleared") and ResourceLoader.exists(b.art.cleared) and not b.get("open", {}).is_empty(), "%s %s has its cleared picture and its open ground" % [id, b.id])
+				continue
 			check(_alpha_ok(b.art.blocked), "%s %s blocked art loads with alpha" % [id, b.id])
 			check(String(b.art.blocked).contains("/blockers/graded/") and FileAccess.file_exists(String(b.art.blocked).replace("blockers/graded/", "blockers/").replace(id.to_lower() + "_", "")), "%s %s uses the graded art and the original stays on disk" % [id, b.id])
 			if b.art.has("cleared"):

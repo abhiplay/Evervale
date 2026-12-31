@@ -1,6 +1,6 @@
 extends RefCounted
 ## The pages the title screen (start_screen.gd) opens from its menu, in the look of docs/title_menus_reference.webp (the dark
-## panel and gold line, see title_style.gd): Load Game (the one save slot as a card), Settings (a hub of four pages: Gameplay,
+## panel and gold line, see title_style.gd): Load Game (the autosave and the four save slots as cards), Settings (a hub of four pages: Gameplay,
 ## Audio, Display, Controls, with the same real options as the pause menu's Settings), Gallery (the pictures the player has
 ## found, and the cutscenes seen, as a grid of thumbnails that open larger) and Credits (read from data/credits.json). Each
 ## builder fills a container with controls, sized for the 960x540 screen. Settings go through the pause menu's own functions
@@ -28,7 +28,7 @@ const GALLERY_TABS := [["illustrations", "Illustrations", "picture"], ["cutscene
 const PER_PAGE := 9
 ## The scene each cutscene happens in, for the picture of its gallery card (the cutscene registry has no pictures of its own).
 const CUTSCENE_SCENES := {"CS-001": "exterior_home", "CS-002": "home_floor1", "CS-003": "home_floor1"}
-const THUMB := Vector2(132, 84)
+const THUMB := Vector2(100, 58)
 
 
 # --- Small pieces ---------------------------------------------------------------------------------------------------------
@@ -92,54 +92,60 @@ static func framed(texture: Texture2D, side: Vector2) -> PanelContainer:
 
 # --- Load Game ------------------------------------------------------------------------------------------------------------
 
-## The one save slot as a card (a picture of where it was saved, the chapter, the place and day, the date and time), and a Load
-## button under it. With no save the card says the slot is empty and Load is off. `on_load` is called by Load.
+## The autosave and the four save slots, each a card in one row (a picture of where it was saved, its name and day, the chapter and place,
+## the date and time) with a Load button at its end; an empty one says so and its button is off. `on_load` is called with the slot's
+## number (0: the autosave). Returns the first button that can be pressed, null when there is nothing to load.
 static func load_page(body: Control, on_load: Callable) -> Button:
-	var column := _column(body, 14)
-	var saved := Facts.saved_state()
-	var card := PanelContainer.new()
-	card.name = "save_card"
-	var style := Style.box(Style.PANEL_DEEP, Style.GOLD_DIM, 2, 10)
-	style.set_content_margin_all(12)
-	card.add_theme_stylebox_override("panel", style)
-	column.add_child(card)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	card.add_child(row)
-	var text := VBoxContainer.new()
-	text.add_theme_constant_override("separation", 2)
-	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	text.alignment = BoxContainer.ALIGNMENT_CENTER
-	var load := button("LOAD GAME", "primary", "play", 22)
-	load.name = "load_button"
-	load.custom_minimum_size = Vector2(200, 42)
-	load.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	if saved.is_empty():
-		var blank := ColorRect.new()
-		blank.color = Color(Style.TILE_FILL)
-		blank.custom_minimum_size = THUMB
-		var holder := PanelContainer.new()
-		holder.add_theme_stylebox_override("panel", Style.box(Style.PANEL_DEEP, Style.GOLD_DIM, 2, 6))
-		holder.add_child(blank)
-		row.add_child(holder)
-		row.add_child(text)
-		words(text, "Empty slot", 28, INK, true).name = "slot_title"
-		words(text, "No game has been saved yet.", 20, INK_SOFT).name = "slot_empty"
-		load.disabled = true
-	else:
-		var info := Facts.summary(saved)
-		var picture := Facts.picture_of_place(str(saved.get("current_location", "home")))
-		var thumb := framed(Kit.crop(picture[0], picture[1], 400), THUMB)
-		thumb.get_child(0).name = "slot_picture"
-		row.add_child(thumb)
-		row.add_child(text)
-		words(text, str(info.chapter), 28, INK, true).name = "slot_title"
-		words(text, "%s   ·   Day %d" % [info.place, info.day], 22, INK).name = "slot_place"
-		var when := Facts.date_and_time(Facts.saved_at())
-		words(text, "%s    %s" % [when[0], when[1]], 20, INK_SOFT).name = "slot_time"
-		load.pressed.connect(on_load)
-	column.add_child(load)
-	return load
+	var column := _column(body, 6)
+	var first: Button = null
+	for slot in SaveSystem.SLOTS + 1:
+		var saved := Facts.saved_state(slot)
+		var card := PanelContainer.new()
+		card.name = "save_card_%d" % slot
+		var style := Style.box(Style.PANEL_DEEP, Style.GOLD_DIM, 2, 8)
+		style.set_content_margin_all(6)
+		style.content_margin_right = 12
+		card.add_theme_stylebox_override("panel", style)
+		column.add_child(card)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		card.add_child(row)
+		var load := button("LOAD", "primary", "", 18)
+		load.name = "load_button_%d" % slot
+		load.custom_minimum_size = Vector2(104, 36)
+		load.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var text := VBoxContainer.new()
+		text.add_theme_constant_override("separation", 0)
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.alignment = BoxContainer.ALIGNMENT_CENTER
+		if saved.is_empty():
+			var blank := ColorRect.new()
+			blank.color = Color(Style.TILE_FILL)
+			blank.custom_minimum_size = THUMB
+			var holder := PanelContainer.new()
+			holder.add_theme_stylebox_override("panel", Style.box(Style.PANEL_DEEP, Style.GOLD_DIM, 2, 6))
+			holder.add_child(blank)
+			row.add_child(holder)
+			row.add_child(text)
+			words(text, Facts.slot_name(slot), 22, INK, true).name = "slot_title"
+			words(text, "Empty", 18, INK_SOFT).name = "slot_empty"
+			load.disabled = true
+		else:
+			var info := Facts.summary(saved)
+			var picture := Facts.picture_of_place(str(saved.get("current_location", "home")))
+			var thumb := framed(Kit.crop(picture[0], picture[1], 400), THUMB)
+			thumb.get_child(0).name = "slot_picture"
+			row.add_child(thumb)
+			row.add_child(text)
+			words(text, "%s   ·   Day %d" % [Facts.slot_name(slot), info.day], 22, INK, true).name = "slot_title"
+			words(text, "%s   ·   %s" % [info.chapter, info.place], 18, INK).name = "slot_place"
+			var when := Facts.date_and_time(Facts.saved_at(slot))
+			words(text, "%s   %s" % [when[0], when[1]], 18, INK_SOFT).name = "slot_time"
+			load.pressed.connect(on_load.bind(slot))
+			if first == null:
+				first = load
+		row.add_child(load)
+	return first
 
 
 # --- Settings -------------------------------------------------------------------------------------------------------------

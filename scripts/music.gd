@@ -11,6 +11,10 @@ const LEVEL := 0.6
 const TALK_LEVEL := 0.35
 const FADE := 2.5
 const DUCK := 0.8
+## The sound of a new game (tools/compose_begin.mjs), how loud it is, and when the scene's piece comes in under its last chord.
+const BEGIN := "res://assets/audio/begin.wav"
+const BEGIN_LEVEL := 0.85
+const BEGIN_HOLDS := 5.5
 
 ## The piece that plays now, or is on its way in; "" is quiet.
 var piece := ""
@@ -21,6 +25,8 @@ var _loading := ""
 var _talking := false
 var _duck := LEVEL
 var _shown: Node
+## Seconds the pieces still wait for the sound of a new game.
+var _held := 0.0
 
 
 func _ready() -> void:
@@ -39,15 +45,29 @@ func _process(delta: float) -> void:
 			_talking = false
 		play(piece_for(scene))
 	_arrive()
+	_held = maxf(_held - delta, 0.0)
 	_duck = move_toward(_duck, TALK_LEVEL if _talking else LEVEL, delta * (LEVEL - TALK_LEVEL) / DUCK)
 	for id in _players.keys():
 		var player: AudioStreamPlayer = _players[id]
-		var share: float = move_toward(player.get_meta("share"), 1.0 if id == piece else 0.0, delta / FADE)
+		var share: float = move_toward(player.get_meta("share"), 1.0 if id == piece and _held == 0.0 else 0.0, delta / FADE)
 		player.set_meta("share", share)
 		player.volume_linear = share * _duck
 		if share == 0.0 and id != piece:
 			_players.erase(id)
 			player.queue_free()
+
+
+## A new game begins: its sound plays over the change of scenes, and the first piece fades in as it dies away.
+func begin_story() -> void:
+	var player := AudioStreamPlayer.new()
+	player.name = "Begin"
+	player.stream = load(BEGIN)
+	player.bus = BUS
+	player.volume_linear = BEGIN_LEVEL
+	add_child(player)
+	player.finished.connect(player.queue_free)
+	player.play()
+	_held = BEGIN_HOLDS
 
 
 ## The piece for a scene: its night piece while the scene has its night on.

@@ -6,8 +6,7 @@ extends Node
 ##
 ## ART: each patch is a sprite (assets/environments/garden/flower_patch_<kind>.png while growing, ..._picked.png after picking), put
 ## over the wildflowers painted into forest.webp and sorted with the player; the Glint still marks the unpicked ones. The
-## patches sit where the painted flowers are AND where the walkable ground (data/forest_collision.json) reaches them: the
-## painted patches nearest the entrance at (500,830), (660,760) and (1120,700) are inside the solid trees, so they are not used.
+## patches sit on the grass of the two clearings, where the walkable ground (data/forest_collision.json) reaches them.
 
 const GLINT := preload("res://scripts/glint.gd")
 ## id: the world_state / inventory item; pos: the point the player must be within INTERACT_RADIUS of (a foot point).

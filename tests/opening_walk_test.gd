@@ -88,9 +88,10 @@ func _initialize() -> void:
 		await process_frame
 	var left := 0
 	for node in current_scene.get_tree().get_nodes_in_group("figures"):
-		if current_scene.is_ancestor_of(node) and node.get_node_or_null("Walker") != null:
+		if current_scene.is_ancestor_of(node) and node.get_node_or_null("Walker") != null \
+				and node != current_scene.get_node("AmeliaExplores").figure: # Amelia stays, to look round by herself
 			left += 1
-	check(left == 0, "Evelyn and Oliver have left the house by the end of the opening")
+	check(left == 0, "Evelyn has left the house by the end of the opening, and there is one Amelia")
 
 	print("")
 	if failures.is_empty():

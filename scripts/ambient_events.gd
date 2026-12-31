@@ -74,6 +74,7 @@ const BEATS := {
 }
 
 const GLOW_AT := Vector2(1560, 34)
+const BOTTLE_ART := preload("res://assets/environments/woodland/props/note_bottle.png")
 const BOTTLE_AT := Vector2(884, 602)
 const COCO_ART := "res://assets/characters/coco_walk/coco_idle_%s.png"
 
@@ -256,7 +257,7 @@ func _free() -> bool:
 # ---------------------------------------------------------------- what is done
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not event.is_action_pressed("interact") or _was_talking or not _free():
+	if not event.is_action_pressed("interact") or _was_talking or not _free() or scene.nearby.has("side"): # a side quest has the word (side_quests.gd)
 		return
 	var action := String(scene.nearby.get("action", ""))
 	if action.begins_with(PREFIX):
@@ -366,11 +367,5 @@ func _draw() -> void:
 			draw_circle(GLOW_AT, (50.0 - i * 3.8) * breath, Color(1.0, 0.72, 0.32, 0.02 + i * 0.007), true, -1.0, true)
 		draw_circle(GLOW_AT, 5.0, Color(1.0, 0.92, 0.66, 0.95), true, -1.0, true)
 	elif _drawn == "bottle":
-		draw_set_transform(BOTTLE_AT, -0.5)
-		draw_line(Vector2(-13, 6), Vector2(20, 6), Color(0.75, 0.9, 0.88, 0.35), 2.0, true)
-		draw_rect(Rect2(-10, -5, 20, 10), Color(0.22, 0.42, 0.33, 0.85))
-		draw_rect(Rect2(10, -2, 7, 4), Color(0.22, 0.42, 0.33, 0.9))
-		draw_rect(Rect2(17, -2, 3, 4), Color(0.6, 0.44, 0.28))
-		draw_rect(Rect2(-6, -2, 12, 4), Color(0.88, 0.82, 0.66))
-		draw_line(Vector2(-8, -3), Vector2(8, -3), Color(0.8, 0.95, 0.88, 0.6), 1.0, true)
-		draw_set_transform(Vector2.ZERO)
+		var size := Vector2(52, 52.0 * BOTTLE_ART.get_height() / BOTTLE_ART.get_width())
+		draw_texture_rect(BOTTLE_ART, Rect2(BOTTLE_AT - size / 2.0, size), false)

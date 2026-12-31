@@ -67,7 +67,7 @@ func _initialize() -> void:
 		var blank := []
 		for id in puzzle.symbols:
 			seen[id] = true
-			if screen._photo(id) == null and not await _drawn(id):
+			if not ResourceLoader.exists(str(puzzle.get("pictures", {}).get(id, ""))) and screen._photo(id) == null and not await _drawn(id):
 				blank.append(id)
 		check(blank.is_empty(), "%s: no blank tile %s" % [puzzle.id, blank if blank else ""])
 	check(seen.size() >= 33, "all the symbols were looked at (%d)" % seen.size())

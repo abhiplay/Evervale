@@ -33,7 +33,7 @@ func _initialize() -> void:
 				emotions_ok = false
 				print("    missing " + folder + line.emotion + ".png")
 	check(emotions_ok, "every line of the talk has a portrait for its emotion")
-	check(talk_data.steps[-1].say == "Amelia" and str(talk_data.steps[-1].lines[0].text).contains("town"), "the talk ends with Amelia heading into town")
+	check(talk_data.steps[-1].say == "Oliver" and str(talk_data.steps[-1].lines[0].text).contains("town"), "the talk ends with Oliver heading into town")
 
 	print("Before Evelyn leaves")
 	save.state = save.new_game_state()
@@ -89,6 +89,22 @@ func _initialize() -> void:
 	check(await _until(func(): return dog.animation == "rest", 1500), "then he lies down again")
 	_close(house)
 
+	print("Coco, then Charlie")
+	var close_up := DialogueStage.new()
+	root.add_child(close_up)
+	close_up.pet.texture = load("res://assets/characters/coco_sit.png")
+	close_up.pet.hframes = 4
+	close_up.pet.vframes = 2
+	close_up.pet.frame = 7
+	var whole := DogSprite.new()
+	root.add_child(whole)
+	close_up._pet_source = whole
+	close_up.pet.visible = true
+	close_up._copy_pet()
+	check(close_up.pet.get_rect().size == DogSprite.CELL, "after a talk with Coco, all of Charlie is shown (%s)" % close_up.pet.get_rect().size)
+	close_up.free()
+	whole.free()
+
 	print("The Our New Home talk")
 	save.state = save.new_game_state()
 	save.state.world_state["opening_stage"] = "done"
@@ -122,6 +138,11 @@ func _initialize() -> void:
 	print("It plays once")
 	house = await _open()
 	await _frames(30)
+	var coco: Vector2 = _pets(house).pets.coco.position
+	var reach := false
+	for i in 32:
+		reach = reach or house.click_walker.fits(coco + Vector2.RIGHT.rotated(TAU * i / 32.0) * house.INTERACT_RADIUS * 0.9)
+	check(reach, "Coco on the pouf can be reached to pet her")
 	check(not house.scripted, "walking back into the house does not play the talk again")
 	_close(house)
 

@@ -1,0 +1,231 @@
+{
+  "_note": "The section maps (the Map button; scripts/section_map.gd). Each section is a part of the town with its places as rooms. A room is a scene (scene: its SCENE_ID) and box is [column, row, columns wide, rows high]; rooms that touch share a wall, and a link between two of them is a door drawn in it. A link with requires is blocked (red) until that world_state flag or forest route is open (Woodland.is_open), the same flag the scenes' own exits use. path draws a link between rooms that do not touch. to \"world\" is the way onto the town map and \"elsewhere\" a way into another section, drawn on the named side. discover: true keeps the names of places Oliver has not been to off the map; there a secret room is not drawn until he has been there or beside it, and a secret link not until it is open. tests/section_map_test.gd compares every link with the scenes' own exits. The pictures are assets/ui/section_map/<scene>.webp, made by tools/section_map_pictures.gd.",
+  "sections": {
+    "home": {
+      "name": "Home",
+      "rooms": [
+        {"id":"bedroom","name":"Bedroom","scene":"bedroom_upstairs","box":[1.2,0,1.2,1]},
+        {"id":"ground_floor","name":"Ground floor","scene":"home_floor1","box":[0,1,2.4,1.2]},
+        {"id":"garden","name":"Garden","scene":"exterior_home","box":[0,2.2,2.4,1.2]}
+      ],
+      "links": [
+        {"from":"ground_floor","to":"bedroom"},
+        {"from":"garden","to":"ground_floor"},
+        {"from":"garden","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "town": {
+      "name": "Town Square",
+      "rooms": [
+        {"id":"bookstore","name":"Bookshop","scene":"bookstore","box":[0,0,1,1]},
+        {"id":"cafe","name":"Café","scene":"cafe","box":[1,0,1,1]},
+        {"id":"florist","name":"Florist","scene":"florist","box":[2,0,1,1]},
+        {"id":"emporium","name":"Emporium","scene":"emporium","box":[3,0,1,1]},
+        {"id":"town_square","name":"Town Square","scene":"town_square","box":[0,1,4,1.5]},
+        {"id":"town_hall","name":"Town Hall","scene":"town_hall","box":[4,1,1.4,1.5]}
+      ],
+      "links": [
+        {"from":"town_square","to":"bookstore"},
+        {"from":"town_square","to":"cafe"},
+        {"from":"town_square","to":"florist"},
+        {"from":"town_square","to":"emporium"},
+        {"from":"town_square","to":"town_hall"},
+        {"from":"town_square","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "library": {
+      "name": "Evervale Library",
+      "rooms": [
+        {"id":"library_study","name":"Study","scene":"library_study","box":[0,0,1,1]},
+        {"id":"library_archive","name":"Archive","scene":"library_archive","box":[1,0,1,1]},
+        {"id":"library_balcony","name":"Balcony Stacks","scene":"library_balcony","box":[2,0,1,1]},
+        {"id":"library_restricted","name":"Restricted Section","scene":"library_restricted","box":[3,0,1,1]},
+        {"id":"library_lounge","name":"Reading Lounge","scene":"library_lounge","box":[0,1,1,2]},
+        {"id":"library_main_hall","name":"Main Reading Hall","scene":"library_main_hall","box":[1,1,2,1]},
+        {"id":"library_right_wing","name":"Right Wing","scene":"library_right_wing","box":[3,1,1,2]},
+        {"id":"library_reception","name":"Reception","scene":"library_reception","box":[1,2,2,1]}
+      ],
+      "links": [
+        {"from":"library_lounge","to":"library_study"},
+        {"from":"library_main_hall","to":"library_archive"},
+        {"from":"library_main_hall","to":"library_balcony"},
+        {"from":"library_right_wing","to":"library_restricted","requires":"library_restricted_open"},
+        {"from":"library_main_hall","to":"library_lounge"},
+        {"from":"library_main_hall","to":"library_right_wing"},
+        {"from":"library_reception","to":"library_lounge"},
+        {"from":"library_reception","to":"library_right_wing"},
+        {"from":"library_reception","to":"library_main_hall"},
+        {"from":"library_reception","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "forest": {
+      "name": "Forest",
+      "discover": true,
+      "rooms": [
+        {"id":"cabin","name":"Inside the cabin","scene":"hale_cabin_interior","box":[0,0,1,1],"secret":true},
+        {"id":"W06","name":"Hale Cabin","scene":"woodland_W06","box":[1,0,1.35,1]},
+        {"id":"W10","name":"Ancient Watchpoint","scene":"woodland_W10","box":[2.35,0,2,1]},
+        {"id":"W11","name":"Deep Forest","scene":"woodland_W11","box":[4.35,0,1,1]},
+        {"id":"W05","name":"Mossy Clearing","scene":"woodland_W05","box":[0,1,2.35,1]},
+        {"id":"W07","name":"Forgotten Well","scene":"woodland_W07","box":[2.35,1,1,1]},
+        {"id":"W08","name":"Forest Fork","scene":"woodland_W08","box":[3.35,1,1,1]},
+        {"id":"W09","name":"Creekside Path","scene":"woodland_W09","box":[4.35,1,1,1]},
+        {"id":"W04","name":"Fallen Tree Crossing","scene":"woodland_W04","box":[0,2,1,1]},
+        {"id":"W02","name":"Old Forest Road","scene":"woodland_W02","box":[1,2,1,1]},
+        {"id":"W12","name":"Riverside Crossing","scene":"woodland_W12","box":[2.35,2,2,1]},
+        {"id":"W13","name":"Fisherman's Rest","scene":"woodland_W13","box":[4.35,2,1,1]},
+        {"id":"W03","name":"Western Trail","scene":"woodland_W03","box":[0,3,1,1]},
+        {"id":"W01","name":"Woodland Entrance","scene":"woodland_W01","box":[1,3,1,1]},
+        {"id":"W15","name":"Old Stone Circle","scene":"woodland_W15","box":[2.35,3,2,1]},
+        {"id":"W14","name":"Abandoned Shelter","scene":"woodland_W14","box":[2.35,4,1,1]},
+        {"id":"W16","name":"Overgrown Passage","scene":"woodland_W16","box":[4.35,3,1,1]},
+        {"id":"W17","name":"Ancient Tree Clearing","scene":"woodland_W17","box":[5.35,3,1,1]},
+        {"id":"W18","name":"Root-covered Path","scene":"woodland_W18","box":[4.35,4,1,1]},
+        {"id":"W19","name":"Hidden Garden Entrance","scene":"woodland_W19","box":[5.35,4,1,1],"secret":true},
+        {"id":"W20","name":"Ancient Garden","scene":"woodland_W20","box":[6.35,4,1,1],"secret":true},
+        {"id":"W21","name":"Cave Mouth","scene":"woodland_W21","box":[6.35,3,1,1],"secret":true}
+      ],
+      "links": [
+        {"from":"W06","to":"cabin","requires":"cabin_door_opened"},
+        {"from":"W01","to":"W02"},
+        {"from":"W01","to":"W03"},
+        {"from":"W02","to":"W04","requires":"woodland_west_open"},
+        {"from":"W02","to":"W12","requires":"woodland_deep_open"},
+        {"from":"W03","to":"W04"},
+        {"from":"W04","to":"W05"},
+        {"from":"W05","to":"W06"},
+        {"from":"W05","to":"W07","requires":"woodland_deep_open"},
+        {"from":"W06","to":"W10","requires":"woodland_deep_open"},
+        {"from":"W07","to":"W08"},
+        {"from":"W07","to":"W12"},
+        {"from":"W08","to":"W09"},
+        {"from":"W08","to":"W12"},
+        {"from":"W08","to":"W10"},
+        {"from":"W09","to":"W13"},
+        {"from":"W10","to":"W11","requires":"woodland_boulders_cleared"},
+        {"from":"W12","to":"W13"},
+        {"from":"W12","to":"W15"},
+        {"from":"W15","to":"W14"},
+        {"from":"W15","to":"W16"},
+        {"from":"W16","to":"W18"},
+        {"from":"W16","to":"W17","requires":"woodland_thorns_cleared"},
+        {"from":"W17","to":"W19","requires":"woodland_hidden_trail_open","secret":true},
+        {"from":"W18","to":"W19"},
+        {"from":"W19","to":"W20"},
+        {"from":"W20","to":"W21","requires":"woodland_hollow_open","secret":true},
+        {"from":"W05","to":"W15","requires":"woodland_passage_open","path":[[2.175,1.95],[2.175,3.5],[2.4,3.5]]},
+        {"from":"W21","to":"elsewhere","side":"top","label":"Old Cave","requires":"woodland_hollow_open","secret":true},
+        {"from":"W01","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "old_temple": {
+      "name": "Old Temple",
+      "discover": true,
+      "rooms": [
+        {"id":"temple_interior","name":"Inside the temple","scene":"temple_interior","box":[0,0,1.6,1.1]},
+        {"id":"temple_courtyard","name":"Temple Courtyard","scene":"temple_courtyard","box":[0,1.1,1.6,1.1]},
+        {"id":"cave_interior","name":"Old Cave","scene":"cave_interior","box":[1.6,0,1.6,1.1],"secret":true},
+        {"id":"cave_entrance","name":"Cave Entrance","scene":"cave_entrance","box":[1.6,1.1,1.6,1.1],"secret":true},
+        {"id":"forest_edge","name":"Forest Edge","scene":"forest","box":[3.2,1.1,1.2,1.1],"secret":true}
+      ],
+      "links": [
+        {"from":"temple_courtyard","to":"temple_interior"},
+        {"from":"temple_interior","to":"cave_interior","requires":"temple_stairs_open","secret":true},
+        {"from":"cave_interior","to":"cave_entrance"},
+        {"from":"cave_entrance","to":"forest_edge"},
+        {"from":"temple_courtyard","to":"world","side":"bottom","label":"Town map"},
+        {"from":"forest_edge","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "lake": {
+      "name": "Lake",
+      "rooms": [
+        {"id":"lake_nw","name":"Old Oak","scene":"lake_nw","box":[0,0,1.8,1.3]},
+        {"id":"lake_ne","name":"Pier","scene":"lake","box":[1.8,0,1.8,1.3]},
+        {"id":"lake_sw","name":"Fishing Cove","scene":"lake_sw","box":[0,1.3,1.8,1.3]},
+        {"id":"lake_se","name":"Footbridge","scene":"lake_se","box":[1.8,1.3,1.8,1.3]},
+        {"id":"campground","name":"Campground","scene":"campground","box":[3.6,1.3,1.4,1.3]}
+      ],
+      "links": [
+        {"from":"lake_nw","to":"lake_ne"},
+        {"from":"lake_nw","to":"lake_sw"},
+        {"from":"lake_ne","to":"lake_se"},
+        {"from":"lake_sw","to":"lake_se"},
+        {"from":"lake_se","to":"campground"},
+        {"from":"lake_ne","to":"world","side":"right","label":"Town map"}
+      ]
+    },
+    "coast": {
+      "name": "Coast",
+      "rooms": [
+        {"id":"beach","name":"Beach","scene":"beach","box":[0,0,2,1.5]},
+        {"id":"lighthouse","name":"Lighthouse","scene":"lighthouse_front","box":[2,0,2,1.5]}
+      ],
+      "links": [
+        {"from":"beach","to":"lighthouse"},
+        {"from":"beach","to":"world","side":"bottom","label":"Town map"},
+        {"from":"lighthouse","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "heights": {
+      "name": "Viewpoint",
+      "rooms": [
+        {"id":"mountain_trail","name":"Mountain Trail","scene":"mountain_trail","box":[0,0,2.2,1.3]},
+        {"id":"viewpoint","name":"Viewpoint","scene":"viewpoint","box":[0,1.3,2.2,1.3]}
+      ],
+      "links": [
+        {"from":"viewpoint","to":"mountain_trail"},
+        {"from":"viewpoint","to":"world","side":"left","label":"Town map"}
+      ]
+    },
+    "river": {
+      "name": "Riverbank",
+      "rooms": [
+        {"id":"riverbank","name":"Riverbank","scene":"riverbank","box":[0,0,2,1.5]},
+        {"id":"old_mill","name":"Old Mill","scene":"old_mill","box":[2,0,2,1.5]}
+      ],
+      "links": [
+        {"from":"riverbank","to":"old_mill"},
+        {"from":"riverbank","to":"world","side":"left","label":"Town map"}
+      ]
+    },
+    "college": {
+      "name": "Evervale College",
+      "rooms": [
+        {"id":"college","name":"College","scene":"college","box":[0,0,2,1.5]},
+        {"id":"school_garden","name":"School Garden","scene":"school_garden","box":[2,0,2,1.5]}
+      ],
+      "links": [
+        {"from":"college","to":"school_garden"},
+        {"from":"college","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "farm": {
+      "name": "Farm",
+      "rooms": [
+        {"id":"farm","name":"Farm","scene":"farm","box":[0,0,2.2,1.6]}
+      ],
+      "links": [
+        {"from":"farm","to":"world","side":"left","label":"Town map"}
+      ]
+    },
+    "community_garden": {
+      "name": "Community Garden",
+      "rooms": [
+        {"id":"community_garden","name":"Community Garden","scene":"community_garden","box":[0,0,2.2,1.6]}
+      ],
+      "links": [
+        {"from":"community_garden","to":"world","side":"bottom","label":"Town map"}
+      ]
+    },
+    "neighbourhood": {
+      "name": "Residential Neighbourhood",
+      "rooms": [
+        {"id":"neighbourhood","name":"Neighbourhood","scene":"neighbourhood","box":[0,0,2.2,1.6]}
+      ],
+      "links": [
+        {"from":"neighbourhood","to":"world","side":"bottom","label":"Town map"}
+      ]
+    }
+  }
+}

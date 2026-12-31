@@ -62,17 +62,19 @@ func inside(host: Node2D) -> void:
 		{"text": "Explore the area while you're here. Take your time.", "emotion": "smile"},
 		{"text": "If you need any help, find me in town, at the florist shop.", "emotion": "smile"},
 	])
-	# Evelyn walks round Oliver, who stands in the middle of the room, and out through the door. Amelia walks out with her,
-	# since she is out unpacking; she comes back later.
+	# Evelyn walks round Oliver, who stands in the middle of the room, and out through the door. Amelia stays, to look round by herself.
 	await _walk_together(host, [[evelyn, Vector2(670, 880)]], 1.2)
-	await _walk_together(host, [[evelyn, Vector2(725, 935)], [oliver, Vector2(790, 935)]], 1.2)
+	await _walk_together(host, [[evelyn, Vector2(725, 935)]], 1.2)
 	evelyn.queue_free()
-	oliver.queue_free()
+	SceneWalkers.face_each_other(host, host.player, oliver)
+	await host.scene_dialogue.say("Amelia", [{"text": "I'm going to look round by myself. Call me if you find something!", "emotion": "happy"}])
 	SaveSystem.state.world_state["house_task"] = "active"
 	await host.scene_dialogue.say("Oliver", [{"text": "I'll start by looking around the house, every corner of it.", "emotion": "smile"}])
 	# Evelyn placed the radio herself; she says she doesn't know for now. The later reveal checks this flag.
 	SaveSystem.state.world_state["evelyn_radio_denied"] = true
 	SaveSystem.state.world_state["opening_stage"] = "done"
+	host.get_node("AmeliaExplores").start_at(oliver.position)
+	oliver.queue_free()
 	SaveSystem.save_game()
 	host.scripted = false
 

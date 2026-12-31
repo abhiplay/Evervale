@@ -3,7 +3,7 @@ extends Control
 ## button, Reset, a hint line and a text alternative. Pick a symbol and it goes into the next free slot; click a filled slot to
 ## clear it. Keyboard: 1/2/3 choose a symbol, Backspace clears the last, Enter tries (from a symbol or slot, not from Reset/Close/Text), R resets, Esc closes, T toggles the text alternative.
 ## A solved lock closes the screen. Opened by HudEvents.puzzle_requested (main_hud.gd); holds HudEvents.screen_open while shown.
-## The symbols are drawn in code (placeholder art) by the static draw_symbol, which other scenes may reuse; most of them are in
+## Each symbol is on an oak tile (assets/ui/puzzle). The static draw_symbol draws one alone, which other scenes may reuse; most of them are in
 ## puzzle_glyphs.gd. The photographs ("ph01" to "ph05") show their own fronts. Loaded by path.
 
 signal solved(puzzle_id: String)
@@ -18,6 +18,14 @@ const SYMBOL_DIM := Color(0.5, 0.45, 0.35, 0.5)
 const SLOT_SIZE := Vector2(110, 110)
 const PUZZLE_PATH := "res://scripts/puzzle.gd"
 const Glyphs := preload("res://scripts/ui/puzzle_glyphs.gd")
+## The oak tiles the marks are cut in: the three of the trail are painted whole, the others are drawn on the blank one.
+const TILE_BLANK := preload("res://assets/ui/puzzle/tile_blank.png")
+const TILES := {
+	"leaf": preload("res://assets/ui/puzzle/tile_leaf.png"),
+	"fence": preload("res://assets/ui/puzzle/tile_fence.png"),
+	"lens": preload("res://assets/ui/puzzle/tile_lens.png"),
+}
+const TILE_DIM := Color(0.55, 0.52, 0.5, 0.65)
 ## Texts used when the puzzle definition has no "solved_text" (shown on the solved lock) or "solved_notice" (the notice on solving).
 const DEFAULT_SOLVED_TEXT := "The marks are in place."
 const DEFAULT_SOLVED_NOTICE := "The marks fall into place."
@@ -341,6 +349,20 @@ func _build_rows() -> void:
 		index += 1
 
 
+## A mark on its oak tile, as big as fits in the middle of rect. A mark that is placed already is dimmed.
+func _draw_tile(canvas: CanvasItem, id: String, rect: Rect2, colour: Color) -> void:
+	var side := minf(rect.size.x, rect.size.y)
+	var square := Rect2(rect.get_center() - Vector2.ONE * side / 2.0, Vector2.ONE * side)
+	canvas.draw_texture_rect(TILES.get(id, TILE_BLANK), square, false, TILE_DIM if colour == SYMBOL_DIM else Color.WHITE)
+	var painted := _painted(id)
+	if painted != null:
+		var room := square.grow(-side * 0.13)
+		var fit := painted.get_size() * minf(room.size.x / painted.get_width(), room.size.y / painted.get_height())
+		canvas.draw_texture_rect(painted, Rect2(room.get_center() - fit / 2.0, fit), false, TILE_DIM if colour == SYMBOL_DIM else Color.WHITE)
+	elif not TILES.has(id):
+		draw_symbol(canvas, id, square.grow(-side * 0.16), colour)
+
+
 ## A control that draws the symbol of a slot (is_slot) or of a symbol button, over its parent button.
 func _make_canvas(index: int, is_slot: bool) -> Control:
 	var canvas := Control.new()
@@ -370,10 +392,21 @@ func _make_canvas(index: int, is_slot: bool) -> Control:
 			var fit := photo.get_size() * minf(rect.size.x / photo.get_width(), rect.size.y / photo.get_height())
 			canvas.draw_texture_rect(photo, Rect2(rect.get_center() - fit / 2.0, fit), false, Color(1, 1, 1, colour.a))
 		elif id != "":
-			draw_symbol(canvas, id, rect, colour)
+			_draw_tile(canvas, id, rect.grow(margin - 3.0) if not is_slot else rect, colour)
 		elif is_slot:
 			canvas.draw_rect(rect.grow(-20.0), Color(1, 1, 1, 0.12), false, 2.0))
 	return canvas
+
+
+var _paintings := {}
+
+
+## The painted picture of a symbol, laid on the blank tile, when the puzzle names one ("pictures": {symbol: path}), else null.
+func _painted(id: String) -> Texture2D:
+	var path := str(_def.get("pictures", {}).get(id, ""))
+	if path != "" and not _paintings.has(path):
+		_paintings[path] = load(path) # kept: a picture let go of before it is drawn comes out white
+	return _paintings.get(path)
 
 
 ## The picture of a photo symbol ("ph01" is the evidence "EV-PH-01"), or null for any other symbol.
@@ -458,9 +491,11 @@ func _on_try() -> void:
 	if result.ok:
 		_pulse(Color(1.0, 0.95, 0.7, 0.35))
 		HudEvents.notification_requested.emit(str(_def.get("solved_notice", DEFAULT_SOLVED_NOTICE)))
+		HudEvents.menu_sound.emit("solved")
 		solved.emit(puzzle_id)
 		hide_puzzle()
 		return
+	HudEvents.menu_sound.emit("wrong")
 	_feedback.text = "%d of %d in place" % [result.correct_positions, _slots.size()]
 	_pulse(Color(1, 1, 1, 0.12))
 	_refresh()

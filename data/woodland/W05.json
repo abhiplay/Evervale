@@ -33,7 +33,14 @@
       "message": "The path east is overgrown. The way on is not clear yet." },
     { "id": "W05_W15_ring", "exit": "W05_to_W15", "polygon": [[985,525],[1200,525],[1200,695],[985,695]],
       "requires": "woodland_passage_open",
-      "message": "The mossy stones form an unbroken ring. Whatever lies beyond is shut tight for now." }
+      "message": "The mossy stones form an unbroken ring. Whatever lies beyond is shut tight for now.",
+      "art": { "cleared": "res://assets/environments/woodland/blockers/w05_ring_open.png", "pos": [1070, 805], "width": 410 },
+      "open": {
+        "walkable": [[[0,879],[12,873],[118,841],[226,777],[298,715],[369,661],[488,634],[630,614],[759,571],[846,516],[903,469],[970,441],[1080,427],[1193,441],[1323,471],[1463,487],[1583,458],[1672,407],[1672,329],[1557,378],[1457,403],[1337,389],[1207,359],[1080,343],[950,359],[857,391],[794,444],[721,489],[610,526],[472,546],[331,579],[242,645],[174,703],[82,759],[0,787],[0,791]],[[800,0],[800,0],[797,98],[792,201],[801,309],[822,383],[831,442],[929,418],[908,357],[879,291],[868,199],[873,102],[880,1],[880,0]],[[860,30],[960,30],[960,112],[860,112]],[[1140,375],[1215,375],[1215,300],[1190,262],[1150,252],[1130,300]],[[1212,435],[1262,440],[1262,690],[1250,702],[1232,735],[1222,770],[1160,786],[995,786],[1002,735],[1018,700],[1050,640],[1062,595],[1130,595],[1128,650],[1124,690],[1085,706],[1072,748],[1155,752],[1172,725],[1212,712]]],
+        "layers": "W05_open",
+        "spawns": { "from_W15": [1042, 722] },
+        "looks": { "W05_ring": { "lines": ["The ring has opened on one side. Steps go down between the stones, and cool air comes up them."] } }
+      } }
   ],
   "interactables": [
     { "id": "W05_east_path", "pos": [1430, 440], "label": "Path east",

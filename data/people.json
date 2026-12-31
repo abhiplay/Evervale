@@ -45,7 +45,7 @@
     },
     {
       "scene": "town_square",
-      "id": "rose_west",
+      "id": "rose_west", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
       "name": "Rose",
       "pos": [
         1290,
@@ -91,7 +91,7 @@
             "You found the old journal in the shed? Then you have seen the Hale garden's pages.",
             "Arthur's wife kept that garden behind the community plots. Every bed labelled in her small, neat hand. I used to carry water for her when I was little.",
             "It was the loveliest corner of the village. Then the family was gone, and the beds went wild. Nobody can say quite when it happened.",
-            "If you want the old names, Ashby by the bench knows them best. Tell her I said you are good neighbours."
+            "If you want the old names, Ashby by the bench knows them best. Tell him I said you are good neighbours."
           ]
         },
         {
@@ -117,7 +117,7 @@
     },
     {
       "scene": "cafe",
-      "id": "henry_collins",
+      "id": "henry_collins", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
       "name": "Henry",
       "pos": [
         1120,
@@ -181,7 +181,7 @@
       "speaker": "Evelyn",
       "lines": [
         {
-          "text": "Amelia! How are you both settling in?",
+          "text": "Oliver! How are you both settling in?",
           "emotion": "smile"
         },
         {
@@ -192,7 +192,7 @@
     },
     {
       "scene": "town_square",
-      "id": "townsman_business",
+      "id": "townsman_business", "chatter": [["The man tips his hat and goes on with his errands."],["Busy, busy. I have three things to do today, and I have remembered two of them."],["Fine morning for it! Whatever it is that you are doing."],["If you see my umbrella, it is the black one. They are all the black one."],["Have you tried the bench by the fountain? Best seat in the village, and it does not cost a penny."],["I set my watch by the square clock, and the clock is set by me. It has worked so far."],["George has a sale on. George always has a sale on. I have bought two buckets."]],
       "name": "Townsman",
       "pos": [
         1190,
@@ -230,7 +230,7 @@
     },
     {
       "scene": "town_square",
-      "id": "townswoman_shorts",
+      "id": "townswoman_shorts", "chatter": [["The woman gives you a friendly nod and carries on with her walk."],["Twice round the square before lunch. It is good for the legs, and for the gossip."],["You are walking the wrong way round. Everybody goes this way. No, I do not know why."],["Lovely to see lights on at the old cottage. It looked so sad with its eyes shut."],["Marmalade is asleep on somebody's washing. Not mine, thank goodness."],["The lake is warm enough for feet, if your feet are brave."],["I wave at everyone. If I do not know them, I soon will."]],
       "name": "Townswoman",
       "pos": [
         420,
@@ -261,7 +261,7 @@
     },
     {
       "scene": "town_square",
-      "id": "elder_ashby",
+      "id": "elder_ashby", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
       "name": "Elder Ashby",
       "pos": [
         610,
@@ -275,6 +275,11 @@
       "look": "sprite",
       "sprite": "res://assets/characters/npcs/ashby",
       "height": 0.92,
+      "props": [
+        {"art": "res://assets/environments/town/props/tea_table.png", "pos": [656, 654], "height": 60},
+        {"art": "res://assets/environments/town/props/herb_basket.png", "pos": [630, 682], "height": 34},
+        {"art": "res://assets/environments/town/props/shawl_stool.png", "pos": [700, 672], "height": 46}
+      ],
       "lines": [
         "Names matter in Evervale. We keep them, and they keep us. Do come and sit with me whenever you like."
       ],
@@ -364,13 +369,13 @@
     },
     {
       "scene": "cafe",
-      "id": "cafe_guest_1",
+      "id": "cafe_guest_1", "chatter": [["I come for the buns. The coffee is only so that nobody notices."],["Is this chair taken? Oh. No, it is me sitting in it."],["Henry says I had the plum tart yesterday. I am having it again, to be sure."],["If you sit by the window, you can watch everybody pretend not to be watching you."],["I once asked for the recipe. He laughed for so long that I had to pay and leave."],["You are the ones from the cottage by the garden! The light is on there again. I like that."],["My sister swears by the pumpkin cake. My sister is right about nothing else."],{"if":["flag:ending_seen"],"lines":["Somebody new had the corner table this morning. She thanked the cup. I thought that was nice."]}], "talkable": true, "speaker": "Guest",
       "name": "Guest",
       "pos": [
         748,
         562
       ],
-      "label": "",
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
@@ -380,13 +385,10 @@
     },
     {
       "scene": "cafe",
-      "id": "cafe_guest_2",
+      "id": "cafe_guest_2", "chatter": [["Never talk to a man before his second cup. This is my first. Good morning."],["I had a very good story to tell you. Give me a moment. No, it has gone."],["They say the perch are biting at the lake. They say it every year. The perch say nothing."],["The bell over that door has rung eleven times today. I am not counting. Twelve."],["Rain by evening, says my knee. My knee has been wrong since spring."],["Try the bread. Then try it with butter. Then come and thank me."],["I was meant to post a letter an hour ago. It is still in my pocket, and so am I."],{"if":["flag:ending_seen"],"lines":["I slept well last night. Everyone says so. Whatever it was, it has stopped."]}], "talkable": true, "speaker": "Guest",
       "name": "Guest",
-      "pos": [
-        1418,
-        704
-      ],
-      "label": "",
+      "pos": [1190, 640],
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
@@ -395,13 +397,13 @@
     },
     {
       "scene": "bookstore",
-      "id": "bookshop_browser",
+      "id": "bookshop_browser", "chatter": [["I am only looking. I have been only looking since Tuesday."],["This one ends well. I always read the last page first. Do not tell the author."],["Somebody has written in the margin: YES, EXACTLY. I should like to meet them."],["I came in for a cookery book, and now I know a great deal about owls."],["Have you ever bought a book you already owned? I have done it three times. The same book."],["Shh. I am at the good part. There, he fell off the boat. You may talk now."],["The poetry is on the top shelf, where nobody can reach it. I think that is deliberate."],{"if":["flag:ending_seen"],"lines":["There is a new book about this village, and half its pages are empty. I bought two."]}], "talkable": true, "speaker": "Browser",
       "name": "Browser",
       "pos": [
         608,
         522
       ],
-      "label": "",
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
@@ -411,13 +413,13 @@
     },
     {
       "scene": "florist",
-      "id": "florist_customer",
+      "id": "florist_customer", "chatter": [["Something yellow, for my mother. Or was it anything but yellow?"],["I came for one rose. Look at my arms. Look at them!"],["Do flowers mind being given to somebody else? I always feel I should ask."],["These smell just like the summer when I was eight. I could not tell you why."],["My husband never notices flowers. So these are for me, and it is no secret."],["Water them in the morning, she says. I water them when I remember. They are very forgiving."],["Is that lavender? I shall have to buy it now. I have been standing in it."],{"if":["flag:ending_seen"],"lines":["I bought bluebells for the old garden. I do not know anybody there. It seemed polite."]}], "talkable": true, "speaker": "Customer",
       "name": "Customer",
       "pos": [
         821,
         694
       ],
-      "label": "",
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
@@ -426,28 +428,28 @@
     },
     {
       "scene": "library_main_hall",
-      "id": "library_reader_1",
+      "id": "library_reader_1", "chatter": [["Do sit down. The chairs are the best part, and nobody writes books about that."],["I have read the same page four times. It is not the page's fault."],["If you hear snoring, that is the history section."],["This was due back nineteen years ago. I am working up to it."],["Every book here has somebody's bus ticket in it. I collect them. I have never taken the bus."],["You walk quietly. That is a compliment, in a library."],["There is a ladder upstairs that rolls. I am told that I may not."],{"if":["flag:ending_seen"],"lines":["Somebody has been putting names back in the old registers. Very neat handwriting."]}], "talkable": true, "speaker": "Reader",
       "name": "Reader",
       "pos": [
-        420,
-        520
+        690,
+        770
       ],
-      "label": "",
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
       "sprite": "res://assets/characters/npcs/library_reader_1",
-      "wander": 80
+      "wander": 30
     },
     {
       "scene": "library_main_hall",
-      "id": "library_reader_2",
+      "id": "library_reader_2", "chatter": [["I am looking for a green book. It may have been blue. It was about this big."],["The north shelves are colder than the rest. I wear a scarf for the letter W."],["I like to read what the person before me read. They were very fond of bees."],["Whisper, please. Not for me. The lamps flicker if you shout, or so they tell children."],["I meant to read only one chapter. What day is it?"],["Try the maps. They are full of places that somebody was sure about."],["There is a gap on that shelf, just the width of a book. It has always been there, I think."],{"if":["flag:ending_seen"],"lines":["The gap on that shelf has been filled. I looked twice. It is a thin one, but it is there."]}], "talkable": true, "speaker": "Reader",
       "name": "Reader",
       "pos": [
-        1100,
-        560
+        1190,
+        590
       ],
-      "label": "",
+      "label": "Talk",
       "ambient": true,
       "lines": [],
       "look": "sprite",
@@ -459,10 +461,10 @@
       "scene": "lake_sw",
       "id": "walter_brooks",
       "name": "Walter Brooks",
-      "height": 0.62,
+      "height": 0.8,
       "pos": [
-        740,
-        495
+        760,
+        512
       ],
       "label": "Talk",
       "look": "none",
@@ -504,6 +506,14 @@
           "text": "Come and sit when you like. The lake does not mind company, as long as it keeps its voice down."
         }
       ],
+      "talk_boat": [
+        {"speaker": "Oliver", "emotion": "neutral", "text": "Walter, does this mean anything to you? My dog dug it up on the beach."},
+        {"speaker": "Walter", "emotion": "thinking", "text": "Well, I never. That is one of mine. I carved one for every child who learned to row."},
+        {"speaker": "Walter", "emotion": "smile", "text": "Each had its own mark on the side, so there would be no squabbling. A fish, a star, a bell."},
+        {"speaker": "Oliver", "emotion": "neutral", "text": "This one has a leaf. Whose was that?"},
+        {"speaker": "Walter", "emotion": "thinking", "text": "The leaf. The leaf was... No. It has gone. I can see the boat on the water, and I cannot see who is holding the string."},
+        {"speaker": "Walter", "emotion": "smile", "text": "You keep it, lad. It has waited long enough for somebody to find it."}
+      ],
       "talk_again": [
         {
           "speaker": "Walter",
@@ -521,6 +531,111 @@
           "text": "If you walk on round, there is a pier on the far shore. Good for sitting. Terrible for fishing."
         }
       ]
-    }
+    },
+    {
+      "scene": "farm",
+      "id": "samuel_carter", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
+      "name": "Samuel",
+      "pos": [530,440],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/samuel_carter",
+      "height": 0.98,
+      "speaker": "Samuel",
+      "flag": "met_samuel_carter",
+      "lines": [
+        {"text": "You will be the new folk from the old house. Samuel Carter. Mind the well, the rim is loose.", "emotion": "smile"},
+        {"text": "I have brought that wheat in for sixty summers. It still makes me stop and look.", "emotion": "thinking"},
+        {"text": "Come back for a pumpkin when they are ready. I grow more than one old man can eat.", "emotion": "smile"}
+      ],
+      "reminder_lines": [
+        {"text": "The barn is shut for the night. Nobody has told the hens.", "emotion": "smile"}
+      ]
+    },
+    {
+      "scene": "college",
+      "id": "nora_ellis", "hide_if": ["flag:book_begin","!flag:book_done"],
+      "name": "Nora",
+      "pos": [600,500],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/nora_ellis",
+      "height": 0.94,
+      "speaker": "Nora",
+      "flag": "met_nora_ellis",
+      "lines": [
+        {"text": "Oh! Sorry, I was miles away. I am Nora. I study here. River plants, mostly.", "emotion": "neutral"},
+        {"text": "Nobody borrows the old garden books any more, so I borrow them twice.", "emotion": "smile"},
+        {"text": "If you like quiet, try the bench under the oak. If you like answers, I am still looking too.", "emotion": "thinking"}
+      ],
+      "reminder_lines": [
+        {"text": "If you find a leaf pressed in a library book, that was me. Please leave it there.", "emotion": "smile"}
+      ]
+    },
+    {
+      "scene": "neighbourhood",
+      "id": "eleanor_finch", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
+      "name": "Eleanor",
+      "pos": [640,548],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/eleanor_finch",
+      "height": 0.9,
+      "speaker": "Eleanor",
+      "flag": "met_eleanor_finch",
+      "lines": [
+        {"text": "Good evening, dear. Eleanor Finch, the green letterbox.", "emotion": "smile"},
+        {"text": "I write to everyone in the lane. They live twenty steps away, but who does not like a letter?", "emotion": "neutral"},
+        {"text": "That garden behind the broken fence was the prettiest of them all, once. Nobody has had the heart to begin again.", "emotion": "thinking"}
+      ],
+      "reminder_lines": [
+        {"text": "Look in again, dear. The kettle is never quite cold.", "emotion": "smile"}
+      ]
+    },
+    {
+      "scene": "town_square",
+      "id": "daniel_foster", "hide_if_any": [["flag:photo_done","flag:camp_feather","!flag:camp_photo"],["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
+      "name": "Daniel",
+      "pos": [850, 620],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/daniel_foster",
+      "height": 1.0,
+      "show_if": "mission_complete:EV-MQ-004",
+      "speaker": "Daniel",
+      "lines": [
+        {"text": "A face with no name is only half a photograph. That is why I write everything on the back.", "emotion": "smile"}
+      ]
+    },
+    {
+      "scene": "emporium",
+      "id": "george_miller", "hide_if_any": [["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]],
+      "name": "George",
+      "pos": [1268, 300],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/george_miller",
+      "height": 1.0,
+      "speaker": "George",
+      "flag": "met_george_miller",
+      "lines": [
+        {"text": "Customers! Come in, come in. George Miller. If I have not got it, you do not need it.", "emotion": "smile"},
+        {"text": "You are in the old house, then. Your order from last week is... no. No, that was somebody else, years ago.", "emotion": "thinking"},
+        {"text": "Funny how the mind keeps a list. Look around as long as you like. Looking is free.", "emotion": "smile"}
+      ],
+      "lines_when": [{"if":["flag:met_george_miller","mission_complete:M03","!flag:ladder_begun"],"lines":[{"text":"If you are ever up by the Town Hall, do look at the board. I have a note there about a ladder.","emotion":"thinking"},{"text":"Nobody has ever answered it. You would think somebody would notice a ladder.","emotion":"neutral"}]}], "reminder_lines": [
+        {"text": "Bread is from Henry, cabbages are from Samuel, and the gossip is from everybody.", "emotion": "smile"}
+      ]
+    },
+    {"scene":"school_garden","id":"nora_ellis","name":"Nora","pos":[1010,540],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/nora_ellis","speaker":"Nora","lines":[{"text":"Any luck? The book says where each of them likes to live. It is a very bossy book.","emotion":"smile"}],"height":0.94,"show_if":["flag:book_begin","!flag:book_done"]},
+    {"scene":"campground","id":"daniel_foster","name":"Daniel","pos":[610,560],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/daniel_foster","speaker":"Daniel","lines":[{"text":"Back to the lake, then. The far shore, by the reeds.","emotion":"smile"}],"height":1,"show_if":["flag:camp_feather","!flag:camp_photo"]},
+    {"scene":"lake_nw","id":"daniel_foster","name":"Daniel","pos":[1185,165],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/daniel_foster","speaker":"Daniel","lines":[{"text":"Off to a bath, and then to bed. Enjoy the fire.","emotion":"smile"}],"height":1,"show_if":["flag:camp_told","!flag:camp_photo"]},
+    {"scene":"town_hall","id":"elder_ashby","name":"Elder Ashby","pos":[800,455],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/ashby","speaker":"Elder Ashby","lines":[{"text":"Six names, and one line open. That is a good evening's work.","emotion":"smile"}],"height":0.92,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"henry_collins","name":"Henry","pos":[640,500],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/henry_collins","speaker":"Henry","lines":[{"text":"I brought buns. It seemed right.","emotion":"smile"}],"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"eleanor_finch","name":"Eleanor","pos":[715,575],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/eleanor_finch","speaker":"Eleanor","lines":[{"text":"He would have whistled all the way through this, dear.","emotion":"smile"}],"height":0.9,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"daniel_foster","name":"Daniel","pos":[625,700],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/daniel_foster","speaker":"Daniel","lines":[{"text":"No camera tonight. I want to remember this one myself.","emotion":"smile"}],"height":1,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"samuel_carter","name":"Samuel","pos":[960,500],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/samuel_carter","speaker":"Samuel","lines":[{"text":"Walter sent word. He says he can see the lanterns from the lake.","emotion":"smile"}],"height":0.98,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"rose_west","name":"Rose","pos":[1060,540],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/rose_west","speaker":"Rose","lines":[{"text":"Every one of them lit. Look at that!","emotion":"smile"}],"height":0.92,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]},
+    {"scene":"town_hall","id":"george_miller","name":"George","pos":[985,610],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/george_miller","speaker":"George","lines":[{"text":"I lent out eleven lanterns. I have written it down, too.","emotion":"smile"}],"height":1,"show_if":["flag:names_list","flag:names_henry","flag:names_eleanor","flag:names_walter","flag:names_samuel","flag:names_rose","flag:names_george","!later:names_day"]}
   ]
 }

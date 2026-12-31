@@ -25,4 +25,9 @@ lead res://docs/art_requests/cast/sheets/evelyn_side.png evelyn east 590 split l
 lead res://docs/art_requests/cast/sheets/evelyn_diagonals.png evelyn south_east,north_east 590 like=res://docs/art_requests/cast/sheets/evelyn_stand.png
 lead res://docs/art_requests/cast/sheets/hooded_woman_diagonals.png hooded_woman south_east,north_east 490 like=res://docs/art_requests/cast/sheets/hooded_woman_pair_front_back.png still=3
 poses res://docs/art_requests/cast/sheets/hooded_woman_poses.png hooded_woman standing_unhooded,seated_unhooded 490
-# Walter: godot --headless --path . -s res://tools/cut_green_sheet.gd -- strip docs/art_requests/cast/sheets/walter_fishing.png assets/characters/walter/fishing.png data/walter_fishing.json 4 2 200 1.08,1.13,1.33
+# Walter: godot --headless --path . -s res://tools/cut_fishing.gd (docs/art_requests/fishing/walter_bench.png; walter_fishing.png is the older one)
+npcstand res://docs/art_requests/cast/sheets/samuel_stand.png samuel_carter
+npcstand res://docs/art_requests/cast/sheets/nora_stand.png nora_ellis
+npcstand res://docs/art_requests/cast/sheets/eleanor_stand.png eleanor_finch
+npcstand res://docs/art_requests/cast/sheets/daniel_stand.png daniel_foster
+npcstand res://docs/art_requests/cast/sheets/george_stand.png george_miller

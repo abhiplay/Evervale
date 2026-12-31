@@ -7,6 +7,9 @@ const SAVE_PATH := "user://evervale_save.json"
 ## Headless tests save here, so a test run never overwrites the player's progress.
 const TEST_SAVE_PATH := "user://evervale_test_save.json"
 const SAVE_VERSION := 3
+## The slots the player saves into, numbered from 1, each a file of its own beside the main save. Number 0 is the main save itself: the
+## game writes it as the player goes along ("Autosave"), and Continue opens it. The game never writes a slot by itself.
+const SLOTS := 4
 
 var state: Dictionary = {}
 ## The file this run saves to: SAVE_PATH, or TEST_SAVE_PATH while a test runs.
@@ -62,11 +65,12 @@ func start_new_game() -> void:
 	HudEvents.inventory_changed.emit()
 
 
-## Adds items to the inventory, and tells the HUD.
+## Adds items to the inventory, tells the HUD, and lets the pickup be heard (MenuSounds).
 func add_item(item_id: String, count: int = 1) -> void:
 	var inventory: Dictionary = state.inventory
 	inventory[item_id] = int(inventory.get(item_id, 0)) + count
 	HudEvents.inventory_changed.emit()
+	HudEvents.menu_sound.emit("pickup")
 
 
 ## Takes items out of the inventory (all of them when count is -1); the entry goes when none are left.
@@ -193,6 +197,45 @@ func load_game() -> bool:
 		push_error("[SaveSystem] Save file is not valid JSON; starting a new game instead.")
 		return false
 	state = _migrate(parsed)
+	return true
+
+
+## The file of a slot (0: the main save).
+func slot_path(slot: int) -> String:
+	return save_path if slot == 0 else "%s_slot%d.%s" % [save_path.get_basename(), slot, save_path.get_extension()]
+
+
+## What a slot holds, read without loading it. Empty when there is nothing in it or it cannot be read.
+func read_slot(slot: int) -> Dictionary:
+	if not FileAccess.file_exists(slot_path(slot)):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
+	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+
+
+## Saves the game into a slot. The main save is written too, so Continue goes on from here.
+func save_slot(slot: int) -> bool:
+	if not save_game():
+		return false
+	if slot == 0:
+		return true
+	var file := FileAccess.open(slot_path(slot), FileAccess.WRITE)
+	if file == null:
+		push_error("[SaveSystem] Could not write %s (error %d)." % [slot_path(slot), FileAccess.get_open_error()])
+		return false
+	file.store_string(JSON.stringify(state, "\t"))
+	return true
+
+
+## Loads a slot. It becomes the main save as well; the slot itself stays as it is until the player saves into it again.
+func load_slot(slot: int) -> bool:
+	if slot == 0:
+		return load_game()
+	var held := read_slot(slot)
+	if held.is_empty():
+		return false
+	state = _migrate(held)
+	save_game()
 	return true
 
 

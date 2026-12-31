@@ -36,10 +36,13 @@ func _initialize() -> void:
 		save.state.world_state["opening_stage"] = "done"
 		save.state.completed_missions = ["M01", "M02", "M03"]
 		save.state.world_state["library_restricted_open"] = true # the gate in the right wing
-		var place: String = picture.trim_suffix("_settled")
-		if place != picture:
+		var place: String = picture.trim_suffix("_settled").trim_suffix("_open")
+		if picture.ends_with("_settled"):
 			save.state.cutscenes_viewed.append(load("res://scripts/home_pets.gd").CUTSCENE)
 		load("res://scripts/woodland.gd").open_all_routes()
+		if Layers.all().has(picture + "_open"): # this picture shows while its obstacle still stands
+			for flag in {"W05": ["woodland_passage_open"], "W16": ["woodland_thorns_cleared", "woodland_hidden_trail_open"]}[picture]:
+				load("res://scripts/woodland.gd").close_route(flag)
 		var path := "res://scenes/%s.tscn" % place
 		if not ResourceLoader.exists(path):
 			path = "res://scenes/woodland/%s.tscn" % place
@@ -82,11 +85,15 @@ func _check_ways(scene, picture: String) -> void:
 				seen[n] = true
 				edge.append(n)
 	var lost: Array[String] = []
+	# Behind an obstacle that still stands: the way out, and the spawn of who comes from there.
+	var shut: Array = scene.EXITS.filter(func(e): return e is Dictionary and e.has("to") and e.has("requires") and not load("res://scripts/woodland.gd").is_open(e.requires))
 	for spawn in scene.SPAWNS:
+		if shut.any(func(e): return spawn == "from_" + e.to):
+			continue
 		if not _near(walker, seen, Rect2(scene.SPAWNS[spawn], Vector2.ZERO), 14.0):
 			lost.append("spawn " + spawn)
 	for exit in scene.EXITS:
-		if exit is Dictionary and exit.has("rect") and not _near(walker, seen, exit.rect, 40.0):
+		if exit is Dictionary and exit.has("rect") and not shut.has(exit) and not _near(walker, seen, exit.rect, 40.0):
 			lost.append("exit to " + str(exit.get("scene", "")))
 	for thing in scene.interactables:
 		if not _near(walker, seen, Rect2(thing.pos, Vector2.ZERO), 60.0):

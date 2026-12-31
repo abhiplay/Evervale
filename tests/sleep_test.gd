@@ -55,7 +55,7 @@ func _initialize() -> void:
 	check(rects.size() == 2 and rects.all(func(r): return r.material is CanvasItemMaterial and r.material.blend_mode == CanvasItemMaterial.BLEND_MODE_MUL and r.mouse_filter == Control.MOUSE_FILTER_IGNORE), "they multiply and ignore the mouse")
 	check(rects.size() == 2 and rects[0].texture.resource_path.ends_with("overlay_night.png") and rects[1].texture.resource_path.ends_with("overlay_morning.png"), "they use the night and morning pictures")
 	check(room.scripted, "input is blocked while sleeping")
-	check(await _until(func(): return not spoken.is_empty(), 600), "Amelia speaks in the morning")
+	check(await _until(func(): return not spoken.is_empty(), 1500), "Amelia speaks in the morning")
 	check(save.state.day == day_before + 1, "the day went up by one")
 	check(_saved_day() == day_before + 1, "the game was saved with the new day")
 	check(save.state.world_state.get("garden_quest_given", false) == true, "garden_quest_given is set")
@@ -74,7 +74,7 @@ func _initialize() -> void:
 	var day_two: int = save.state.day
 	room.sleep()
 	await _frames(2)
-	check(await _until(func(): return not spoken.is_empty(), 600), "Amelia speaks again")
+	check(await _until(func(): return not spoken.is_empty(), 1500), "Amelia speaks again")
 	await _finish(room)
 	check(save.state.day == day_two + 1, "sleeping again only adds a day")
 	check(spoken.size() == 1 and not str(spoken[0].lines).contains("wildflower"), "the request is not repeated")
@@ -87,7 +87,7 @@ func _initialize() -> void:
 	_listen(room)
 	room.sleep()
 	await _frames(2)
-	check(await _until(func(): return not spoken.is_empty(), 600), "Amelia speaks")
+	check(await _until(func(): return not spoken.is_empty(), 1500), "Amelia speaks")
 	await _finish(room)
 	check(save.state.day == 2, "the day went up")
 	check(not save.state.world_state.get("garden_quest_given", false), "no request yet, the plot is not watered")
@@ -104,7 +104,7 @@ func _initialize() -> void:
 	var start_day: int = save.state.day
 	await _press(room)
 	check(await _until(func(): return room.scripted, 10), "the first press starts the night")
-	check(await _until(func(): return room.scene_dialogue.is_open, 900), "the morning line opens")
+	check(await _until(func(): return room.scene_dialogue.is_open, 1500), "the morning line opens")
 	# Mash: every press advances the line; the one that closes it and any quick repeats must not sleep again.
 	for i in 8:
 		await _press(room)

@@ -42,7 +42,8 @@ func _initialize() -> void:
 		check(place.click_walker.fits(goal[1]) and not place.click_walker.route(place.player.position, goals).is_empty(), "there is a way from the gate to %s" % goal[0])
 	for spot in [["the terrace wall", Vector2(1130, 420)], ["the cliff", Vector2(1190, 300)], ["the sea", Vector2(1450, 400)], ["the beach below", Vector2(1350, 830)], ["the forest", Vector2(80, 300)], ["the box", Vector2(505, 345)]]:
 		check(not place.click_walker.fits(spot[1]), "%s is closed" % spot[0])
-	for part in [["Mast", 382.0], ["Lamp", 548.0], ["Bench", 332.0], ["Telescope", 427.0], ["Wall", 628.0]]:
+	check(place._depth_root.get_children().any(func(n): return n.get_meta("thing", "") == "Bench"), "Bench is depth-sorted with Oliver") # in pieces, along its slanting back edge
+	for part in [["Mast", 345.0], ["Lamp", 548.0], ["Telescope", 427.0], ["Wall", 628.0]]:
 		var node: Node2D = place.find_child(part[0], true, false)
 		check(node != null and node.get_parent() == place.player.get_parent() and is_equal_approx(node.position.y, part[1]), "%s is depth-sorted with Oliver" % part[0])
 	for i in 60:

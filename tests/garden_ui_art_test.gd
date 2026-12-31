@@ -62,7 +62,7 @@ func _initialize() -> void:
 	box.advance()
 	var emotions := []
 	for person in JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json")).people:
-		if person.get("name", "") == "Henry" and person.get("speaker", "") == "Henry":
+		if person.get("name", "") == "Henry" and person.get("speaker", "") == "Henry" and person.scene != "town_hall":
 			for line in person.lines:
 				emotions.append(line.get("emotion", "") if line is Dictionary else "")
 	check(emotions.size() == 5 and emotions.has("thinking") and emotions.has("smile"), "Henry's quest and cafe lines carry emotions")

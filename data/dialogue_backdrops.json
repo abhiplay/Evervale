@@ -1,5 +1,5 @@
 {
-  "_note": "Paintings behind conversations (DialogueStage). Each entry: scene is a SCENE_ID (home_floor1, bedroom_upstairs, town_square, cafe, florist, bookstore, exterior_home, ...); zone, optional, is a data/home_events.json area id (living_room, kitchen, north_room, entry_hall, bedroom_bed, ...) for a painting of one part of a room; image is the painting, a res:// path, best at 1920x1080 or 960x540. A zone's painting is used when Amelia stands in that zone, else the scene's own (an entry with no zone), else the room's picture around her, close up and softened. Example: {\"scene\": \"home_floor1\", \"zone\": \"kitchen\", \"image\": \"res://assets/backdrops/home_kitchen.webp\"}. Add paintings here as they are made; no code change is needed.",
+  "_note": "Paintings behind conversations (DialogueStage). Each entry: scene is a SCENE_ID (home_floor1, bedroom_upstairs, town_square, cafe, florist, bookstore, exterior_home, ...); zone, optional, is a data/home_events.json area id (living_room, kitchen, north_room, entry_hall, bedroom_bed, ...) for a painting of one part of a room; image is the painting, a res:// path, best at 1920x1080 or 960x540. A zone's painting is used when Amelia stands in that zone, else the scene's own (an entry with no zone), else the room's picture around her, close up and softened. after, optional, is a cutscene id: the painting is used only once that cutscene has been seen (the furnished house, after CS-003); before, optional, only until then (the empty house). Example: {\"scene\": \"home_floor1\", \"zone\": \"kitchen\", \"image\": \"res://assets/backdrops/home_kitchen.webp\"}. Add paintings here as they are made; no code change is needed.",
   "backdrops": [
     {
       "scene": "library_reception",
@@ -12,6 +12,194 @@
     {
       "scene": "library_restricted",
       "image": "res://assets/environments/library/backdrops/restricted_study.webp"
+    },
+    {
+      "scene": "home_floor1",
+      "before": "CS-003",
+      "image": "res://assets/environments/backdrops/home_living_room_empty.webp"
+    },
+    {
+      "scene": "home_floor1",
+      "zone": "kitchen",
+      "before": "CS-003",
+      "image": "res://assets/environments/backdrops/home_kitchen_empty.webp"
+    },
+    {
+      "scene": "bedroom_upstairs",
+      "before": "CS-003",
+      "image": "res://assets/environments/backdrops/bedroom_empty.webp"
+    },
+    {
+      "scene": "home_floor1",
+      "after": "CS-003",
+      "image": "res://assets/environments/backdrops/home_living_room.webp"
+    },
+    {
+      "scene": "home_floor1",
+      "zone": "kitchen",
+      "after": "CS-003",
+      "image": "res://assets/environments/backdrops/home_kitchen.webp"
+    },
+    {
+      "scene": "bedroom_upstairs",
+      "after": "CS-003",
+      "image": "res://assets/environments/backdrops/bedroom.webp"
+    },
+    {
+      "scene": "exterior_home",
+      "image": "res://assets/environments/backdrops/home_garden.webp"
+    },
+    {
+      "scene": "town_square",
+      "image": "res://assets/environments/backdrops/town_square.webp"
+    },
+    {
+      "scene": "cafe",
+      "image": "res://assets/environments/backdrops/cafe.webp"
+    },
+    {
+      "scene": "florist",
+      "image": "res://assets/environments/backdrops/florist.webp"
+    },
+    {
+      "scene": "bookstore",
+      "image": "res://assets/environments/backdrops/bookstore.webp"
+    },
+    {
+      "scene": "emporium",
+      "image": "res://assets/environments/backdrops/emporium.webp"
+    },
+    {
+      "scene": "community_garden",
+      "image": "res://assets/environments/backdrops/community_garden.webp"
+    },
+    {
+      "scene": "farm",
+      "image": "res://assets/environments/backdrops/farm.webp"
+    },
+    {
+      "scene": "neighbourhood",
+      "image": "res://assets/environments/backdrops/neighbourhood.webp"
+    },
+    {
+      "scene": "college",
+      "image": "res://assets/environments/backdrops/college.webp"
+    },
+    {
+      "scene": "school_garden",
+      "image": "res://assets/environments/backdrops/school_garden.webp"
+    },
+    {
+      "scene": "town_hall",
+      "image": "res://assets/environments/backdrops/town_hall.webp"
+    },
+    {
+      "scene": "campground",
+      "image": "res://assets/environments/backdrops/campground.webp"
+    },
+    {
+      "scene": "lake_sw",
+      "image": "res://assets/environments/backdrops/lake_cove.webp"
+    },
+    {
+      "scene": "lake_nw",
+      "image": "res://assets/environments/backdrops/lake_far_shore.webp"
+    },
+    {
+      "scene": "beach",
+      "image": "res://assets/environments/backdrops/beach.webp"
+    },
+    {
+      "scene": "forest",
+      "image": "res://assets/environments/backdrops/forest.webp"
+    },
+    {
+      "scene": "hale_cabin_interior",
+      "image": "res://assets/environments/backdrops/cabin_inside.webp"
+    },
+    {
+      "scene": "woodland_W01",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W02",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W03",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W04",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W05",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W06",
+      "image": "res://assets/environments/backdrops/cabin_outside.webp"
+    },
+    {
+      "scene": "woodland_W07",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W08",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W09",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W10",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W11",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W12",
+      "image": "res://assets/environments/backdrops/river_bridge.webp"
+    },
+    {
+      "scene": "woodland_W13",
+      "image": "res://assets/environments/backdrops/fishermans_rest.webp"
+    },
+    {
+      "scene": "woodland_W14",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W15",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W16",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W17",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W18",
+      "image": "res://assets/environments/backdrops/woodland.webp"
+    },
+    {
+      "scene": "woodland_W19",
+      "image": "res://assets/environments/backdrops/garden_arch.webp"
+    },
+    {
+      "scene": "woodland_W20",
+      "image": "res://assets/environments/backdrops/ancient_garden.webp"
+    },
+    {
+      "scene": "woodland_W21",
+      "image": "res://assets/environments/backdrops/woodland.webp"
     }
   ]
 }

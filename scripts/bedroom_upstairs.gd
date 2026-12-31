@@ -15,6 +15,10 @@ const FURNISHED_MASK := "res://data/walkmasks/bedroom_upstairs_furnished.png"
 const BED_POSITION := Vector2(720, 790)
 const FADE_SECONDS := 0.8
 const NIGHT_SECONDS := 1.0
+## The bed with the two of them asleep, over the room's own (tools/cut_home_poses.gd), and how long it is seen.
+const ASLEEP := "res://assets/environments/bedroom_asleep.png"
+const ASLEEP_AT := Vector2(553, 296)
+const ASLEEP_SECONDS := 2.4
 ## The multiply overlays of the night and the morning, and how long they take.
 const NIGHT_OVERLAY := "res://assets/ui/overlay_night.png"
 const MORNING_OVERLAY := "res://assets/ui/overlay_morning.png"
@@ -81,6 +85,7 @@ func sleep() -> void:
 	var out := create_tween()
 	out.tween_property(fade, "modulate:a", 1.0, FADE_SECONDS)
 	await out.finished
+	await _show_asleep()
 	SaveSystem.state.day = int(SaveSystem.state.day) + 1
 	SaveSystem.save_game()
 	await get_tree().create_timer(NIGHT_SECONDS).timeout
@@ -101,6 +106,28 @@ func sleep() -> void:
 	# The press that closed the morning line, and any quick repeats, must not start another night.
 	_bed_ready_at = Time.get_ticks_msec() + int(BED_COOLDOWN_SECONDS * 1000.0)
 	scripted = false
+
+
+## The two of them asleep, seen for a moment in the dark room between two fades. Ends on black, with everyone back where they were.
+func _show_asleep() -> void:
+	var evening := get_node("Evening")
+	evening.force(true)
+	var bed := Sprite2D.new()
+	bed.texture = load(ASLEEP)
+	bed.centered = false
+	bed.position = ASLEEP_AT
+	bed.z_index = 30 # over everything in the room but the lamps' light
+	add_child(bed)
+	var hidden := [player, get_node("AmeliaAtHome").figure, get_node("AmeliaCompanion").figure].filter(func(who): return who.visible)
+	for who in hidden:
+		who.modulate.a = 0.0
+	await create_tween().tween_property(fade, "modulate:a", 0.0, FADE_SECONDS).finished
+	await get_tree().create_timer(ASLEEP_SECONDS).timeout
+	await create_tween().tween_property(fade, "modulate:a", 1.0, FADE_SECONDS).finished
+	bed.queue_free()
+	for who in hidden:
+		who.modulate.a = 1.0
+	evening.force(false)
 
 
 ## A full-screen picture drawn with a multiply blend (white leaves the room as it is, the coloured edges tint it), just
@@ -148,6 +175,10 @@ func _empty_the_room() -> void:
 	for child in get_children():
 		if child is Sprite2D and child.texture == furnished:
 			child.texture = empty
-	# The furniture's pieces are no longer drawn over the player, since there is no furniture to walk behind.
+	# The furniture's own pieces go too (they are sorted with the player, not children of the room), so no bed is left to walk over.
+	for piece in _depth_root.get_children():
+		if piece is Sprite2D and piece.texture == furnished:
+			_depth_root.remove_child(piece)
+			piece.queue_free()
 	occluder_sprites = []
 	WalkMask.apply(self, EMPTY_MASK)

@@ -208,7 +208,7 @@ static func _pad(style: StyleBoxFlat, lead: float, tab: bool) -> StyleBoxFlat:
 	var out: StyleBoxFlat = style.duplicate()
 	out.content_margin_left = (lead + 8.0) if tab else (14.0 + lead)
 	out.content_margin_right = 14.0
-	out.content_margin_top = 2.0
+	out.content_margin_top = 6.0 # the letters of this face sit high in their line
 	out.content_margin_bottom = 2.0
 	return out
 

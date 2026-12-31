@@ -1,7 +1,6 @@
 extends SceneTree
-## Checks: the reading corner's rug is floor that the character walks over (never drawn over her), and the armchair,
-## lamp, side table and plant are depth-sorted by their own base lines, so she is drawn over the armchair from the front
-## and behind it from the back. Run: Godot --headless --path . -s res://tests/reading_corner_depth_test.gd
+## Checks: the bookstore's reading corner (armchair, lamp, table, plant and rug in one picture) is depth-sorted by its base line, so whoever stands
+## before it is drawn over it, and nobody can walk into it. Run: Godot --headless --path . -s res://tests/reading_corner_depth_test.gd
 
 var failures: Array[String] = []
 
@@ -23,25 +22,27 @@ func _initialize() -> void:
 		await process_frame
 	shop.set_physics_process(false)
 
-	print("The rug is floor, the furniture is sorted")
-	var rug: Sprite2D = shop.find_child("Reading_rug", true, false)
-	check(rug.z_index < 0 and not rug.has_meta("furniture"), "the rug is floor under the character")
-	var depth_root: Node2D = shop._depth_root
-	check(rug.get_parent() == shop, "the rug is not in the depth-sorted group")
-	var pieces := ["Reading_chair", "Reading_lamp", "Reading_table", "Reading_plant"]
-	for piece_name in pieces:
-		var piece: Node2D = shop.find_child(piece_name, true, false)
-		check(piece != null and piece.get_parent() == depth_root, "%s is depth-sorted with the character" % piece_name)
-	var chair: Node2D = shop.find_child("Reading_chair", true, false)
-	check(absf(chair.position.y - 290.4) < 0.5, "the armchair's base is its seat edge (%.1f)" % chair.position.y)
+	print("The corner is one piece, sorted by its base line")
+	var corner: Sprite2D = shop.find_child("Reading_corner", true, false)
+	check(corner != null, "the reading corner is there")
+	if corner == null:
+		quit(1)
+		return
+	check(corner.get_parent() == shop._depth_root, "it is depth-sorted with the character")
+	check(corner.z_index == shop.player.z_index, "and nothing but the base line decides who is in front")
 
-	print("The character walks over the rug in front of the armchair")
-	shop.player.position = Vector2(320, 420)
-	for i in 120:
-		shop.move_player(Vector2(0, -1), 0.0)
-		await physics_frame
-	check(shop.player.position.y > 295 and shop.player.position.y < 310, "she stops on the rug in front of the armchair (feet %.0f)" % shop.player.position.y)
-	check(shop.player.position.y > chair.position.y, "from there she is in front of the armchair, so it is drawn under her")
+	print("From every side the character stops at its edge")
+	# Where he starts, and the way he walks: from the front, from the right, and along the wall behind it.
+	for walk in [[Vector2(320, 460), Vector2.UP], [Vector2(280, 460), Vector2.UP], [Vector2(360, 460), Vector2.UP], [Vector2(470, 335), Vector2.LEFT]]:
+		shop.player.position = walk[0]
+		var into := false
+		for i in 150:
+			shop.move_player(walk[1], 0.0)
+			await physics_frame
+			into = into or Rect2(234, 320, 172, 30).has_point(shop.player.position)
+		check(shop.player.position != walk[0] and not into, "from %s he stops at %s, not in the furniture" % [walk[0], shop.player.position.round()])
+		if walk[1] == Vector2.UP:
+			check(shop.player.position.y > corner.position.y, "and is drawn in front of it")
 
 	print("")
 	if failures.is_empty():

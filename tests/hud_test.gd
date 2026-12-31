@@ -106,8 +106,14 @@ func _initialize() -> void:
 	var journal: IconButton = hud.navigation.buttons["journal"]
 	check(journal._label.text == "Journal", "a navigation button is labelled")
 	var settings: IconButton = hud.navigation.buttons["settings"]
+	hud._corners.visible = true # there is no scene in this test, so the HUD hides its corners
 	settings._button.pressed.emit()
-	check(hud.notifications._label.text == "Coming soon", "a screen that is not built yet says so")
+	check(hud.pause_menu.is_open and hud.pause_menu.screen == "settings", "the Settings button opens the settings")
+	hud.pause_menu.close()
+	hud._corners.visible = true
+	(hud.navigation.buttons["map"] as IconButton)._button.pressed.emit()
+	check(hud.pause_menu.is_open and hud.pause_menu.screen == "map", "the Map button opens the world map where there is no floor plan")
+	hud.pause_menu.close()
 	journal._button.pressed.emit()
 	check(hud.journal.visible, "the Journal button opens the journal")
 	hud.journal.hide_journal()

@@ -13,7 +13,10 @@ extends "res://scripts/exterior_home.gd"
 ## interactables[{id,pos,label,lines,speaker?,flag?,requires?,lines_open?}].
 ## A blocker may carry "art": {"blocked": png, "cleared"?: png, "pos": [x, y] (bottom middle, picture pixels), "width": px}. The blocked
 ## picture stands in the depth-sorted group (Oliver passes behind it) while the blocker is active; once the route flag is open it
-## is replaced by the cleared picture (a ground piece) or just removed. Art never changes collision: the polygon does.
+## is replaced by the cleared picture (a ground piece) or just removed. "blocked" may be left out when the obstacle is painted in the scene's own
+## picture. Art never changes collision: the polygon does.
+## A blocker may carry "open", what changes in the scene once its route is open: {"walkable": the ground instead of the scene's, "layers": the name in
+## data/scene_layers.json of the cut-outs instead of the scene's, "spawns": {name: [x, y]}, "looks": {interactable id: {label?, lines?}}}.
 ## An interactable with "requires" shows `lines` while that flag is not open and `lines_open` once it is.
 ## "scripts": [res://scripts/x.gd, ..] (optional) adds a phase node per script, made with .new(scene). An interactable action
 ## with a prefix other than talk: or unlock: is passed to the children's act(action) -> String until one returns non-empty.
@@ -31,6 +34,8 @@ var data: Dictionary = {}
 var walkable: Array[PackedVector2Array] = []
 var blockers: Array = []
 var active_blockers: Array = []
+## The blockers whose "open" changes are in the scene now.
+var _opened: Array[String] = []
 ## Blocker art: blocker id -> {"blocked": Sprite2D, "cleared": Sprite2D or null}. Tests read it.
 var blocker_art := {}
 ## The last "pressed against it" message shown (tests read it).
@@ -185,6 +190,7 @@ func _load_data() -> void:
 		_phase_scripts.append(String(script_path))
 	PICTURE_PATH = String(data.get("picture", ""))
 	IMAGE_SIZE = Vector2(1672, 941)
+	ARRIVES_FACING = {"from_cabin": Vector2.DOWN} # out of the cabin's door, which is not an exit of the picture
 	SPAWNS = {}
 	for spawn_name in data.get("spawns", {}):
 		SPAWNS[spawn_name] = _vec(data.spawns[spawn_name])
@@ -193,6 +199,10 @@ func _load_data() -> void:
 		SPAWN_DEFAULT = SPAWNS[default_name]
 	elif not SPAWNS.is_empty():
 		SPAWN_DEFAULT = SPAWNS.values()[0]
+	for b in data.get("blockers", []):
+		if b.has("open") and Woodland.is_open(String(b.get("requires", ""))):
+			for spawn in b.open.get("spawns", {}):
+				SPAWNS[spawn] = _vec(b.open.spawns[spawn])
 	SPAWN_FROM_MAP = SPAWNS.get("from_village", SPAWN_DEFAULT)
 	GATE_RECT = Rect2()
 	if data.has("village_exit"):
@@ -223,6 +233,7 @@ func _load_data() -> void:
 			"requires": String(b.get("requires", "")),
 			"message": String(b.get("message", "")),
 			"art": b.get("art", {}),
+			"open": b.get("open", {}),
 		})
 
 
@@ -303,6 +314,34 @@ func refresh_routes() -> void:
 	if changed and click_walker != null:
 		click_walker.invalidate()
 	_sync_blocker_art()
+	for b in blockers:
+		if not b.get("open", {}).is_empty() and not _opened.has(b.id) and Woodland.is_open(b.requires):
+			_opened.append(b.id)
+			_apply_open(b.open)
+
+
+## The scene after an obstacle painted in its picture is gone: the ground, the cut-outs and the remarks that go with the cleared picture.
+func _apply_open(open: Dictionary) -> void:
+	if open.has("walkable"):
+		walkable.assign(open.walkable.map(func(points): return _poly(points)))
+		if click_walker != null:
+			click_walker.invalidate()
+		if player != null and not is_walkable(player.position):
+			player.position = _nearest_ground(player.position)
+	if open.has("layers") and DEPTH_SORTED:
+		load("res://scripts/scene_layers.gd").apply(self, open.layers)
+	for id in open.get("looks", {}):
+		_item_by_id(id).merge(open.looks[id], true)
+
+
+## The walkable point nearest to a point.
+func _nearest_ground(point: Vector2) -> Vector2:
+	for reach in range(4, 400, 4):
+		for i in 24:
+			var p := point + Vector2.from_angle(TAU * i / 24.0) * reach
+			if is_walkable(p):
+				return p
+	return point
 
 
 ## Makes the pictures of the blockers that have "art" (see the header). Missing files are reported and skipped, never fatal.
@@ -312,7 +351,9 @@ func _build_blocker_art() -> void:
 		if art.is_empty():
 			continue
 		var pos := _vec(art.get("pos", [0, 0]))
-		var entry := {"blocked": _art_sprite(String(art.get("blocked", "")), pos, float(art.get("width", 0)), true), "cleared": null}
+		var entry := {"blocked": null, "cleared": null}
+		if String(art.get("blocked", "")) != "":
+			entry.blocked = _art_sprite(String(art.blocked), pos, float(art.get("width", 0)), true)
 		if String(art.get("cleared", "")) != "":
 			entry.cleared = _art_sprite(String(art.cleared), pos, float(art.get("cleared_width", art.get("width", 0))), false)
 		blocker_art[b.id] = entry

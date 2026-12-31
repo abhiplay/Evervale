@@ -5,7 +5,7 @@ extends "res://scripts/exterior_home.gd"
 ## by scripts/gen_library_masks.py. Furniture is drawn over the picture and sorted with Amelia by its base line, so she
 ## walks behind it; the globe in the main hall turns. Doors are exits; an exit with "requires" stays shut until its
 ## world_state flag is set, and a room with an "unlocked" variant (the right wing's gate) shows its open picture and mask
-## once that flag is set. Notes are things to look at: closed doorways to rooms not built yet, and the locked gate.
+## once that flag is set. Notes are things to look at, and the locked gate.
 ## Reception's front door is the gate back to the town map.
 
 const DATA_PATH := "res://data/library.json"

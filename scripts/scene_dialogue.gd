@@ -27,6 +27,11 @@ const PORTRAITS := {
 	"Townsman": "res://assets/portraits/townsman/",
 	"Townswoman": "res://assets/portraits/townswoman/",
 	"Walter": "res://assets/portraits/walter/",
+	"George": "res://assets/portraits/george/",
+	"Samuel": "res://assets/portraits/samuel/",
+	"Nora": "res://assets/portraits/nora/",
+	"Daniel": "res://assets/portraits/daniel/",
+	"Eleanor": "res://assets/portraits/eleanor/",
 	"The hooded woman": "res://assets/portraits/hooded_woman/",
 }
 ## Which side of the screen each speaker stands on. Anyone not listed stands on the left.
@@ -40,6 +45,11 @@ const NAME_COLOURS := {
 	"Rose": Color("#ff8f8f"),
 	"Radio": Color("#d9c7a6"),
 	"Walter": Color("#8fd0c8"),
+	"George": Color("#8fb4ea"),
+	"Samuel": Color("#e8c26a"),
+	"Nora": Color("#f2b84b"),
+	"Daniel": Color("#6fc7bd"),
+	"Eleanor": Color("#c9a6e8"),
 	"The hooded woman": Color("#b9cf8a"),
 }
 const NAME_COLOUR := Color("#ffd27a")
@@ -60,7 +70,7 @@ const STAGE_GRACE := 0.2
 const TALK_SECONDS := 1.2
 const TALK_FRAME := "talk_02"
 ## Whose words are a remark when nobody else is in the talk: Oliver's own (the player), and what things say.
-const REMARKS := ["", "Oliver"]
+const REMARKS := ["", "Oliver", "Guest", "Browser", "Customer", "Reader"]
 const CAPTION_WIDTH := 640.0
 const CAPTION_PAD := Vector2(20, 9)
 const CAPTION_FOOT := 16.0

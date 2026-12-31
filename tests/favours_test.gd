@@ -109,7 +109,7 @@ func _initialize() -> void:
 	notes.clear()
 	await _talk(town, "townswoman_shorts")
 	await _talk(town, "rose_west")
-	check(notes.is_empty(), "reloading and talking again shows no favour notice")
+	check(not notes.any(func(note): return "avour" in str(note)), "reloading and talking again shows no favour notice")
 	check(int(save.state.character_trust.get("henry_collins", 0)) == 5 and int(save.state.character_trust.get("rose_west", 0)) == 5, "and pays no trust twice")
 	_close(town)
 

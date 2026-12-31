@@ -1,5 +1,5 @@
 // Makes the menu sounds (assets/audio/ui/*.wav): taps of wood, a page being turned, two small bells; and water poured from a can
-// (assets/audio/garden/pour.wav). All made from waves and noise here.
+// (assets/audio/garden/pour.wav); a dog digging in sand (assets/audio/pets/dig.wav); and fishing (assets/audio/fishing/*.wav). All made from waves and noise here.
 // Run: node tools/make_sounds.mjs
 import fs from "fs";
 
@@ -78,6 +78,62 @@ function pour(seconds) {
 	return out;
 }
 
+/** A dog's paws in dry sand: quick scrapes, two paws in turn, and the grains falling behind him. */
+function dig(seconds) {
+	const out = new Float32Array(Math.round(seconds * RATE));
+	for (let at = 0.02, paw = 0; at < seconds - 0.2; at += 0.11 + 0.02 * Math.abs(random()), paw ^= 1) {
+		let low = 0, high = 0;
+		const from = Math.round(at * RATE), long = 0.085, loud = 0.42 + 0.2 * Math.abs(random());
+		for (let i = 0; i < long * RATE && from + i < out.length; i++) {
+			const t = i / RATE / long;
+			low += (random() - low) * (paw ? 0.34 : 0.27);
+			high += (low - high) * 0.06;
+			out[from + i] += (low - high) * loud * Math.sin(Math.PI * t ** 0.6) * (1 - t);
+		}
+	}
+	for (let i = 0; i < out.length; i++) if (Math.abs(random()) > 0.996) out[i] += random() * 0.05;
+	return out;
+}
+
+/** A rod swung through the air, and the line running out behind it. */
+function cast() {
+	let a = 0, b = 0, c = 0;
+	return make(0.62, (t) => {
+		const f = 500 + 2600 * Math.exp(-(((t - 0.16) / 0.09) ** 2));
+		const w = 1 - Math.exp((-6.2832 * f) / RATE);
+		a += (random() - a) * w; b += (a - b) * w; c += (b - c) * 0.05;
+		const line = t > 0.2 ? 0.05 * Math.max(0, Math.sin(6.2832 * 46 * t)) ** 6 * Math.exp(-(t - 0.2) * 5) * random() : 0;
+		return 0.95 * Math.exp(-(((t - 0.17) / 0.1) ** 2)) * (b - c) + line;
+	});
+}
+
+/** Something falling into water: the slap, the bubble that closes over it, and drops. */
+function splash(seconds, size, loud) {
+	let low = 0, high = 0, phase = 0;
+	const drops = Array.from({ length: Math.round(5 + size * 26) }, () => [0.06 + Math.abs(random()) * seconds * 0.6, 700 + 1900 * Math.abs(random()), 0.05 * Math.abs(random())]);
+	return make(seconds, (t) => {
+		low += (random() - low) * (0.5 - 0.25 * size); high += (low - high) * 0.08;
+		phase += (6.2832 * (430 - 250 * size) * (1 + 7 * t)) / RATE;
+		let out = (low - high) * size * Math.min(t / 0.004, 1) * Math.exp(-t * (15 - 9 * size)) + 0.5 * Math.sin(phase) * Math.min(t / 0.003, 1) * Math.exp(-t * (26 - 8 * size));
+		for (const [at, pitch, much] of drops) if (t > at) out += much * Math.sin(6.2832 * pitch * (t - at) * (1 + 9 * (t - at))) * Math.exp(-(t - at) * 130);
+		return loud * out;
+	});
+}
+
+/** A small brass reel turning: one second of clicks that can go round and round. */
+function reel() {
+	const CLICKS = 15;
+	return make(1, (t) => {
+		const part = (t * CLICKS) % 1, s = part / CLICKS;
+		return 0.17 * Math.min(s / 0.0006, 1) * (Math.sin(6.2832 * 2350 * s) * Math.exp(-s * 420) + 0.6 * Math.sin(6.2832 * 980 * s) * Math.exp(-s * 260) + 0.25 * random() * Math.exp(-s * 700));
+	});
+}
+
+/** A plucked tongue of a kalimba: a round tone with a short bright start. */
+function pluck(pitch, loud, seconds = 1.0) {
+	return make(seconds, (t) => loud * Math.min(t / 0.003, 1) * (Math.sin(6.2832 * pitch * t) * Math.exp(-t * 5) + 0.22 * Math.sin(6.2832 * pitch * 2 * t) * Math.exp(-t * 9) + 0.12 * Math.sin(6.2832 * pitch * 5.4 * t) * Math.exp(-t * 45)));
+}
+
 const SOUNDS = {
 	move: tap(620, 0.16, 0.08),
 	click: tap(410, 0.42),
@@ -87,12 +143,24 @@ const SOUNDS = {
 	close: sum(page(0.3, 4600, 1900, 0.65), later(tap(190, 0.34, 0.16), 0.2)),
 	"../garden/pour": pour(2.4).map((x) => x * 2.1),
 	save: sum(bell(587.33, 0.2), later(bell(880, 0.2), 0.13)),
+	"../pets/dig": dig(1.6),
+	"../fishing/cast": cast(),
+	"../fishing/plop": splash(0.5, 0.12, 0.55),
+	"../fishing/splash": splash(1.1, 1, 0.8),
+	"../fishing/reel": reel(),
+	"../fishing/caught": sum(bell(523.25, 0.17), later(bell(659.25, 0.17), 0.12), later(bell(783.99, 0.2), 0.24)),
+	"../fishing/lost": sum(tap(240, 0.35, 0.16), later(tap(170, 0.35, 0.2), 0.13)),
+	wrong: sum(tap(250, 0.34, 0.16), later(tap(205, 0.34, 0.2), 0.14)),
+	solved: sum(tap(330, 0.3), later(pluck(440, 0.16), 0.08), later(pluck(554.37, 0.16), 0.19), later(pluck(659.25, 0.18), 0.3)),
+	complete: sum(pluck(293.66, 0.15), later(pluck(440, 0.15), 0.14), later(pluck(587.33, 0.15), 0.28), later(sum(pluck(739.99, 0.15, 1.05), bell(880, 0.05).slice(0, 46000)), 0.42)),
 };
 
 fs.mkdirSync(OUT, { recursive: true });
 fs.mkdirSync(OUT + "../garden", { recursive: true });
+fs.mkdirSync(OUT + "../pets", { recursive: true });
+fs.mkdirSync(OUT + "../fishing", { recursive: true });
 for (const [name, s] of Object.entries(SOUNDS)) {
-	const n = Math.round(0.006 * RATE); // no click at the end
+	const n = name.endsWith("reel") ? 0 : Math.round(0.006 * RATE); // no click at the end (the reel goes round)
 	for (let i = 0; i < n; i++) s[s.length - 1 - i] *= i / n;
 	const b = Buffer.alloc(44 + s.length * 2);
 	b.write("RIFF", 0); b.writeUInt32LE(36 + s.length * 2, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);

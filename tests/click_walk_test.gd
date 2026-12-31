@@ -79,7 +79,7 @@ func _initialize() -> void:
 	for zone in map.zones:
 		if zone.id == "home":
 			home = zone
-	check(map.click_at(Vector2(300, 790)) == "ignored", "a click on the house itself does nothing")
+	check(map.click_at(Vector2(366, 640)) == "ignored", "a click on the house itself does nothing")
 	check(map.walk_to_place(home) == "walking" or map.here == "home", "walking to Home goes to its gate")
 	_close(map)
 

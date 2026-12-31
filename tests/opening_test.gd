@@ -70,7 +70,7 @@ func _initialize() -> void:
 	check(save.state.world_state.get("opening_stage", "") == "done", "the house conversation ends the opening")
 	check(not _has_evelyn(house), "Evelyn has left the house")
 	check(save.state.world_state.get("house_task", "") == "active", "Oliver's look around the house has started")
-	check(_last_speaker == "Oliver", "Oliver says he will look around: Amelia has gone out with Evelyn")
+	check(_last_speaker == "Oliver", "Oliver says he will look around")
 	check(not house.scripted, "control comes back after the opening")
 	var has_radio := false
 	for item in house.interactables:

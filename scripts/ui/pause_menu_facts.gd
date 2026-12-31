@@ -70,6 +70,20 @@ static func completed_main(state: Dictionary) -> Array:
 	return done
 
 
+## The side quests done, in the order they were finished.
+static func completed_side(state: Dictionary) -> Array:
+	return state.get("completed_missions", []).filter(func(id): return str(GameData.missions.get(id, {}).get("category", "")) == "side")
+
+
+## The side quests that are on, each with the step it is at: [{title, step, description}].
+static func side_progress() -> Array:
+	var out: Array = []
+	for id in MissionTracker.active_side():
+		var step := MissionTracker.side_step(id)
+		out.append({"title": mission_title(id), "step": str(step.get("title", "")), "description": MissionTracker._fill(str(step.get("description", "")))})
+	return out
+
+
 static func mission_title(id: String) -> String:
 	return str(GameData.missions.get(id, {}).get("title", id))
 
@@ -154,7 +168,7 @@ static func next_map_places() -> Array:
 	var places: Array = []
 	for dest_id in ids:
 		var dest: Dictionary = json(DESTINATIONS_FILE).get(str(dest_id), {})
-		var place := str(dest.get("world", dest.get("map_place", "")))
+		var place := MapAccess.shown_place(str(dest.get("world", dest.get("map_place", ""))))
 		if place != "" and not places.has(place):
 			places.append(place)
 	return places
@@ -358,6 +372,20 @@ static func puzzles_solved(state: Dictionary) -> Array:
 	return out
 
 
+## The fish caught, with the best weight of each, and what people call him for it: {standing, caught: [{icon, text}]}, or empty.
+static func fishing(state: Dictionary) -> Dictionary:
+	var log: Dictionary = world(state).get("fishing", {})
+	var caught: Dictionary = log.get("caught", {})
+	if caught.is_empty():
+		return {}
+	var fish_log: GDScript = load("res://scripts/fishing_log.gd")
+	var out := {"standing": "%s, %d fame. %d of %d kinds caught." % [fish_log.rank(int(log.get("fame", 0))), int(log.get("fame", 0)), caught.size(), fish_log.data().fish.size()], "caught": []}
+	for one in fish_log.data().fish:
+		if caught.has(one.id):
+			out.caught.append({"icon": fish_log.icon(one.id), "text": "%s, best %s" % [one.name, fish_log.kilos(float(caught[one.id].best))]})
+	return out
+
+
 ## Leads the player holds: the trail marks found (and where), and the cabin once someone has told of it.
 static func leads(state: Dictionary) -> Array:
 	var out: Array = []
@@ -435,11 +463,25 @@ const SCENE_PICTURES := {
 	"town_square": TOWN_PICTURE, "cafe": ["res://assets/environments/cafe_interior.webp", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"bookstore": ["res://assets/environments/bookstore_interior.webp", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"florist": ["res://assets/environments/florist_interior.webp", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"emporium": ["res://assets/environments/emporium_interior.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"community_garden": GARDEN_PICTURE, "forest": FOREST_PICTURE,
 }
 const PLACE_PICTURES := {
 	"home": HOME_PICTURE, "town_square": TOWN_PICTURE, "greenhouse": GARDEN_PICTURE, "forest": FOREST_PICTURE,
 	"cafe": SCENE_PICTURES["cafe"], "bookshop": SCENE_PICTURES["bookstore"],
+	"farm": ["res://assets/environments/farm.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"riverbank": ["res://assets/environments/riverbank.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"college": ["res://assets/environments/college.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"residential": ["res://assets/environments/neighbourhood.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"beach": ["res://assets/environments/beach.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"viewpoint": ["res://assets/environments/viewpoint.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"lighthouse": ["res://assets/environments/lighthouse_front.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"lake": ["res://assets/environments/lake_sw.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"old_mill": ["res://assets/environments/old_mill.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"town_hall": ["res://assets/environments/town_hall.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"mountain_trail": ["res://assets/environments/mountain_trail.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"school_garden": ["res://assets/environments/school_garden.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"campground": ["res://assets/environments/campground.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 }
 
 
@@ -483,17 +525,19 @@ static func travel_allowed(scene: Node) -> bool:
 	return scene.get("change_scenes") == true
 
 
-## The save file on disk, read without loading it. Empty when there is none or it cannot be read.
-static func saved_state() -> Dictionary:
-	if not SaveSystem.has_save():
-		return {}
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SaveSystem.save_path))
-	return parsed if typeof(parsed) == TYPE_DICTIONARY else {}
+## A save on disk (0: the main save, 1 to 4: a slot), read without loading it. Empty when there is none or it cannot be read.
+static func saved_state(slot := 0) -> Dictionary:
+	return SaveSystem.read_slot(slot)
 
 
 ## The save's time as unix seconds (UTC), 0 when there is none.
-static func saved_at() -> int:
-	return FileAccess.get_modified_time(SaveSystem.save_path) if SaveSystem.has_save() else 0
+static func saved_at(slot := 0) -> int:
+	var path: String = SaveSystem.slot_path(slot)
+	return FileAccess.get_modified_time(path) if FileAccess.file_exists(path) else 0
+
+
+static func slot_name(slot: int) -> String:
+	return "Autosave" if slot == 0 else "Slot %d" % slot
 
 
 const MONTHS := ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]

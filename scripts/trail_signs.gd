@@ -14,7 +14,8 @@ extends Node2D
 ## written before anything is given): Trail Cache Key, Partial cabin map, north_trail_open, cabin_route_known, Amelia +5.
 ## Nothing here gates the way from W05 to W06.
 ##
-## The carved glyphs are drawn in code (placeholder, no new image files): draw_symbol() is a local fallback.
+## The three carvings are part of the painted scenes; here they only glow until they are found. The hollow is a picture, cut by
+## tools/cut_items.gd from docs/art_requests/items/trail_pieces.png.
 
 const MISSION := "EV-MQ-005"
 const PUZZLE_ID := "EV-PZ-001"
@@ -35,9 +36,14 @@ const REWARD_AFFINITY := 5
 const TRUNK_UNLOCK_ID := "unlock_W04_W02_trunk"
 const TRUNK_UNLOCK_POS := Vector2(620, 396)
 
-const MARK_SIZE := 26.0
-const MARK_LIGHT := Color(0.9, 0.78, 0.55, 0.92)
-const MARK_SHADOW := Color(0.08, 0.05, 0.03, 0.6)
+## Where each carving is in its painted scene, and how far the glow round it reaches.
+const CARVED := {"leaf": [Vector2(1577, 509), 30.0], "fence": [Vector2(568, 284), 74.0], "lens": [Vector2(992, 62), 44.0]}
+const HOLLOW_CLOSED := preload("res://assets/environments/woodland/trail/hollow_closed.png")
+const HOLLOW_OPEN := preload("res://assets/environments/woodland/trail/hollow_open.png")
+## How wide the hollow is drawn, in picture pixels.
+const HOLLOW_WIDE := 112.0
+## The woods are painted darker than the piece.
+const SHADE := Color(0.72, 0.74, 0.7)
 
 var scene
 ## id -> the scene's interactable (the same Dictionary the scene holds); raw JSON entries by id.
@@ -239,95 +245,13 @@ func _draw() -> void:
 		if SIGNS.has(id):
 			var symbol: String = SIGNS[id]
 			if world.get(SEEN_FLAGS[symbol], false) != true:
-				# A faint pale halo on a mark not yet found, so it can be spotted from the path.
-				draw_circle(pos, MARK_SIZE * 1.9, Color(0.95, 0.88, 0.65, 0.10))
-			draw_symbol(self, symbol, pos, MARK_SIZE, MARK_LIGHT, MARK_SHADOW)
+				# A faint pale glow on a carving not yet found, so it can be spotted from the path.
+				for ring in 4:
+					draw_circle(CARVED[symbol][0], CARVED[symbol][1] * (1.0 - ring * 0.2), Color(0.98, 0.9, 0.62, 0.07))
 		else:
-			_draw_cache(pos, world.get(FLAG_OPENED, false) == true)
+			_draw_art(HOLLOW_OPEN if world.get(FLAG_OPENED, false) == true else HOLLOW_CLOSED, pos, HOLLOW_WIDE)
 
 
-func _draw_cache(pos: Vector2, opened: bool) -> void:
-	# A hollow under the arch of two roots: a dark half-ellipse with root strokes curving over it.
-	var hollow := PackedVector2Array()
-	for i in 17:
-		var a := PI * i / 16.0
-		hollow.append(pos + Vector2(cos(a) * 26.0, -sin(a) * 22.0 + 12.0))
-	draw_colored_polygon(hollow, Color(0.04, 0.03, 0.02, 0.92))
-	var root_dark := Color(0.2, 0.14, 0.08, 0.95)
-	var root_light := Color(0.42, 0.31, 0.19, 0.9)
-	for side in [-1.0, 1.0]:
-		var arch := PackedVector2Array()
-		for i in 13:
-			var t := i / 12.0
-			arch.append(pos + Vector2(side * (28.0 - 6.0 * t), 14.0 - 40.0 * t))
-		draw_polyline(arch, root_dark, 7.0, true)
-		draw_polyline(arch, root_light, 3.0, true)
-	draw_polyline(PackedVector2Array([pos + Vector2(-34, 16), pos + Vector2(-20, 13)]), root_dark, 4.0, true)
-	draw_polyline(PackedVector2Array([pos + Vector2(34, 16), pos + Vector2(20, 13)]), root_dark, 4.0, true)
-	if not opened:
-		# Closed: the same dark hollow, with a small plate set low inside it (dark showing above and around it).
-		var plate := Rect2(pos + Vector2(-10, 0), Vector2(20, 11))
-		draw_rect(plate, Color(0.42, 0.34, 0.24, 0.95))
-		draw_rect(plate, Color(0.12, 0.09, 0.05, 0.9), false, 1.5)
-		for dx in [-5.0, 0.0, 5.0]:
-			draw_circle(pos + Vector2(dx, 5.5), 1.6, Color(0.1, 0.07, 0.04, 0.9))
-	else:
-		# Open and empty: the plate is swung aside, a little oilcloth left behind in the dark.
-		draw_rect(Rect2(pos + Vector2(-26, -4), Vector2(8, 16)), Color(0.36, 0.29, 0.2, 0.9))
-		draw_rect(Rect2(pos + Vector2(-6, 6), Vector2(14, 5)), Color(0.16, 0.12, 0.07, 0.8))
-
-
-## A carved glyph (placeholder, drawn in code) on any CanvasItem: "leaf", "fence" or "lens", centred on `centre`, `size` being
-## its half height. A dark offset stroke under a light one reads as a cut in bark.
-static func draw_symbol(canvas: CanvasItem, symbol: String, centre: Vector2, size: float, light: Color, shadow: Color) -> void:
-	for pass_index in 2:
-		var shift := Vector2(1.5, 1.5) if pass_index == 0 else Vector2.ZERO
-		var colour := shadow if pass_index == 0 else light
-		var grow := maxf(size / 17.0, 1.0) * 0.85 + 0.15
-		var width := (3.2 if pass_index == 0 else 2.0) * grow
-		for line in _strokes(symbol, size):
-			var points := PackedVector2Array()
-			for p in line:
-				points.append(centre + shift + p)
-			canvas.draw_polyline(points, colour, width, true)
-
-
-## The strokes of a symbol as polylines around the origin.
-static func _strokes(symbol: String, s: float) -> Array:
-	match symbol:
-		"leaf":
-			var right := PackedVector2Array()
-			var left := PackedVector2Array()
-			for i in range(0, 17):
-				var t := PI * i / 16.0
-				var y := -s * cos(t)
-				var w := 0.55 * s * sin(t)
-				right.append(Vector2(w, y))
-				left.append(Vector2(-w, y))
-			return [
-				right, left,
-				PackedVector2Array([Vector2(0, -s), Vector2(0, s * 1.25)]),
-				PackedVector2Array([Vector2(0, -s * 0.1), Vector2(s * 0.4, -s * 0.5)]),
-				PackedVector2Array([Vector2(0, s * 0.3), Vector2(-s * 0.4, -s * 0.1)]),
-			]
-		"fence":
-			var strokes: Array = []
-			for dx in [-0.7, 0.0, 0.7]:
-				var x: float = dx * s
-				strokes.append(PackedVector2Array([Vector2(x - s * 0.17, -s * 0.55), Vector2(x, -s * 0.9), Vector2(x + s * 0.17, -s * 0.55), Vector2(x + s * 0.17, s * 0.9), Vector2(x - s * 0.17, s * 0.9), Vector2(x - s * 0.17, -s * 0.55)]))
-			strokes.append(PackedVector2Array([Vector2(-s * 1.0, s * 0.1), Vector2(s * 1.0, s * 0.1)]))
-			return strokes
-		"lens":
-			var upper := PackedVector2Array()
-			var lower := PackedVector2Array()
-			for i in range(0, 17):
-				var x := -s * 1.15 + s * 2.3 * i / 16.0
-				var k := 1.0 - pow(x / (s * 1.15), 2.0)
-				upper.append(Vector2(x, -0.6 * s * k))
-				lower.append(Vector2(x, 0.6 * s * k))
-			var ring := PackedVector2Array()
-			for i in range(0, 13):
-				var a := TAU * i / 12.0
-				ring.append(Vector2(cos(a), sin(a)) * s * 0.28)
-			return [upper, lower, ring]
-	return []
+func _draw_art(art: Texture2D, middle: Vector2, wide: float) -> void:
+	var size := Vector2(wide, wide * art.get_height() / art.get_width())
+	draw_texture_rect(art, Rect2(middle - size / 2.0, size), false, SHADE)

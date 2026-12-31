@@ -22,7 +22,16 @@
     { "id": "W16_W17_thorns", "exit": "W16_to_W17",
       "polygon": [[1160,560],[1190,553],[1220,546],[1250,539],[1290,530],[1400,470],[1490,380],[1490,500],[1400,540],[1300,600],[1270,603],[1240,606],[1210,608],[1185,610],[1160,612]],
       "requires": "woodland_thorns_cleared",
-      "message": "Thorns and vines choke the arch and the path beyond it. Oliver would need something to cut with." }
+      "message": "Thorns and vines choke the arch and the path beyond it. Oliver would need something to cut with.",
+      "art": { "cleared": "res://assets/environments/woodland/blockers/w16_thorns_cleared.png", "pos": [836, 941], "width": 1672 },
+      "open": {
+        "walkable": [[[0,383],[200,386],[400,420],[560,442],[625,470],[640,482],[900,480],[1080,482],[1150,470],[1300,440],[1420,420],[1500,392],[1672,392],[1672,456],[1500,458],[1400,482],[1290,508],[1180,535],[1040,560],[900,580],[890,610],[888,700],[905,800],[920,941],[836,941],[830,860],[802,780],[786,700],[776,640],[720,590],[620,545],[540,500],[400,474],[200,475],[0,468]]],
+        "layers": "W16_open",
+        "looks": {
+          "W16_arch": { "label": "Stone arch", "lines": ["A great stone arch, with the road running past its foot. Something was built here once."] },
+          "W16_ruins": { "lines": ["Without the brambles it is plainly a wall, stepped down on both sides like a stair."] }
+        }
+      } }
   ],
   "interactables": [
     { "id": "W16_arch", "pos": [850, 600], "label": "Vine-choked arch",

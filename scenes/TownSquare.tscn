@@ -105,6 +105,18 @@ size = Vector2(680, 206)
 [sub_resource type="RectangleShape2D" id="shape_29"]
 size = Vector2(851, 206)
 
+[sub_resource type="RectangleShape2D" id="shape_door_bookstore"]
+size = Vector2(65, 135)
+
+[sub_resource type="RectangleShape2D" id="shape_door_cafe"]
+size = Vector2(60, 135)
+
+[sub_resource type="RectangleShape2D" id="shape_door_florist"]
+size = Vector2(68, 135)
+
+[sub_resource type="RectangleShape2D" id="shape_door_emporium"]
+size = Vector2(85, 150)
+
 [node name="TownSquare" type="Node2D" unique_id=1446929213]
 script = ExtResource("1_script")
 metadata/static_scene = true
@@ -381,6 +393,30 @@ position = Vector2(1417.5, 472.5)
 [node name="Shape" type="CollisionShape2D" parent="Solid_emporium_crates_right" unique_id=1666964900]
 shape = SubResource("shape_27")
 
+[node name="Solid_bookstore_door" type="StaticBody2D" parent="."]
+position = Vector2(332.5, 397.5)
+
+[node name="Shape" type="CollisionShape2D" parent="Solid_bookstore_door"]
+shape = SubResource("shape_door_bookstore")
+
+[node name="Solid_cafe_door" type="StaticBody2D" parent="."]
+position = Vector2(650, 397.5)
+
+[node name="Shape" type="CollisionShape2D" parent="Solid_cafe_door"]
+shape = SubResource("shape_door_cafe")
+
+[node name="Solid_florist_door" type="StaticBody2D" parent="."]
+position = Vector2(896, 397.5)
+
+[node name="Shape" type="CollisionShape2D" parent="Solid_florist_door"]
+shape = SubResource("shape_door_florist")
+
+[node name="Solid_emporium_door" type="StaticBody2D" parent="."]
+position = Vector2(1312.5, 410)
+
+[node name="Shape" type="CollisionShape2D" parent="Solid_emporium_door"]
+shape = SubResource("shape_door_emporium")
+
 [node name="Solid_road_left_of_gate" type="StaticBody2D" parent="." unique_id=1272993625]
 position = Vector2(340, 838)
 
@@ -418,7 +454,7 @@ metadata/exit_rect = Rect2(622, 466, 58, 16)
 
 [node name="Exit_to_florist" type="Marker2D" parent="." unique_id=468972426]
 position = Vector2(895, 477)
-metadata/exit_rect = Rect2(862, 470, 38, 16)
+metadata/exit_rect = Rect2(862, 470, 68, 16)
 
 [node name="Gate" type="Marker2D" parent="." unique_id=404305834]
 position = Vector2(750, 722)

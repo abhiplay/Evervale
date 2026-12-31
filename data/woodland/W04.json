@@ -23,7 +23,9 @@
   "blockers": [
     { "id": "W04_W02_trunk", "exit": "W04_to_W02", "polygon": [[520,215],[670,215],[670,330],[520,330]],
       "requires": "woodland_west_open",
-      "message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand." }
+      "message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand.",
+      "art": { "cleared": "res://assets/environments/woodland/blockers/w04_trunk_cleared.png", "pos": [630, 640], "width": 1040 },
+      "open": { "looks": { "W04_trail_fence": { "lines_again": ["Three posts and a rail, on the piece of the trunk beside the track. Whoever sawed through it went round the carving."] } } } }
   ],
   "interactables": [
     { "id": "W04_worn_path", "pos": [800, 625], "label": "Worn path",

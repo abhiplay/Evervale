@@ -196,6 +196,10 @@ func _copy_pet() -> void:
 	if not pet.visible or not is_instance_valid(_pet_source):
 		return
 	if _pet_source is AnimatedSprite2D:
+		# One whole picture: the grid of a pet talked to before (Coco's sheet) must not cut it up.
+		pet.frame = 0
+		pet.hframes = 1
+		pet.vframes = 1
 		pet.texture = _pet_source.sprite_frames.get_frame_texture(_pet_source.animation, _pet_source.frame)
 	else:
 		pet.texture = _pet_source.texture
@@ -247,11 +251,18 @@ func _painting() -> Texture2D:
 		var image: String = entry.get("image", "")
 		if image == "" or not ResourceLoader.exists(image):
 			continue
+		# The furnished house, say, is not shown before the furniture is there, nor the empty one afterwards.
+		if entry.has("after") and not _seen(entry.after) or entry.has("before") and _seen(entry.before):
+			continue
 		if entry.get("zone", "") == zone and zone != "":
 			return load(image)
 		if entry.get("zone", "") == "":
 			scene_painting = image
 	return load(scene_painting) if scene_painting != "" else null
+
+
+func _seen(cutscene_id: String) -> bool:
+	return get_node("/root/SaveSystem").state.cutscenes_viewed.has(cutscene_id)
 
 
 ## The home_events.json area of this scene that Amelia stands in, or "".

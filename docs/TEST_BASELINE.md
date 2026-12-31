@@ -32,6 +32,8 @@ Recorded 2026-12-28 on branch `act1-checkpoint`, after phases P4 to P8 were buil
 (An art defect in `W04-fallen-tree-crossing.png`.)
 
 ### `reading_corner_depth_test` (TIMEOUT at 150 s)
+
+Mended on 30 December 2026: the test looked for a rug, chair, lamp and table of their own; the shop has one reading corner picture. It passes (10 checks). What follows is how it failed before.
 Prints this error at its start and then hangs. The test is stale: the node it reads no longer exists.
 ```
 SCRIPT ERROR: Invalid access to property or key 'z_index' on a base object of type 'null instance'.

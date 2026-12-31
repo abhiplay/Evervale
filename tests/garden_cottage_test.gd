@@ -324,7 +324,8 @@ func _check_reach(scene) -> void:
 	check(reached[start.y * cols + start.x] == 1 and free[start.y * cols + start.x] == 1, "the spawn itself is walkable")
 	var spots := {"the plot (where Oliver waters it)": Vector2(530, 652)}
 	for socket in load("res://scripts/garden_quest.gd").SOCKETS:
-		spots["socket " + socket.id] = socket.pos
+		# A planted flower is solid: he gets to the lawn in front of it.
+		spots["socket " + socket.id] = socket.pos + (Vector2(0, 40) if save.state.world_state.get("garden_sockets", []).has(socket.id) else Vector2.ZERO)
 	for name in spots:
 		var spot: Vector2 = spots[name]
 		var index := int(round(spot.y / STEP)) * cols + int(round(spot.x / STEP))

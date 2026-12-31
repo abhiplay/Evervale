@@ -23,13 +23,18 @@ const SHED_USE := Vector2(1230, 334)
 ## again on every visit: put the can back (the "shed" spot above), the journal, the photograph, the pressed flower. Each sets its
 ## flag first, then discovers its evidence (SaveSystem.discover_evidence) and opens its viewer. When all four flags hold, the
 ## reward is granted once (recipe_garden_tonic is its one-shot flag, written first) and MissionTracker completes the mission.
-## ART IS PLACEHOLDER: there is no painted workbench; the three spots stand on the verge in front of the shed, and the journal
-## pages and the photograph use the placeholder pictures named in data/items.json and data/evidence.json.
+## The journal, the photograph and the flower lie on the workbench beside the shed (garden/shed_bench.png, made by tools/make_shed_bench.gd),
+## which is there as long as they can be looked at; each spot is where Oliver stands in front of its thing.
 const SHED_MISSION := "EV-MQ-003"
+const BENCH_TEXTURE := "res://assets/environments/garden/shed_bench.png"
+## The middle of the bench's foot, how wide it is drawn, and the ground it takes up.
+const BENCH_AT := Vector2(1030, 300)
+const BENCH_WIDE := 128.0
+const BENCH_SOLID := Rect2(970, 268, 120, 30)
 const SHED_SPOTS := [
-	{"id": "shed_journal", "pos": Vector2(1130, 336), "label": "Look at the old journal", "flag": "shed_journal_read"},
-	{"id": "shed_photo", "pos": Vector2(1180, 338), "label": "Look at the photograph", "flag": "shed_photo_seen"},
-	{"id": "shed_flower", "pos": Vector2(1280, 336), "label": "Look at the pressed flower", "flag": "shed_flower_seen"},
+	{"id": "shed_journal", "pos": Vector2(992, 352), "label": "Look at the old journal", "flag": "shed_journal_read"},
+	{"id": "shed_photo", "pos": Vector2(1029, 352), "label": "Look at the photograph", "flag": "shed_photo_seen"},
+	{"id": "shed_flower", "pos": Vector2(1067, 352), "label": "Look at the pressed flower", "flag": "shed_flower_seen"},
 ]
 const SHED_JOURNAL_ITEM := "journal_hale_pages"
 const SHED_PHOTO_ID := "EV-PH-01"
@@ -64,6 +69,8 @@ var _shed_busy := false
 var _mud: Node
 var _shed_open_sprite: Sprite2D
 var _shed_spots_on := false
+var _bench: Sprite2D
+var _bench_shape: CollisionShape2D
 
 
 func _init() -> void:
@@ -109,6 +116,31 @@ func _build_ground() -> void:
 	_shed_open_sprite.position = Vector2(SHED_TOP_LEFT.x, SHED_BASE_Y)
 	_shed_open_sprite.visible = SaveSystem.state.world_state.get("shed_opened", false) == true
 	_depth_root.add_child(_shed_open_sprite)
+	_bench = Sprite2D.new()
+	_bench.name = "ShedBench"
+	_bench.texture = load(BENCH_TEXTURE)
+	_bench.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_bench.scale = Vector2.ONE * (BENCH_WIDE / _bench.texture.get_width())
+	_bench.offset = Vector2(0, -_bench.texture.get_height() / 2.0)
+	_bench.position = BENCH_AT
+	_bench.visible = false
+	_depth_root.add_child(_bench)
+	var shadow := Sprite2D.new()
+	shadow.texture = _shadow_texture()
+	shadow.scale = Vector2(BENCH_WIDE * 1.15, 34) / shadow.texture.get_size()
+	shadow.position = Vector2(0, -8) / _bench.scale
+	shadow.scale /= _bench.scale
+	shadow.modulate = Color(0, 0, 0, 0.5)
+	shadow.show_behind_parent = true
+	_bench.add_child(shadow)
+	var body := StaticBody2D.new()
+	body.position = BENCH_SOLID.get_center()
+	_bench_shape = CollisionShape2D.new()
+	_bench_shape.shape = RectangleShape2D.new()
+	_bench_shape.shape.size = BENCH_SOLID.size
+	_bench_shape.disabled = true
+	body.add_child(_bench_shape)
+	add_child(body)
 
 
 func _do_action(action: String) -> void:
@@ -217,6 +249,8 @@ func _sync_shed_spots() -> void:
 	if want == _shed_spots_on:
 		return
 	_shed_spots_on = want
+	_bench.visible = want
+	_bench_shape.set_deferred("disabled", not want)
 	if want:
 		for spot in SHED_SPOTS:
 			interactables.append({"id": spot.id, "pos": spot.pos, "label": spot.label, "action": spot.id})

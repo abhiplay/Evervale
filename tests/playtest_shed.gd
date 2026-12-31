@@ -4,9 +4,9 @@ extends "res://tests/playtest_lib.gd"
 
 const HOME := "res://scenes/ExteriorHome.tscn"
 const GARDEN := "res://scenes/CommunityGarden.tscn"
-const SPOT_JOURNAL := Vector2(1130, 336)
-const SPOT_PHOTO := Vector2(1180, 338)
-const SPOT_FLOWER := Vector2(1280, 336)
+const SPOT_JOURNAL := Vector2(992, 352)
+const SPOT_PHOTO := Vector2(1029, 352)
+const SPOT_FLOWER := Vector2(1067, 352)
 const SPOT_SHED := Vector2(1230, 334)
 
 var point_signals: Array = []

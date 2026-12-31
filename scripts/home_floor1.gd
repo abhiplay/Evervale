@@ -28,6 +28,7 @@ func _init() -> void:
 	PLAYER_SCALE = PlayerCharacter.WHOLE_PICTURE
 	MAP_PLACE = "home"
 	SCENE_ID = "home_floor1"
+	ARRIVES_FACING = {"from_bedroom": Vector2.LEFT} # off the stairs, into the room
 
 
 func _ready() -> void:
@@ -86,6 +87,7 @@ func settle() -> void:
 		if rect.grow(8).has_point(player.position):
 			player.position = SETTLED_SPOT
 			break
+	get_node("AmeliaCompanion").leave_him() # she makes a start on the kitchen (amelia_at_home.gd)
 	for child in get_children():
 		if child is HomePets:
 			child.place_pets()

@@ -22,7 +22,7 @@ func _init() -> void:
 		{"rect": Rect2(-20, 330, 44, 120), "scene": "res://scenes/Beach.tscn", "spawn": "from_lighthouse"},
 	]
 	TALL = [
-		{"name": "Tower", "outline": [
+		{"name": "Tower", "sort": 430.0, "outline": [
 			Vector2(1107, 148), Vector2(1160, 160), Vector2(1200, 195), Vector2(1222, 250), Vector2(1220, 310), Vector2(1200, 350),
 			Vector2(1212, 400), Vector2(1208, 450), Vector2(1185, 495), Vector2(1142, 515), Vector2(1020, 515), Vector2(985, 480),
 			Vector2(966, 430), Vector2(970, 380), Vector2(988, 330), Vector2(980, 280), Vector2(988, 220), Vector2(1020, 180),

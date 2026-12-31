@@ -3,7 +3,7 @@ extends SceneTree
 ## names never overlap, it keeps its size on the screen, and no name gives the story away.
 ## Run: Godot --headless --path . -s res://tests/name_tags_test.gd
 
-const SCENES := ["TownSquare", "Cafe", "Bookstore", "Florist", "LibraryMainHall", "LakeSW"]
+const SCENES := ["TownSquare", "Cafe", "Bookstore", "Florist", "Emporium", "LibraryMainHall", "LakeSW", "Farm", "College", "Neighbourhood"]
 const SECRET := ["mara", "witch", "unremembered", "hollow", "daughter"]
 
 var failures: Array[String] = []

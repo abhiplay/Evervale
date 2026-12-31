@@ -54,7 +54,7 @@ func _initialize() -> void:
 	root.add_child(map)
 	await process_frame
 	check(not map.visible and not hud_events.screen_open, "the map is shut at first, and the game is free")
-	map.show_plan(PLAN.for_scene("home_floor1"), "ground_floor")
+	map.show_section(load("res://scripts/section_map.gd").for_scene("home_floor1"))
 	check(map.visible and hud_events.screen_open, "the map opens, and the game takes no movement")
 	map.close()
 	check(not map.visible and not hud_events.screen_open, "closing the map gives the game back its movement")
@@ -72,8 +72,9 @@ func _initialize() -> void:
 func _scene_path(scene_id: String) -> String:
 	var names := {
 		"home_floor1": "HomeFloor1", "bedroom_upstairs": "BedroomUpstairs", "cafe": "Cafe",
-		"bookstore": "Bookstore", "florist": "Florist",
+		"bookstore": "Bookstore", "florist": "Florist", "emporium": "Emporium",
 		"library_reception": "LibraryReception", "library_main_hall": "LibraryMainHall", "library_right_wing": "LibraryRightWing",
 		"library_balcony": "LibraryBalcony", "library_restricted": "LibraryRestricted",
+		"library_lounge": "LibraryLounge", "library_study": "LibraryStudy", "library_archive": "LibraryArchive",
 	}
 	return "res://scenes/%s.tscn" % names[scene_id]

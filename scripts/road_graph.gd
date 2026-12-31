@@ -58,6 +58,8 @@ static func from_data(data: Dictionary, locks: Array = []) -> RoadGraph:
 			"length": cum[cum.size() - 1], "unlock_when": edge.get("unlock_when", []).duplicate(), "locks": []})
 	for lock in locks:
 		graph._apply_lock(lock)
+	# A hidden road that is still shut is left out, so no click and no message gives it away.
+	graph.edges = graph.edges.filter(func(edge): return edge.get("hidden", false) != true or edge.unlock_when.all(func(c): return MissionTracker.condition_met(str(c))))
 	return graph
 
 
@@ -83,6 +85,8 @@ func _apply_lock(lock: Dictionary) -> void:
 		return
 	edges[found.edge].unlock_when.append_array(conditions)
 	edges[found.edge].locks.append(lock.get("id", ""))
+	if lock.get("hidden", false) == true:
+		edges[found.edge]["hidden"] = true
 
 
 func node_open(id: String) -> bool:

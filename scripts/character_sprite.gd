@@ -50,6 +50,16 @@ static func feet_collider(figure_scale: float) -> CollisionShape2D:
 	return shape
 
 
+## The ground a person keeps to themselves: wider and deeper than their feet, so the player stops about an arm's length away and the two
+## pictures do not stand in each other. For people who stand in a scene; the player keeps the small feet above, to fit between furniture.
+static func standing_collider(figure_scale: float) -> CollisionShape2D:
+	var shape := feet_collider(figure_scale)
+	var capsule := shape.shape as CapsuleShape2D
+	capsule.height *= 3.0 # first: a capsule is never less high than its two round ends, and grows by itself if they are set first
+	capsule.radius *= 3.0
+	return shape
+
+
 func _ready() -> void:
 	sprite_frames = _build_frames()
 	scale = Vector2.ONE * character_scale

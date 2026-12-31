@@ -5,7 +5,7 @@ extends Node2D
 ## Five plants from Arthur's list grow in the woods; Amelia can also raise any of them at the Community Garden (scripts/memory_tray.gd).
 ## Having the item is what counts, however it was come by, and nothing ever uses a plant up. With all five, the pressing stand by the rose
 ## arch (W19) opens EV-PZ-005, and then the hiding place behind the arch gives the letter EV-CL-008.
-## The plants, the stand and the hiding place are drawn in code (placeholder art, no new files).
+## The plants, the stand, the hiding place and the letter are pictures.
 
 const Puzzle = preload("res://scripts/puzzle.gd")
 const UiData = preload("res://scripts/ui/ui_data.gd")
@@ -69,6 +69,8 @@ const SHEETS := [Vector2(-39, -47), Vector2(-19, -45.5), Vector2(1, -44.5), Vect
 const HOLLOW_ART := preload("res://assets/environments/woodland/props/wall_hollow.png")
 const HOLLOW_WIDE := 66.0
 ## Held here for good: a picture that is let go after _draw() shows as a white box.
+const LETTER_ART := preload("res://assets/environments/woodland/trail/letter.png")
+const MACHETE_ART := preload("res://assets/items/machete.png")
 const PLANT_ART := {
 	"plant_hearthroot": preload("res://assets/environments/woodland/props/plant_hearthroot.png"),
 	"plant_twinheart": preload("res://assets/environments/woodland/props/plant_twinheart.png"),
@@ -77,9 +79,7 @@ const PLANT_ART := {
 	"plant_lanternlily": preload("res://assets/environments/woodland/props/plant_lanternlily.png"),
 }
 const EDGE := Color(0.10, 0.12, 0.06, 0.75)
-const WOOD := Color(0.36, 0.26, 0.17)
 const WOOD_LIGHT := Color(0.52, 0.39, 0.25)
-const PAPER := Color(0.84, 0.78, 0.63)
 
 var scene
 var _timer := 0.0
@@ -302,13 +302,13 @@ func _say(parts: Array) -> void:
 	scene.scripted = false
 
 
-# ---------------------------------------------------------------- drawing (placeholders, over the picture and under Oliver)
+# ---------------------------------------------------------------- drawing (over the picture and under Oliver)
 
 func _draw() -> void:
 	for id in _shown:
 		var at: Vector2 = PICKUPS[id].art
 		if PICKUPS[id].item == "machete":
-			_draw_machete(at)
+			draw_texture_rect(MACHETE_ART, Rect2(at - Vector2(32, 40), Vector2(64, 64)), false, Color(0.85, 0.87, 0.83))
 		else:
 			draw_plant(self, PICKUPS[id].item, at, 1.3)
 		draw_arc(at + Vector2(0, -14), 27.0, 0.0, TAU, 40, RING, 2.0, true)
@@ -347,15 +347,6 @@ static func _blob(on: CanvasItem, middle: Vector2, reach: Vector2, color: Color,
 		on.draw_colored_polygon(PackedVector2Array(points), color)
 
 
-func _draw_machete(at: Vector2) -> void:
-	draw_set_transform(at, deg_to_rad(-62))
-	_blob(self, Vector2(8, 4), Vector2(34, 4), Color(0, 0, 0, 0.3), false)
-	_shape(self, [Vector2(-8, -3), Vector2(30, -6), Vector2(42, -3), Vector2(36, 4), Vector2(-8, 3)], Color(0.62, 0.65, 0.66))
-	draw_line(Vector2(-6, 2), Vector2(35, 3), Color(0.86, 0.88, 0.88), 1.4, true)
-	_shape(self, [Vector2(-24, -3), Vector2(-8, -3.4), Vector2(-8, 3.4), Vector2(-24, 4)], WOOD)
-	draw_set_transform(Vector2.ZERO)
-
-
 ## A slanted board on two legs with five places in a row: empty, or each with a sheet and its plant.
 func _draw_stand() -> void:
 	draw_set_transform(STAND_ART)
@@ -378,9 +369,7 @@ func _draw_recess() -> void:
 	draw_texture_rect(HOLLOW_ART, Rect2(RECESS_ART + Vector2(-HOLLOW_WIDE / 2.0, 24.0 - high), Vector2(HOLLOW_WIDE, high)), false)
 	if not _flag(RECESS):
 		draw_set_transform(RECESS_ART)
-		_shape(self, [Vector2(-5, -1), Vector2(5, -5), Vector2(8, 2), Vector2(-2, 6)], PAPER)
-		draw_line(Vector2(-4, -1), Vector2(2, 1), EDGE, 1.0, true)
-		draw_line(Vector2(5, -4), Vector2(2, 1), EDGE, 1.0, true)
+		draw_texture_rect(LETTER_ART, Rect2(-11, -8, 22, 16), false)
 		draw_set_transform(Vector2.ZERO)
 	if is_active() and not _flag(RECESS):
 		draw_arc(RECESS_ART + Vector2(0, -3), 38.0, 0.0, TAU, 40, RING, 2.0, true)

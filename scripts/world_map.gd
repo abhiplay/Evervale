@@ -11,6 +11,9 @@ extends Node2D
 
 const MAP_PATH := "res://assets/map/town_map.webp"
 const MAP_SIZE := Vector2(1670, 941)
+## The cabin's clearing (tools/make_town_map.gd), laid over the forest once the cabin has been found, and where its corner goes.
+const CABIN_PATH := "res://assets/map/cabin_found.png"
+const CABIN_AT := Vector2(176, 45)
 const SPEED := 180.0
 ## Drawn larger than the room scale would suggest, so he is easy to see with the whole map on screen.
 const MAP_CHARACTER_SCALE := 0.13
@@ -38,6 +41,8 @@ var message_time := 0.0
 var transitioning := false
 var fade: ColorRect
 var overlay: MapOverlay
+## The ring where the click sends him (map_click_mark.gd).
+var click_mark: Node2D
 var debug_draw := false
 ## Map events delivered as the map opened and not yet shown, and the wait before the next.
 var pending_events: Array[Dictionary] = []
@@ -55,12 +60,16 @@ func _ready() -> void:
 		push_warning("[WorldMap] " + warning)
 	_build_navigation_nodes()
 	_build_player()
+	load("res://scripts/birds.gd").add_to(self, "map") # swallows over the land, gulls over the coast
 	_build_camera()
 	_build_ui()
 	overlay = MapOverlay.new(self)
 	add_child(overlay)
+	click_mark = load("res://scripts/map_click_mark.gd").new()
+	add_child(click_mark)
 	# The destination pin of the current objective: shown on the world map only.
 	add_child(DestinationMarker.new(self, true))
+	add_child(load("res://scripts/evening.gd").new(self)) # night, while he is asked to go home and rest
 	player.position = _start_position()
 	MissionTracker.update()
 	refresh_markers()
@@ -87,6 +96,14 @@ func _setup_input() -> void:
 
 
 func _build_map() -> void:
+	if MapAccess.is_shown(GameData.locations.forest_cabin):
+		var clearing := Sprite2D.new()
+		clearing.name = "CabinClearing"
+		clearing.texture = load(CABIN_PATH)
+		clearing.centered = false
+		clearing.position = CABIN_AT
+		clearing.z_index = -9
+		add_child(clearing)
 	if has_meta("static_scene"):
 		return  # the map picture is a node in the static scene
 	var picture := Sprite2D.new()
@@ -136,7 +153,7 @@ func _process(delta: float) -> void:
 ## A place on the map: its gate (the entrance trigger Oliver stands in to enter) and where its name is drawn.
 func _build_zones() -> void:
 	for location in GameData.locations.values():
-		if location.get("zone") == null:
+		if location.get("zone") == null or not MapAccess.is_shown(location):
 			continue
 		zones.append({"id": location.id, "name": location.name, "zone": location.zone, 			"scene": location.get("scene", ""), "spawn": location.get("spawn", "from_map"),
 			"unlock_when": location.get("unlock_when", []),
@@ -253,6 +270,7 @@ func _follow_route(delta: float) -> void:
 	if route_index >= route_points.size():
 		route_points = PackedVector2Array()
 		has_target = false
+		click_mark.clear()
 		sprite.update_movement(Vector2.ZERO)
 		_check_triggers()
 		_arrived()
@@ -286,12 +304,17 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## A click at a point on the map: it walks only when the point is on a road (or a trail or the bridge), within a road's width
-## of one. Anywhere else (a building, the forest, the water) does nothing. Returns "ignored" or what walk_to returns.
+## of one. Anywhere else (a building, the forest, the water) only shows a small cross. Returns "ignored" or what walk_to returns.
 func click_at(point: Vector2) -> String:
 	var nearest := road_graph.locate(point)
 	if nearest.is_empty() or nearest.distance > RoadGraph.ON_ROAD:
+		click_mark.show_no(point)
 		return "ignored"
 	var result := walk_to(point)
+	if result == "walking":
+		click_mark.show_walk(target_point)
+	elif result != "here":
+		click_mark.show_no(point)
 	if result == "here":
 		_arrived()  # already standing there: at a gate, that goes in
 	return result

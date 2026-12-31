@@ -117,7 +117,7 @@ static func nowrap(label: Label) -> Label:
 
 static func scene_id(m) -> String:
 	var scene: Node = m.get_tree().current_scene
-	return str(scene.get("SCENE_ID")) if scene != null and scene.get("SCENE_ID") != null else ""
+	return SectionMap.id_of(scene)
 
 
 ## A photograph print: a cream paper border with a soft shadow, the picture inside, turned by `turn` radians.
@@ -268,7 +268,7 @@ static func _missions(m, state: Dictionary) -> void:
 	var column: VBoxContainer = m._scrolling(Rect2(34, 150, 596, m.CONTENT_BOTTOM - 150))
 	column.add_theme_constant_override("separation", 10)
 	if m.mission_view == "completed":
-		var done := Facts.completed_main(state)
+		var done := Facts.completed_main(state) + Facts.completed_side(state)
 		if done.is_empty():
 			m._empty(column, "No completed missions yet.")
 			return
@@ -277,6 +277,16 @@ static func _missions(m, state: Dictionary) -> void:
 		for id in done:
 			tick_line(m, list, Facts.mission_title(id), true, Kit.INK_SOFT)
 		return
+	_active_mission(m, column)
+	for side in Facts.side_progress():
+		centred(italic(m, column, "Side quest: " + str(side.title), Kit.INK_HEADING, 26)).name = "side_title"
+		var card := band(column, "side_step", true, 10)
+		tick_line(m, card, str(side.step), false, Kit.INK, 28, true)
+		italic(m, card, str(side.description))
+
+
+## The steps of the story's mission that is under way.
+static func _active_mission(m, column: VBoxContainer) -> void:
 	var progress := Facts.mission_progress()
 	if progress.is_empty():
 		m._empty(column, "No mission is under way right now.")
@@ -354,7 +364,8 @@ static func _notes(m, state: Dictionary) -> void:
 	var favours := Facts.favours(state)
 	var leads := Facts.leads(state)
 	var solved := Facts.puzzles_solved(state)
-	if people.is_empty() and heard.is_empty() and rumours.is_empty() and favours.is_empty() and leads.is_empty() and solved.is_empty():
+	var fish := Facts.fishing(state)
+	if people.is_empty() and heard.is_empty() and rumours.is_empty() and favours.is_empty() and leads.is_empty() and solved.is_empty() and fish.is_empty():
 		m._empty(column, "Nothing written yet. Talk to the townsfolk: what you learn from them is noted here.")
 		return
 	if not people.is_empty():
@@ -387,6 +398,11 @@ static func _notes(m, state: Dictionary) -> void:
 		for favour in favours:
 			var who := ("  (for %s)" % favour.giver) if str(favour.giver) != "" else ""
 			tick_line(m, column, str(favour.title) + who, bool(favour.done), Kit.INK if not favour.done else Kit.INK_SOFT, 26)
+	if not fish.is_empty():
+		section(m, column, "Fishing")
+		italic(m, column, str(fish.standing), Kit.INK_HEADING)
+		for one in fish.caught:
+			icon_line(m, column, str(one.icon), str(one.text))
 	if not leads.is_empty():
 		section(m, column, "Leads")
 		for lead in leads:

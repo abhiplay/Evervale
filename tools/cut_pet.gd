@@ -4,6 +4,7 @@ extends SceneTree
 ## Reads <name>_design.png (5 standing views), _rest.png (2 rows of 4), _side.png, _front.png and _back.png (8 steps, 2 rows of 4).
 ## Writes assets/characters/<name>/walk_<south|east|north>.png, rest.png and stand.png: every cell CELL wide and high, the ground line at FEET.
 ## The game turns the east strip round for west.
+## With "nose" at the end only <name>_nose.png (sniffing x 3, head up; digging x 3, sitting; 2 rows of 4) is cut, into nose.png.
 
 const CELL := Vector2i(300, 260)
 const FEET := 232
@@ -17,6 +18,13 @@ const COAT := Color(0.215, 0.2, 0.215)
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
 	var tall := float(a[1])
+	if a.size() > 2 and a[2] == "nose":
+		var nose := _figures(_load(a[0] + "_nose"), 2, 4)
+		# The dog with his head up is as tall as the dog standing, not counting the raised tail; sitting up he is a little taller.
+		var k: float = tall / (nose[3].get_height() * 0.9)
+		_strip(nose, _same(k, 7) + [tall * 1.08 / nose[7].get_height()], a[0], "nose", true)
+		quit()
+		return
 	var design := _load(a[0] + "_design")
 	var views := _figures(design, 1, 5)
 	# The side view of the design gives the length of the body, which every sheet is scaled to.

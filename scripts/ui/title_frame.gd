@@ -4,6 +4,12 @@ extends Control
 ## the plate's upper half and the crest. The title is a Label child (title_label) centred in the plate.
 
 const S := preload("res://scripts/ui/title_style.gd")
+## Painted gold work (docs/art_requests/ui/ui_pieces.png).
+const CORNER := preload("res://assets/ui/title/corner.png")
+const ORNAMENT := preload("res://assets/ui/title/ornament.png")
+const CREST_TREE := preload("res://assets/ui/title/crest_tree.png")
+const CREST_POWER := preload("res://assets/ui/title/crest_power.png")
+const CORNER_SIZE := 66.0
 
 var top := 44.0
 ## "tree" (a small fir with two beside it), "power" (a ringed power glyph) or "none".
@@ -69,28 +75,19 @@ func _draw() -> void:
 	_bottom_ornament(Vector2(body.get_center().x, body.end.y))
 	_plate(body)
 
-## A bracket at a corner: a second gold line round the rounded corner a little way out, short rails along both edges, a
-## small diamond on the corner itself and a dot at the end of each rail. (sx, sy) point into the panel.
+## The painted bracket at a corner, its ivy inside the panel. (sx, sy) point into the panel.
 func _corner(p: Vector2, sx: float, sy: float) -> void:
-	var a := Vector2(sx, 0.0)
-	var b := Vector2(0.0, sy)
-	var centre := p + (a + b) * 16.0
-	var from := atan2(-sy, -sx) - PI / 4.0
-	draw_arc(centre, 16.0 + 4.0, from, from + PI / 2.0, 14, S.GOLD_MID, 1.5, true)
-	draw_line(p + a * 24.0 + b * 3.0, p + a * 58.0 + b * 3.0, Color(S.GOLD_MID, 0.85), 1.5, true)
-	draw_line(p + b * 24.0 + a * 3.0, p + b * 58.0 + a * 3.0, Color(S.GOLD_MID, 0.85), 1.5, true)
-	draw_circle(p + a * 62.0 + b * 3.0, 2.0, S.GOLD_BRIGHT)
-	draw_circle(p + b * 62.0 + a * 3.0, 2.0, S.GOLD_BRIGHT)
-	var d := p + (a + b) * 7.0
-	draw_colored_polygon(PackedVector2Array([d + Vector2(0, -4), d + Vector2(4, 0), d + Vector2(0, 4), d + Vector2(-4, 0)]), S.GOLD_BRIGHT)
+	draw_set_transform(p - Vector2(sx, sy) * 3.0, 0.0, Vector2(sx, sy))
+	draw_texture_rect(CORNER, Rect2(0, 0, CORNER_SIZE, CORNER_SIZE), false)
+	draw_set_transform(Vector2.ZERO)
 
 func _bottom_ornament(p: Vector2) -> void:
-	draw_line(p + Vector2(-46, 0), p + Vector2(-9, 0), S.GOLD_BRIGHT, 2.0, true)
-	draw_line(p + Vector2(9, 0), p + Vector2(46, 0), S.GOLD_BRIGHT, 2.0, true)
-	draw_colored_polygon(PackedVector2Array([p + Vector2(0, -6), p + Vector2(7, 0), p + Vector2(0, 6), p + Vector2(-7, 0)]), S.PANEL_FILL)
-	draw_polyline(PackedVector2Array([p + Vector2(0, -6), p + Vector2(7, 0), p + Vector2(0, 6), p + Vector2(-7, 0), p + Vector2(0, -6)]), S.GOLD_BRIGHT, 1.5, true)
-	draw_circle(p + Vector2(-54, 0), 2.0, S.GOLD)
-	draw_circle(p + Vector2(54, 0), 2.0, S.GOLD)
+	_centred(ORNAMENT, p, 28.0)
+
+## A picture that high, with its middle at a point.
+func _centred(art: Texture2D, middle: Vector2, high: float) -> void:
+	var area := Vector2(art.get_width() * high / art.get_height(), high)
+	draw_texture_rect(art, Rect2(middle - area / 2.0, area), false)
 
 func _plate(body: Rect2) -> void:
 	var cx := body.get_center().x
@@ -110,32 +107,6 @@ func _plate(body: Rect2) -> void:
 		draw_colored_polygon(PackedVector2Array([tip + Vector2(0, -5), tip + Vector2(5, 0), tip + Vector2(0, 5), tip + Vector2(-5, 0)]), S.GOLD_BRIGHT)
 		draw_line(tip + Vector2(side * 7.0, 0), tip + Vector2(side * 30.0, 0), S.GOLD, 1.5, true)
 	if crest == "tree":
-		_tree_crest(Vector2(cx, y0 - 1.0))
+		_centred(CREST_TREE, Vector2(cx, y0 - 10.0), 26.0)
 	elif crest == "power":
-		_power_crest(Vector2(cx, y0 - 22.0))
-
-## A small fir with a smaller one on each side, standing on a short line, over the plate.
-func _tree_crest(base: Vector2) -> void:
-	var firs := [[0.0, 18.0, 1.0], [-17.0, 11.0, 0.7], [17.0, 11.0, 0.7]]
-	for fir in firs:
-		var x: float = base.x + fir[0]
-		var h: float = fir[1]
-		var wide: float = h * 0.34
-		for tier in 3:
-			var y_top := base.y - h + tier * h * 0.28
-			var y_bot := base.y - h * 0.18 - (2 - tier) * h * 0.14
-			draw_colored_polygon(PackedVector2Array([Vector2(x, y_top), Vector2(x + wide * (0.55 + tier * 0.25), y_bot), Vector2(x - wide * (0.55 + tier * 0.25), y_bot)]), S.GOLD)
-		draw_line(Vector2(x, base.y - h * 0.2), Vector2(x, base.y), S.GOLD, 2.0)
-	draw_line(base + Vector2(-26, 0), base + Vector2(26, 0), S.GOLD_MID, 1.5, true)
-
-## A ring with the power glyph, wings at its sides, standing on the plate (the Quit card).
-func _power_crest(c: Vector2) -> void:
-	var r := 24.0
-	for side in [-1.0, 1.0]:
-		draw_polyline(PackedVector2Array([c + Vector2(side * (r + 4.0), 6.0), c + Vector2(side * (r + 20.0), 2.0), c + Vector2(side * (r + 34.0), 10.0)]), S.GOLD, 1.5, true)
-		draw_circle(c + Vector2(side * (r + 36.0), 10.0), 2.0, S.GOLD_BRIGHT)
-	draw_circle(c, r, S.PLATE_FILL)
-	draw_arc(c, r, 0.0, TAU, 40, S.GOLD, 2.0, true)
-	draw_arc(c, r - 4.0, 0.0, TAU, 40, Color(S.GOLD_DIM, 0.9), 1.0, true)
-	S.glyph(self, "power", c, 24.0, S.GOLD_BRIGHT, 2.5)
-
+		_centred(CREST_POWER, Vector2(cx, y0 - 22.0), 46.0)

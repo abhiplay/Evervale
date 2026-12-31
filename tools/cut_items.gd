@@ -3,7 +3,10 @@ extends SceneTree
 ## godot --headless --path . -s res://tools/cut_items.gd -- icons <sheet.png> <folder> <columns> <name,name,...>   (384 x 384 each, centred)
 ## godot --headless --path . -s res://tools/cut_items.gd -- props <sheet.png> <folder> <columns> <name:height,...>   (cropped, that many pixels tall)
 ## godot --headless --path . -s res://tools/cut_items.gd -- portrait <picture.png> <out.png> <height>   (takes away a pale painted checkerboard)
+## godot --headless --path . -s res://tools/cut_items.gd -- boxes <sheet.png> <folder> <name:height:x:y:width:height,...>   (each from its own box of the sheet,
+## on flat magenta, for things without any purple of their own: the magenta that shows through glass, water and soft edges is taken out too)
 ## Add nogreen at the end for a sheet with nothing green on it (metal, wood): every trace of the background goes.
+## Add magenta at the end for a sheet on flat magenta (things with green leaves).
 ## Paths are inside the project. The names go left to right, row by row.
 
 const ICON := 384
@@ -22,7 +25,14 @@ func _initialize() -> void:
 		sheet.save_png("res://" + a[2])
 		quit()
 		return
-	clear_green(sheet)
+	if a[0] == "boxes":
+		_cut_boxes(sheet, a[2], a[3].split(","))
+		quit()
+		return
+	if a.size() > 5 and a[5] == "magenta":
+		_clear_magenta(sheet)
+	else:
+		clear_green(sheet)
 	if a.size() > 5 and a[5] == "nogreen":
 		_take_out_green(sheet)
 	var columns := int(a[3])
@@ -46,6 +56,25 @@ func _initialize() -> void:
 		part.save_png("res://%s/%s.png" % [a[2], words[0]])
 		print(words[0], " ", box.size, " -> ", part.get_size())
 	quit()
+
+
+func _cut_boxes(sheet: Image, folder: String, things: PackedStringArray) -> void:
+	for thing in things:
+		var w := thing.split(":")
+		var part := sheet.get_region(Rect2i(int(w[2]), int(w[3]), int(w[4]), int(w[5])))
+		for y in part.get_height():
+			for x in part.get_width():
+				# A pixel is so much of the thing over so much magenta (1, 0, 1); what is more red and blue than green is the magenta.
+				var c := part.get_pixel(x, y)
+				var ground := clampf(minf(c.r, c.b) - c.g, 0.0, 1.0)
+				var alpha := 1.0 - ground
+				part.set_pixel(x, y, Color((c.r - ground) / alpha, c.g / alpha, (c.b - ground) / alpha, alpha) if alpha > 0.12 else Color(0, 0, 0, 0))
+		_drop_specks(part)
+		part = part.get_region(part.get_used_rect())
+		part.fix_alpha_edges()
+		part.resize(maxi(1, roundi(part.get_width() * int(w[1]) / float(part.get_height()))), int(w[1]), Image.INTERPOLATE_LANCZOS)
+		part.save_png("res://%s/%s.png" % [folder, w[0]])
+		print(w[0], " ", part.get_size())
 
 
 static func clear_green(image: Image) -> void:
@@ -114,7 +143,7 @@ func _clear_pale(image: Image) -> void:
 
 
 ## Loose bits smaller than this many pixels are dirt on the green.
-func _drop_specks(image: Image) -> void:
+static func _drop_specks(image: Image) -> void:
 	var w := image.get_width()
 	var h := image.get_height()
 	var seen := PackedByteArray()
@@ -166,3 +195,17 @@ static func figures(image: Image, least: float) -> Array:
 			out.set_pixel(p % w - box.position.x, p / w - box.position.y, image.get_pixel(p % w, p / w))
 		found.append({"box": box, "image": out})
 	return found
+
+
+## Magenta is as red as it is blue and has no green: pink and violet petals are far from that.
+static func _clear_magenta(sheet: Image) -> void:
+	for y in sheet.get_height():
+		for x in sheet.get_width():
+			var c := sheet.get_pixel(x, y)
+			var much := minf(c.r, c.b) - c.g
+			var clear := smoothstep(0.42, 0.85, much)
+			if clear >= 0.98:
+				sheet.set_pixel(x, y, Color(0, 0, 0, 0))
+			elif clear > 0.0: # an edge: the background is taken out of its colour
+				var a := 1.0 - clear
+				sheet.set_pixel(x, y, Color(clampf((c.r - clear) / a, 0, 1), clampf(c.g / a, 0, 1), clampf((c.b - clear) / a, 0, 1), a))

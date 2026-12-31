@@ -1,7 +1,7 @@
 class_name CoupleTalk
 extends RefCounted
-## A talk between the player (Oliver) and his companion (Amelia) in the house. The companion walks in from the front door
-## and stands beside the player. Then the steps of the talk's data file play in order: a say step is a line of dialogue, and
+## A talk between the player (Oliver) and his companion (Amelia) in the house. The companion comes from where
+## she is looking round the house (amelia_explores.gd), or in from the front door, and stands beside the player. Then the steps of the talk's data file play in order: a say step is a line of dialogue, and
 ## a show step opens an item in the viewer, where the talk waits until it is closed. HomePets plays data/our_new_home.json
 ## (CS-003) with it. The done flag and the cutscene id are saved at the end, so a talk plays once. (It was called BoxTalk
 ## while it also played the retired hidden-box talk.)
@@ -22,13 +22,22 @@ func play(host: Node2D, data_path: String, done_flag: String, cutscene_id: Strin
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(data_path))
 	var companion := SceneWalkers.walker(host, PlayerCharacter.COMPANION_ANIMATIONS, PlayerCharacter.COMPANION_SIZE)
 	var enters: Array = data.oliver_enters_at
-	companion.position = Vector2(enters[0], enters[1])
-	host.add_figure(companion)
-	for point in data.oliver_route:
-		var target: Array = point
-		await SceneWalkers.walk_together(host, [[companion, Vector2(target[0], target[1])]], ROUTE_SECONDS)
+	var exploring := host.get_node_or_null("AmeliaExplores")
+	var in_house: bool = exploring != null and exploring.figure.visible
+	companion.position = exploring.figure.position if in_house else Vector2(enters[0], enters[1])
 	var beside := _spot_beside(host, data.oliver_beside_amelia)
-	await SceneWalkers.walk_together(host, [[companion, beside]], SIDE_SECONDS)
+	var way: Array[Vector2] = []
+	if in_house:
+		way = host.click_walker.route(companion.position, [beside] as Array[Vector2]) # before she is a solid figure herself
+	host.add_figure(companion)
+	if in_house:
+		for point in way:
+			await SceneWalkers.walk_together(host, [[companion, point]], companion.position.distance_to(point) / host.PLAYER_SPEED)
+	else:
+		for point in data.oliver_route:
+			var target: Array = point
+			await SceneWalkers.walk_together(host, [[companion, Vector2(target[0], target[1])]], ROUTE_SECONDS)
+		await SceneWalkers.walk_together(host, [[companion, beside]], SIDE_SECONDS)
 	SceneWalkers.face_each_other(host, host.player, companion)
 	var steps: Array = data.steps
 	host.scene_dialogue.conversation(steps.filter(func(step): return step.has("say")).map(func(step): return [step.say]))

@@ -90,7 +90,7 @@ static func resolve(host: Node2D, on_map: bool, destination: String) -> Dictiona
 	if on_map:
 		if not entry.has("world"):
 			return {}
-		var place: Dictionary = GameData.locations.get(entry.world, {})
+		var place: Dictionary = GameData.locations.get(MapAccess.shown_place(entry.world), {})
 		var zone = place.get("zone", null)
 		if zone == null:
 			return {}
@@ -111,13 +111,14 @@ static func resolve(host: Node2D, on_map: bool, destination: String) -> Dictiona
 
 ## The way in from this scene to the destination's building: its door, or the exit to its scene. Empty when there is none.
 static func _inside_entrance(host: Node2D, entry: Dictionary, scene_id: String) -> Variant:
-	if entry.get("entrance_scene", "") != scene_id:
+	var leads_to: String = entry.get("via", {}).get(scene_id, "") # a neighbouring scene on the way to its entrance
+	if entry.get("entrance_scene", "") != scene_id and leads_to == "":
 		return null
 	if entry.get("door", false) and host.get("HAS_DOOR") == true:
 		return host.ENTER_POSITION
 	var exits: Array = host.get("EXITS") if host.get("EXITS") != null else []
 	for exit in exits:
-		if exit.get("scene", "") == entry.get("exit_scene", "__none__"):
+		if exit.get("scene", "") == (leads_to if leads_to != "" else entry.get("exit_scene", "__none__")):
 			var rect: Rect2 = exit.rect
 			return Vector2(rect.position.x + rect.size.x / 2.0, rect.position.y)
 	return null

@@ -1,0 +1,10 @@
+{
+	"_note": "The walkable floor of assets/environments/emporium_interior.png, in image pixels (scripts/coast_scene.gd says how it is read). The stove's corner, the shelves and the counter with the floor behind it are outside it.",
+	"walk": [[728,920],[728,676],[686,676],[686,702],[165,702],[168,640],[177,480],[184,332],[200,336],[380,336],[384,292],[532,290],[596,294],[1075,294],[1080,284],[1118,284],[1118,376],[1454,376],[1484,376],[1490,480],[1506,702],[984,702],[984,676],[944,676],[944,920]],
+	"solids": [],
+	"shapes": [
+		{"id": "stand", "points": [[272,600],[430,556],[472,560],[497,636],[358,686]]},
+		{"id": "honey_table", "points": [[737,530],[935,530],[932,596],[740,596]]},
+		{"id": "barrels", "points": [[1231,560],[1288,528],[1380,528],[1437,572],[1434,612],[1398,658],[1316,662],[1272,642],[1231,616]]}
+	]
+}

@@ -14,7 +14,7 @@ func _initialize() -> void:
 	save.state.world_state["house_task"] = "done"
 	save.state.world_state["box_talk_done"] = true
 	save.state.cutscenes_viewed.append("CS-003")
-	var plan_script = load("res://scripts/floor_plan.gd")
+	var plan_script = load("res://scripts/section_map.gd")
 	var map_script = load("res://scripts/ui/floor_map.gd")
 	var house = load("res://scenes/HomeFloor1.tscn").instantiate()
 	root.add_child(house)
@@ -27,11 +27,11 @@ func _initialize() -> void:
 	var map = map_script.new()
 	layer.add_child(map)
 	await process_frame
-	map.show_plan(plan_script.for_scene("home_floor1"), plan_script.room_id_for_scene("home_floor1"))
+	map.show_section(plan_script.for_scene("home_floor1"))
 	for i in 20:
 		await process_frame
 	root.get_texture().get_image().save_png(OUT_DIR + "/floor_map_ground.png")
-	map.show_plan(plan_script.for_scene("bedroom_upstairs"), plan_script.room_id_for_scene("bedroom_upstairs"))
+	map.show_section(plan_script.for_scene("bedroom_upstairs"))
 	for i in 20:
 		await process_frame
 	root.get_texture().get_image().save_png(OUT_DIR + "/floor_map_bedroom.png")

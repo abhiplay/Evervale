@@ -60,6 +60,7 @@ func _ready() -> void:
 	_restore_room_state()
 	_apply_spawn()
 	_mark_visited()
+	add_child(load("res://scripts/exit_arrows.gd").new(self)) # the arrows on the floor at every way in and out
 
 
 func _load_room(id: String) -> Dictionary:
@@ -253,7 +254,8 @@ func _apply_spawn() -> void:
 		if opening.to_room == came_from and came_from != "":
 			locked_exit = opening.id
 	SaveSystem.state.current_room = room_id
-	sprite.update_movement(Vector2.ZERO)
+	var ways := exits.map(func(opening): return Rect2(opening.rect[0], opening.rect[1], opening.rect[2], opening.rect[3]))
+	sprite.face(PlayerCharacter.facing_in(player.position, ways, Vector2(data.size[0], data.size[1])))
 
 
 func _mark_visited() -> void:

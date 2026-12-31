@@ -286,8 +286,7 @@ func _reload() -> void:
 	print("=== Drawing ===")
 	var script = load("res://scripts/trail_signs.gd")
 	for symbol in ["leaf", "fence", "lens"]:
-		check(not script._strokes(symbol, 17.0).is_empty(), "the %s glyph has strokes" % symbol)
-	check(script._strokes("nope", 17.0).is_empty(), "an unknown glyph draws nothing")
+		check(script.CARVED.has(symbol), "the %s carving has its place in the picture" % symbol)
 
 
 func _texts() -> void:

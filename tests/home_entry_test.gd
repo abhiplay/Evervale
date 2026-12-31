@@ -35,6 +35,7 @@ func _initialize() -> void:
 	print("Walking past gates")
 	var passed := {}
 	var early := false
+	map.zone_by_id("riverbank")["scene"] = "" # as if it had no scene, so the map stays open at the end of the walk
 	map.walk_to_place(map.zone_by_id("riverbank"))
 	var frames := 0
 	while map.is_walking() and frames < 3000:
@@ -58,7 +59,7 @@ func _initialize() -> void:
 	var library: Dictionary = map.zone_by_id("library")
 	var lz: Array = library.zone
 	var beside := Vector2(lz[0] + lz[2] / 2.0 + 50, lz[1] + lz[3] / 2.0)
-	check(map.click_at(Vector2(1000, 330)) == "ignored" and not map.is_walking(), "a click on the Library building does nothing")
+	check(map.click_at(Vector2(526, 262)) == "ignored" and not map.is_walking(), "a click on the Library building does nothing")
 	check(map.click_at(beside) == "walking", "a click on the road beside it walks")
 	frames = 0
 	while map.is_walking() and frames < 3000:

@@ -1,0 +1,56 @@
+{
+	"_note": "Fishing (scripts/fishing.gd, scripts/fishing_log.gd). fish: kg from min to max; chance is how often it takes the bait beside the others of its water; fight 0 to 1 is how hard it pulls; tint and length (px, for Oliver at 100 px) are its shape in the water. spots: where Oliver stands, how he stands (side or back, flip for facing left) and where a full cast lands. shoals: ellipses of open water [x, y, half width, half height] the fish swim in.",
+	"fish": [
+		{"id": "bramble_perch", "name": "Bramble Perch", "water": "lake", "min": 0.2, "max": 1.8, "chance": 26, "fight": 0.25, "fame": 4, "tint": "#5f7a35", "length": 26, "line": "Striped like a hedge in the evening, and just as prickly."},
+		{"id": "penny_roach", "name": "Penny Roach", "water": "lake", "min": 0.1, "max": 0.9, "chance": 28, "fight": 0.1, "fame": 3, "tint": "#a9b8b8", "length": 20, "line": "Small, bright and always in company."},
+		{"id": "mosscoat_tench", "name": "Mosscoat Tench", "water": "lake", "min": 0.8, "max": 3.6, "chance": 17, "fight": 0.4, "fame": 7, "tint": "#7d7030", "length": 32, "line": "It looks as if it has been asleep under a stone since spring."},
+		{"id": "copper_carp", "name": "Copper Carp", "water": "lake", "min": 2.0, "max": 11.0, "chance": 11, "fight": 0.6, "fame": 12, "tint": "#a06a30", "length": 44, "line": "Every scale is like a coin somebody has polished."},
+		{"id": "reedjack_pike", "name": "Reedjack Pike", "water": "lake", "min": 1.5, "max": 12.0, "chance": 8, "fight": 0.75, "fame": 15, "tint": "#4c6a30", "length": 56, "line": "All teeth and temper. Mind your fingers."},
+		{"id": "blackwater_eel", "name": "Blackwater Eel", "water": "lake", "min": 0.4, "max": 3.0, "chance": 10, "fight": 0.5, "fame": 9, "tint": "#3a3226", "length": 52, "line": "It ties itself in a knot and then unties it, only to show that it can."},
+		{"id": "old_lantern", "name": "Old Lantern", "water": "lake", "min": 9.0, "max": 18.0, "chance": 6, "fight": 0.72, "fame": 40, "tint": "#ffb347", "length": 66, "needs": "lantern_told", "line": "Older than the pier. It shines as if somebody had left a lamp burning inside."},
+		{"id": "slate_mackerel", "name": "Slate Mackerel", "water": "beach", "min": 0.3, "max": 1.6, "chance": 32, "fight": 0.3, "fame": 4, "tint": "#3f6f86", "length": 26, "line": "It has the whole sea drawn on its back."},
+		{"id": "greyback_bass", "name": "Greyback Bass", "water": "beach", "min": 0.9, "max": 6.5, "chance": 22, "fight": 0.55, "fame": 9, "tint": "#8b9498", "length": 40, "line": "It fights every inch of the way in, and looks cross about it."},
+		{"id": "saltleaf_flounder", "name": "Saltleaf Flounder", "water": "beach", "min": 0.3, "max": 2.6, "chance": 22, "fight": 0.35, "fame": 7, "tint": "#7a5a35", "length": 32, "line": "Flat as a dropped leaf. Both eyes are on you."},
+		{"id": "needle_gar", "name": "Needle Gar", "water": "beach", "min": 0.2, "max": 1.3, "chance": 16, "fight": 0.65, "fame": 10, "tint": "#7fa6bb", "length": 48, "line": "You could darn a sail with it."},
+		{"id": "moonveil", "name": "Moonveil", "water": "beach", "min": 2.0, "max": 7.0, "chance": 3, "fight": 0.8, "fame": 45, "tint": "#dfe8ff", "length": 54, "line": "It weighs almost nothing in the hand, whatever the scale says."}
+	],
+	"ranks": [
+		[0, "Newcomer"],
+		[40, "Keen Hand"],
+		[140, "Known Angler"],
+		[320, "Talk of the Town"],
+		[650, "Legend of the Lake"]
+	],
+	"spots": {
+		"lake": [{"pos": [480, 540], "pose": "side", "flip": true, "cast": [250, 610], "water": "lake"}],
+		"lake_sw": [{"pos": [690, 420], "pose": "back", "cast": [790, 220], "water": "lake"}],
+		"beach": [{"pos": [1130, 440], "pose": "side", "cast": [1390, 430], "water": "beach"}]
+	},
+	"shoals": {
+		"lake": {"water": "lake", "areas": [[250, 420, 190, 100], [560, 760, 380, 100]], "count": 9},
+		"lake_nw": {"water": "lake", "areas": [[1150, 620, 330, 200], [700, 780, 220, 80]], "count": 8},
+		"lake_sw": {"water": "lake", "areas": [[1000, 190, 420, 130], [660, 170, 160, 100]], "count": 9},
+		"lake_se": {"water": "lake", "areas": [[420, 170, 360, 130]], "count": 7},
+		"beach": {"water": "beach", "areas": [[1420, 380, 120, 190]], "count": 8}
+	},
+	"wanted": [
+		{"id": "perch", "quest": "S07", "fish": "bramble_perch", "min": 0, "flag": "fish_perch", "talk": [["Oliver", {"text": "Got one! A Bramble Perch, stripes and all. One down.", "emotion": "happy"}]]},
+		{"id": "bass", "quest": "S07", "fish": "greyback_bass", "min": 1.5, "flag": "fish_bass", "talk": [["Oliver", {"text": "That is a proper Greyback Bass. Walter will want to hear about this one.", "emotion": "smile"}]]},
+		{"id": "lantern", "quest": "S07", "fish": "old_lantern", "min": 0, "if": ["flag:lantern_told"], "flag": "fish_lantern", "talk": [
+			["Oliver", {"text": "Walter, look! No, he cannot see from here. Look at you. You are real.", "emotion": "surprised"}],
+			["", "The old fish lies quite still in his hands. The light goes on and off along its side, slowly, like breathing."],
+			["Oliver", {"text": "Go on. Home you go. I only wanted to know.", "emotion": "smile"}]
+		]}
+	],
+	"wagers": [
+		{"id": "henry_perch", "who": "henry_collins", "fish": "bramble_perch", "min": 0.8, "ask": "Henry says there is not a Bramble Perch over 0.8 kilos in this lake. I say there is. Fetch me one, and I win a slice of cake."},
+		{"id": "rose_flounder", "who": "rose_west", "fish": "saltleaf_flounder", "min": 1.0, "ask": "Rose will not believe a fish can have both eyes on one side. Catch a Saltleaf Flounder at the beach, a kilo or better, and she will have to."},
+		{"id": "samuel_carp", "who": "samuel_carter", "fish": "copper_carp", "min": 4.5, "ask": "Samuel says his pumpkins weigh more than any carp I ever saw. A Copper Carp of 4.5 kilos would put him right."},
+		{"id": "george_mackerel", "who": "george_miller", "fish": "slate_mackerel", "min": 0.7, "ask": "George swears the mackerel were bigger when he was young. Bring in a Slate Mackerel of 0.7 kilos from the beach and we shall see."},
+		{"id": "nora_eel", "who": "nora_ellis", "fish": "blackwater_eel", "min": 1.2, "ask": "Nora has a book that says our eels are all small. Books do not get wet. A Blackwater Eel of 1.2 kilos, if you please."},
+		{"id": "eleanor_pike", "who": "eleanor_finch", "fish": "reedjack_pike", "min": 4.0, "ask": "Eleanor once saw a Reedjack Pike as long as her arm. Nobody believed her but me. One of 4 kilos would settle it."},
+		{"id": "walter_moonveil", "who": "walter_brooks", "fish": "moonveil", "min": 0, "ask": "There is a white fish out past the beach. A Moonveil, my father called it. I never once had it on a line. Will you try?"}
+	],
+	"wager_done": ["Did you now! Weighed and all? Then the wager is won, and I shall see that everybody hears whose fish it was.", "Ha! I knew it was in there. Your name goes round with this one."],
+	"wager_wait": ["No hurry. The fish does not know there is a wager on."]
+}

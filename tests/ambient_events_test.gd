@@ -272,6 +272,8 @@ func _initialize() -> void:
 	await _open("home_floor1")
 	check(scene.settled and _item("ambient_apple").is_empty(), "nothing to take before the garden quest is done")
 	_state("EV-MQ-007")
+	save.state.completed_missions.append("S05") # her own side quest is over (tests/side_quests_test.gd)
+	save.state.world_state["side_begun"] = ["S05"]
 	await _open("home_floor1")
 	load("res://scripts/puzzle.gd")._record("EV-PZ-003")
 	var kept: Dictionary = save.state.world_state.puzzles.duplicate(true)

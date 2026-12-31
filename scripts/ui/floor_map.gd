@@ -1,34 +1,45 @@
 class_name FloorMap
 extends Control
-## The indoor map, opened from the Map button inside a building. The building's rooms are drawn as boxes on a plan, the room the
-## protagonist is in has a pin, and the doors and stairs between rooms are drawn where they are. A locked room is drawn red
-## and a link into one is red too. Closes with the Map button again, or Escape. While it is open, the game takes no movement.
-## The plan comes from FloorPlan (data/floor_plans.json).
+## The section map, opened from the Map button: the places of the part of town Oliver is in, as rooms on a plan. The doors and paths
+## between them are green when he can go through and red when they are blocked, and a pin is over the place he is in. Closes with
+## the Map button again, its Close button or Escape. While it is open, the game takes no movement. The plan and its state come from SectionMap (data/section_maps.json).
 
-const PLAN_SIZE := Vector2(560, 340)
-const BACKDROP := Color(0.03, 0.025, 0.02, 0.9)
-const ROOM_FILL := Color(0.2, 0.14, 0.09, 0.95)
-const ROOM_EDGE := Color("#8a6d3b")
-const GOLD := Color("#e8c77a")
-const TEXT := Color("#f3e3c3")
-const LOCKED_FILL := Color(0.4, 0.07, 0.07, 0.95)
-const LOCKED_EDGE := Color("#ff5a5a")
-const DOOR_OPEN := Color("#4fc3c0")
-const DOOR_LOCKED := Color("#d64545")
-const DOOR_SIZE := 16.0
-const PULSE_SECONDS := 1.6
+const BACKDROP := Color(0.03, 0.022, 0.018, 0.93)
+const NAME_SIZE := 13
+const LEGEND_Y := 34.0
 
-var _plan: Dictionary = {}
-var _current := ""
-var _scale := 1.0
-var _origin := Vector2.ZERO
+var _section: Dictionary = {}
 var _time := 0.0
+var _close: Button
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	_close = _button("close", "Close")
+	_close.pressed.connect(close)
+
+
+func _button(node_name: String, text: String) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.size = Vector2(116, 30)
+	button.add_theme_font_override("font", UiKit.bold_font())
+	button.add_theme_font_size_override("font_size", 15)
+	button.add_theme_color_override("font_color", SectionMap.GOLD)
+	button.add_theme_color_override("font_hover_color", UiKit.GOLD_LIT)
+	for state in ["normal", "hover", "pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.2, 0.13, 0.08) if state == "normal" else Color(0.33, 0.21, 0.11)
+		box.border_color = SectionMap.EDGE if state == "normal" else SectionMap.GOLD
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(6)
+		button.add_theme_stylebox_override(state, box)
+	add_child(button)
+	return button
 
 
 func _process(delta: float) -> void:
@@ -37,14 +48,13 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-## Opens the map of a plan, with the room the protagonist is in (its id) marked with the pin.
-func show_plan(plan: Dictionary, room_id: String) -> void:
-	_plan = plan
-	_current = room_id
+## Opens a section's map (SectionMap.for_scene), which knows the place he is in.
+func show_section(section: Dictionary) -> void:
+	_section = section
 	# Covers the whole screen: a CanvasLayer is not a Control, so the size is set rather than left to the anchors.
 	position = Vector2.ZERO
 	size = get_viewport_rect().size
-	_layout()
+	_close.position = Vector2(size.x - _close.size.x - 16, 14)
 	visible = true
 	HudEvents.screen_open = true
 	queue_redraw()
@@ -63,72 +73,41 @@ func _unhandled_input(event: InputEvent) -> void:
 		close()
 
 
-## The plan is scaled to fill most of the screen, and centred.
-func _layout() -> void:
-	var view := get_viewport_rect().size
-	_scale = minf(view.x * 0.84 / PLAN_SIZE.x, view.y * 0.7 / PLAN_SIZE.y)
-	_origin = (view - PLAN_SIZE * _scale) / 2.0 + Vector2(0, 18)
-
-
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), BACKDROP)
+	if _section.is_empty():
+		return
+	var font := UiKit.bold_font()
+	var title: String = _section.name
+	var half := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x / 2.0
+	var middle := size.x / 2.0
+	draw_string(font, Vector2(middle - half, 40), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, SectionMap.GOLD)
+	for side in [-1.0, 1.0]:
+		# A thin rule with a small diamond on each side of the name.
+		var from := Vector2(middle + side * (half + 16.0), 31)
+		draw_line(from, from + Vector2(side * 86.0, 0), SectionMap.EDGE, 1.5)
+		draw_colored_polygon(PackedVector2Array([from + Vector2(-5, 0), from + Vector2(0, -5), from + Vector2(5, 0), from + Vector2(0, 5)]), SectionMap.GOLD)
+	SectionMap.paint(self, _section, Rect2(16, 54, size.x - 32, size.y - 54 - LEGEND_Y - 6), NAME_SIZE, _time)
+	_draw_legend()
+
+
+func _draw_legend() -> void:
+	var entries := ["Open", "Blocked", "You are here"]
+	if _section.get("discover", false):
+		entries.append("Not found yet")
 	var font := UiKit.font()
-	var title := String(_plan.get("name", ""))
-	var title_width := font.get_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, -1, 26).x
-	draw_string(font, Vector2(size.x / 2.0 - title_width / 2.0, _origin.y - 22), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, GOLD)
-	var rooms := {}
-	for room in _plan.get("rooms", []):
-		rooms[room.id] = room
-	for room in _plan.get("rooms", []):
-		_draw_room(room, font)
-	for link in _plan.get("links", []):
-		_draw_link(link, rooms, font)
-	var hint := "Press Map or Escape to close"
-	var hint_width := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_CENTER, -1, 14).x
-	draw_string(font, Vector2(size.x / 2.0 - hint_width / 2.0, size.y - 22), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT)
-
-
-func _draw_room(room: Dictionary, font: Font) -> void:
-	var box: Array = room.box
-	var rect := Rect2(_origin + Vector2(box[0], box[1]) * _scale, Vector2(box[2], box[3]) * _scale)
-	var locked: bool = room.get("locked", false)
-	var is_here: bool = room.id == _current
-	draw_rect(rect, LOCKED_FILL if locked else ROOM_FILL)
-	draw_rect(rect, LOCKED_EDGE if locked else ROOM_EDGE, false, 2.0)
-	if is_here:
-		var pulse := 0.5 + 0.5 * sin(_time * TAU / PULSE_SECONDS)
-		draw_rect(rect.grow(4.0), Color(GOLD, 0.25 + 0.25 * pulse), false, 4.0)
-		draw_rect(rect.grow(-3.0), GOLD, false, 2.0)
-	draw_string(font, rect.position + Vector2(12, 26), String(room.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 24, 18, TEXT)
-	if locked:
-		var word := "Locked"
-		var word_width := font.get_string_size(word, HORIZONTAL_ALIGNMENT_CENTER, -1, 16).x
-		draw_string(font, rect.get_center() + Vector2(-word_width / 2.0, 6), word, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, LOCKED_EDGE)
-	elif is_here:
-		_draw_pin(rect.get_center() + Vector2(0, 14))
-
-
-## The pin marks the room the protagonist is in: a gold drop with a dark centre.
-func _draw_pin(tip: Vector2) -> void:
-	draw_colored_polygon(PackedVector2Array([tip + Vector2(-10, -20), tip + Vector2(10, -20), tip + Vector2(0, 0)]), GOLD)
-	draw_circle(tip + Vector2(0, -26), 10.0, GOLD)
-	draw_circle(tip + Vector2(0, -26), 4.0, Color(0.1, 0.07, 0.04))
-
-
-## A door is a small square on the plan; stairs are a square with steps. Either is red when it leads into a locked room.
-func _draw_link(link: Dictionary, rooms: Dictionary, font: Font) -> void:
-	var at: Array = link.at
-	var centre := _origin + Vector2(at[0], at[1]) * _scale
-	var target: String = link.get("to", "outside")
-	var blocked: bool = rooms.has(target) and rooms[target].get("locked", false)
-	var colour := DOOR_LOCKED if blocked else DOOR_OPEN
-	var square := Rect2(centre - Vector2(DOOR_SIZE, DOOR_SIZE) / 2.0, Vector2(DOOR_SIZE, DOOR_SIZE))
-	draw_rect(square, colour)
-	draw_rect(square, Color(0.05, 0.04, 0.03), false, 2.0)
-	if link.get("kind", "") == "stairs":
-		for step in 3:
-			var y := centre.y - 4.0 + step * 4.0
-			draw_line(Vector2(centre.x - 5, y), Vector2(centre.x + 5, y), Color(0.05, 0.04, 0.03), 1.5)
-	var label := String(link.get("label", ""))
-	var width := font.get_string_size(label, HORIZONTAL_ALIGNMENT_CENTER, -1, 14).x
-	draw_string(font, centre + Vector2(-width / 2.0, DOOR_SIZE + 14), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, colour if blocked else TEXT)
+	var wide := 0.0
+	for entry in entries:
+		wide += font.get_string_size(entry, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 58.0
+	var at := Vector2((size.x - wide + 30.0) / 2.0, size.y - LEGEND_Y / 2.0 - 2.0)
+	for entry in entries:
+		match entry:
+			"Open", "Blocked":
+				SectionMap._paint_door(self, at, Vector2(20, 11), SectionMap.OPEN if entry == "Open" else SectionMap.BLOCKED, entry == "Open")
+			"You are here":
+				SectionMap._paint_pin(self, at + Vector2(2, 9), 0.62, 0.0)
+			_:
+				draw_rect(Rect2(at - Vector2(10, 7), Vector2(20, 14)), SectionMap.EDGE_FAINT, false, 1.5)
+				draw_string(font, at + Vector2(-3, 5), "?", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(SectionMap.TEXT, 0.6))
+		draw_string(font, at + Vector2(17, 5), entry, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SectionMap.TEXT)
+		at.x += font.get_string_size(entry, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 58.0

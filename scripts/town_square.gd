@@ -1,6 +1,6 @@
 class_name TownSquare
 extends "res://scripts/exterior_home.gd"
-## The Town square: the town courtyard in front of the bookshop, the café and the florist.
+## The Town square: the town courtyard in front of the bookshop, the café, the florist and the Evervale Emporium.
 ## The square is laid out in scenes/TownSquare.tscn, so it can be seen and edited in the 2D tab: the picture, the street
 ## props (nodes marked "furniture"), the solids (StaticBody2D nodes) and the spawn and exit markers. The shop doors walk
 ## into their shops. Henry (until First Steps is done; then he is in his café) and Rose are here (data/people.json), the
@@ -16,12 +16,17 @@ func _init() -> void:
 		"from_bookstore": Vector2(333, 500),
 		"from_cafe": Vector2(652, 500),
 		"from_florist": Vector2(881, 505),
+		"from_emporium": Vector2(1312, 524),
+		"from_town_hall": Vector2(1595, 560),
 	}
-	# The shop doors: walking into one goes inside. The Evervale Emporium's door is not open yet (see _ready).
+	# The shop doors: walking into one goes inside. Each strip is as wide as its doorway, and the door behind it is solid
+	# (Solid_*_door in the scene), so nobody can walk up the shopfront.
 	EXITS = [
 		{"rect": Rect2(300, 466, 66, 16), "scene": "res://scenes/Bookstore.tscn", "spawn": "from_town"},
 		{"rect": Rect2(622, 466, 58, 16), "scene": "res://scenes/Cafe.tscn", "spawn": "from_town"},
-		{"rect": Rect2(862, 470, 38, 16), "scene": "res://scenes/Florist.tscn", "spawn": "from_town"},
+		{"rect": Rect2(862, 470, 68, 16), "scene": "res://scenes/Florist.tscn", "spawn": "from_town"},
+		{"rect": Rect2(1276, 488, 74, 14), "scene": "res://scenes/Emporium.tscn", "spawn": "from_town"},
+		{"rect": Rect2(1648, 495, 40, 110), "scene": "res://scenes/TownHall.tscn", "spawn": "from_town"}, # along the pavement, past the Town sign
 	]
 	GATE_RECT = Rect2(680, 700, 140, 45)
 	HAS_DOOR = false
@@ -35,9 +40,6 @@ func _ready() -> void:
 	# Henry's tip about the old shed (A Garden of Our Own): the "Map pin added" notice when he has told them.
 	add_child(load("res://scripts/henry_shed_pin.gd").new())
 	interactables.append({"id": "noticeboard", "pos": Vector2(565, 560), "label": "Noticeboard", "action": "noticeboard"})
-	# The Evervale Emporium (the grocery store) is on the right of the square. Its door is not built yet, so it says so.
-	interactables.append({"id": "emporium_door", "pos": Vector2(1312, 505), "label": "Evervale Emporium", "lines": [
-		"The Evervale Emporium is still being stocked. Its doors open soon."]})
 
 	# A Name from the Past (EV-MQ-004): the resident favours, the completion reward and the noticeboard's rumours. Each node is
 	# a no-op until the mission is on, and is skipped when its script does not exist yet.

@@ -235,6 +235,42 @@
     "description": "A jar of golden honey.",
     "icon": "res://assets/items/honey_jar.png"
   },
+  "ladder": {"name":"George's ladder","category":"personal","description":"Tall, worn smooth, and mended with rope. It is not easy to put in a bag.","icon":"res://assets/items/ladder.png"},
+  "sweets": {"name":"Bag of sweets","category":"personal","description":"Boiled sweets from the jar on George's counter. Payment for carrying one ladder twice.","icon":"res://assets/items/sweets.png"},
+  "wheat_sack": {"name":"Sack of wheat","category":"personal","description":"Samuel's own, put by in case.","icon":"res://assets/items/wheat_sack.png"},
+  "mill_key": {"name":"Mill key","category":"personal","description":"Heavy, black, and cared for. The tag has nothing on it.","icon":"res://assets/items/mill_key.png"},
+  "flour_bag": {"name":"Bag of flour","category":"personal","description":"The first from the old mill in years. Still warm.","icon":"res://assets/items/flour_bag.png"},
+  "mill_loaf": {"name":"Half a loaf from the mill","category":"personal","description":"Samuel's wheat, the old stones, Henry's oven.","icon":"res://assets/items/mill_loaf.png"},
+  "river_book": {"name":"Plants of the River","category":"personal","description":"An old book from the college. Five of its labels are bare.","icon":"res://assets/items/river_book.png","view":[{"type":"letter","title":"Plants of the River","text":"Page one, no name.\n\nA gold cup with wet feet. Grows beside running water.\n\nPage two, no name.\n\nLies flat on still water, and shuts its flowers in the afternoon."},{"type":"letter","title":"Plants of the River","text":"Page three, no name.\n\nTastes of pepper. Will grow in a trough, and is fond of animals.\n\nPage four, no name.\n\nSmall and blue, five petals. Keeps company with ponds."},{"type":"letter","title":"Plants of the River","text":"Page five, no name.\n\nLives in spray and never sees the sun. Shakes when the water falls."}]},
+  "nora_notes": {"name":"Nora's plant notes","category":"personal","description":"Five river plants, in a small quick hand.","icon":"res://assets/items/nora_notes.png","view":[{"type":"letter","title":"Nora's plant notes","text":"Marsh marigold. By the river, below the path. Comes up first, like a person who is early for everything.\n\nWater lily. On the lake, by the big oak. Shuts at four o'clock. So should libraries."},{"type":"letter","title":"Nora's plant notes","text":"Watercress. In the farm trough. Samuel says it planted itself.\n\nForget-me-not. By our own pond. I walked past it for two years.\n\nMaidenhair fern. Under the waterfall. Oliver found it. I have written that down, so that it stays found."}]},
+  "oil_can": {"name":"Can of lamp oil","category":"personal","description":"Rose's. It smells of every autumn at once.","icon":"res://assets/items/oil_can.png"},
+  "matches": {"name":"Box of matches","category":"personal","description":"From George, on the house.","icon":"res://assets/items/matches.png"},
+  "brass_lamp": {"name":"Small brass lamp","category":"personal","description":"It was Rose's grandmother's. It ought to be somewhere it is lit.","icon":"res://assets/items/brass_lamp.png"},
+  "heron_photo": {"name":"Photograph of a heron","category":"personal","description":"Daniel's, after four days on the wrong shore.","icon":"res://assets/items/heron_photo.png","view":[{"type":"image","image":"res://assets/items/heron_photo.png"}]},
+  "star_drawing": {"name":"Amelia's star drawing","category":"personal","description":"A heron, an open gate, and Coco. The names are written underneath.","icon":"res://assets/items/star_drawing.png","view":[{"type":"image","image":"res://assets/items/star_drawing_large.png"}]},
+  "name_list": {"name":"The list of names","category":"personal","description":"From the Town Hall. Four names, and then only lines.","icon":"res://assets/items/name_list.png","view":[{"type":"image","image":"res://assets/items/name_list.png"}]},
+  "paper_lantern": {"name":"Paper lantern","category":"personal","description":"From the evening of the names. It hangs by the cottage door now.","icon":"res://assets/items/paper_lantern.png"},
+  "recipe_half": {"name":"Half a recipe card","category":"personal","description":"Henry's half of his grandmother's harvest cake. How to bake it, but not what goes in.","icon":"res://assets/items/recipe_half.png","view":[{"type":"image","image":"res://assets/items/recipe_half.png"}]},
+  "recipe_card": {"name":"Harvest cake recipe","category":"personal","description":"The two halves of the card, together again. More mint than you think.","icon":"res://assets/items/recipe_card.png","view":[{"type":"image","image":"res://assets/items/recipe_card.png"}]},
+  "pumpkin": {"name":"Pumpkin","category":"personal","description":"A big one from Samuel's farm.","icon":"res://assets/items/pumpkin.png"},
+  "river_mint": {"name":"River mint","category":"personal","description":"A bunch of wild mint from the riverbank.","icon":"res://assets/items/river_mint.png"},
+  "postcard_beach": {"name":"Postcard","category":"personal","description":"A lost postcard. \"To the house beside the old garden.\"","icon":"res://assets/items/postcards/beach.png","view":[{"type":"image","image":"res://assets/items/postcards/beach.png"}]},
+  "postcard_viewpoint": {"name":"Postcard","category":"personal","description":"A lost postcard. \"To the house behind the street lamp.\"","icon":"res://assets/items/postcards/viewpoint.png","view":[{"type":"image","image":"res://assets/items/postcards/viewpoint.png"}]},
+  "postcard_lake": {"name":"Postcard","category":"personal","description":"A lost postcard. \"To the house behind the bench.\"","icon":"res://assets/items/postcards/lake.png","view":[{"type":"image","image":"res://assets/items/postcards/lake.png"}]},
+  "postcard_college": {"name":"Postcard","category":"personal","description":"A lost postcard. \"To the house with the washing line.\"","icon":"res://assets/items/postcards/college.png","view":[{"type":"image","image":"res://assets/items/postcards/college.png"}]},
+  "garden_seeds": {"name":"Ada's seeds","category":"personal","description":"Marigolds, lavender and sweet peas, kept back every year by Samuel.","icon":"res://assets/items/seed_packet_old.png"},
+  "sweet_peas": {"name":"Ada's sweet peas","category":"personal","description":"The first bunch from the garden in the lane.","icon":"res://assets/items/sweet_peas.png","view":[{"type":"image","image":"res://assets/items/sweet_peas.png"}]},
+  "cat_cushion": {"name":"Cat cushion","category":"personal","description":"It was Biscuit's. He was a gentleman.","icon":"res://assets/items/cat_cushion.png"},
+  "wool_ball": {"name":"Ball of red wool","category":"personal","description":"The end of a scarf Rose was never going to finish.","icon":"res://assets/items/wool_ball.png"},
+  "old_photograph": {"name":"Old photograph","category":"personal","description":"Four people by the pump in the lane, on a lantern night. One of them has faded away.","icon":"res://assets/items/old_photograph.png","view":[{"type":"image","image":"res://assets/items/old_photograph.png"}]},
+  "postcard_album": {"name":"Old Evervale postcards","category":"personal","description":"Four picture postcards of the village as it was: the lighthouse, the lake, the college and the beach.","icon":"res://assets/items/postcards/viewpoint.png","view":[{"type":"image","image":"res://assets/items/postcards/viewpoint.png"},{"type":"image","image":"res://assets/items/postcards/lake.png"},{"type":"image","image":"res://assets/items/postcards/college.png"},{"type":"image","image":"res://assets/items/postcards/beach.png"}]},
+  "toy_boat": {
+    "name": "Toy boat",
+    "category": "personal",
+    "description": "A little driftwood boat Charlie dug up on the beach. There is a leaf carved in its side.",
+    "icon": "res://assets/items/toy_boat.png",
+    "view": [{"type": "image", "image": "res://assets/items/toy_boat.png"}]
+  },
   "soil_token": {
     "name": "Clay garden token",
     "category": "personal",
@@ -247,5 +283,23 @@
     "description": "A slip in Silas's writing that Coco found.",
     "icon": "res://assets/items/coco_slip.png",
     "view": [{"type": "letter", "title": "Folded slip of paper", "text": "Dusk comes at six. Count three bells on."}]
+  },
+  "walter_rod": {
+    "name": "Walter's second rod",
+    "category": "personal",
+    "description": "Bamboo, with a cork handle and a small brass reel. It is good for the lake and for the beach.",
+    "icon": "res://assets/items/walter_rod.png"
+  },
+  "fish_book": {
+    "name": "Fish book",
+    "category": "personal",
+    "description": "Walter's old green notebook, with room in it for every fish of the lake and the beach. Press B while fishing to read it.",
+    "icon": "res://assets/items/fish_book.png"
+  },
+  "carved_fish": {
+    "name": "Carved fish",
+    "category": "personal",
+    "description": "Old Lantern, leaping. Walter carved it over a winter, and left the brass plate empty until there was a name to put on it.",
+    "icon": "res://assets/items/carved_fish.png"
   }
 }

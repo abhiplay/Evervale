@@ -86,7 +86,7 @@ func _initialize() -> void:
 			check(block.click_walker.fits(spot) and not block.click_walker.route(block.player.position, goals).is_empty(), "%s can be walked to" % spot)
 		for spot in facts.shut:
 			check(not block.click_walker.fits(spot), "%s is closed" % spot)
-		check(block.EXITS.size() == facts.exits.size(), "it has %d ways to other blocks" % facts.exits.size())
+		check(block.EXITS.filter(func(e): return e.scene.get_file().begins_with("Lake")).size() == facts.exits.size(), "it has %d ways to other blocks" % facts.exits.size())
 		var start: Vector2 = block.player.position
 		_close(block)
 		for exit in facts.exits:
@@ -147,6 +147,8 @@ func _initialize() -> void:
 	check(first.size() == 6 and first[0][0] == "Walter" and first[1][0] == "Oliver" and first.all(func(s): return s[1]), "the first talk goes back and forth, with a portrait each time")
 	check(save.state.world_state.get("walter_met", false) == true and save.state.world_state.get("talked_to", []).has("walter_brooks"), "he counts as met")
 	check(not cove.scripted, "Oliver can walk again")
+	save.state.world_state["side_begun"] = ["S07"] # he has asked his favour already (fishing_test.gd)
+	cove.get_node("SideQuests").refresh()
 	var again: Array = await _talk(cove)
 	var third: Array = await _talk(cove)
 	check(again.size() == 1 and third.size() == 1 and again[0][2] != third[0][2], "later he has a few words, not the same twice running")

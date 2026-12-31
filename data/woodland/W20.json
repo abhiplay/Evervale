@@ -41,7 +41,7 @@
       "blocked_message": "I can not tell where this path goes. Not yet." }
   ],
   "blockers": [
-    { "id": "W20_W21_sealed", "exit": "W20_to_W21",
+    { "id": "W20_W21_sealed", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w02_overgrowth_blocked.png", "pos": [880, 925], "width": 210}, "exit": "W20_to_W21",
       "polygon": [[825,810],[935,810],[935,941],[825,941]],
       "requires": "woodland_hollow_open",
       "message": "I can not tell where this path goes. Not yet." }

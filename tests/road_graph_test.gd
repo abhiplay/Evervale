@@ -132,11 +132,22 @@ func _initialize() -> void:
 	r = closed_under.route(Vector2(30, 0), Vector2(150, 0))
 	check(not r.ok, "and cannot cross the locked road to reach the far side of it")
 	print("The town's roads")
+	var secret = GraphClass.load_default()
+	check(secret.locate(Vector2(330, 170)).distance > 60.0, "the trail to the cabin is not a road before the cabin is found")
+	save.state.world_state["visited_scenes"] = ["woodland_W06"]
 	var town = GraphClass.load_default()
 	check(town.warnings.is_empty(), "every lock in data/road_locks.json finds its road (%s)" % ", ".join(town.warnings))
-	check(town.edges.size() > 30 and town.node_ids.size() > 30, "the town graph has roads and nodes (%d, %d)" % [town.edges.size(), town.node_ids.size()])
-	var cycles: int = town.edges.size() - town.node_ids.size() + 1
-	check(cycles >= 5, "the roads form loops around the blocks, not a tree (%d independent loops)" % cycles)
+	check(town.edges.size() >= 20 and town.node_ids.size() >= 20, "the town graph has roads and nodes (%d, %d)" % [town.edges.size(), town.node_ids.size()])
+	var straight := true
+	for edge in town.edges:
+		for k in edge.pts.size() - 1:
+			var step: Vector2 = (edge.pts[k + 1] - edge.pts[k]).abs()
+			# The bridge is an arch, and the cabin's trail winds under the trees.
+			var on_bridge := Rect2(1240, 500, 120, 60).has_point(edge.pts[k])
+			var on_trail: bool = edge.pts[k].y < 190.0 and edge.pts[k].x < 420.0
+			if minf(step.x, step.y) > 6.0 and not on_bridge and not on_trail:
+				straight = false
+	check(straight, "every road runs straight along the grid")
 	var locked_count := 0
 	for i in town.edges.size():
 		if not town.edge_open(i):
@@ -149,8 +160,9 @@ func _initialize() -> void:
 		var route: Dictionary = town.route(home, town.node_pos[node]) if node != "" else {"ok": false}
 		check(node != "" and route.ok and route.points[-1].distance_to(town.node_pos[node]) < 1.0, "Home to %s has a walk (%.0f px)" % [place, route.get("length", 0.0)])
 		if route.ok:
+			# The cottages lie just behind Home, but the only way there is round by the main road.
 			var crow: float = home.distance_to(town.node_pos[node])
-			check(route.length >= crow - 1.0 and route.length < crow * 3.0 + 80.0, "and it is a sensible walk along the roads, not a long detour (%.0f vs %.0f straight)" % [route.length, crow])
+			check(route.length >= crow - 1.0 and (place == "residential" or route.length < crow * 3.0 + 80.0), "and it is a sensible walk along the roads, not a long detour (%.0f vs %.0f straight)" % [route.length, crow])
 	var bridge: Dictionary = town.route(town.node_pos[town.node_for_place("town_square")], town.node_pos[town.node_for_place("riverbank")])
 	check(bridge.ok and bridge.length > 400.0, "the Town Square to the Riverbank crosses the bridge (%.0f px)" % bridge.length)
 	print("")

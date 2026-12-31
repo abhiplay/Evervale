@@ -31,13 +31,15 @@ func _initialize() -> void:
 	check(map.has_node("Oliver") and map.has_node("RoadNavigation") and map.has_node("LocationTriggers") and map.has_node("WorldMapUI"), "Oliver, the road navigation, the location triggers and the UI are in the scene")
 	var located := 0
 	for location in root.get_node("/root/GameData").locations.values():
-		if location.get("zone") != null:
+		if location.get("zone") != null and location.id != "forest_cabin":
 			located += 1
-	check(map.zones.size() == located and located >= 14, "every place with a zone is on the map (%d)" % located)
+	check(map.zones.size() == located and located >= 13, "every place with a zone is on the map, but for the cabin nobody has found (%d)" % located)
 	check(map.get_node("LocationTriggers").get_child_count() == located, "and each has a gate trigger")
-	check(map.click_at(Vector2(800, 650)) == "ignored" and map.click_at(Vector2(320, 800)) == "ignored" and map.click_at(Vector2(700, 90)) == "ignored", "a click on the plaza, a building or the forest does nothing: only roads are clickable")
+	check(map.click_at(Vector2(809, 500)) == "ignored" and map.click_at(Vector2(375, 723)) == "ignored" and map.click_at(Vector2(719, 81)) == "ignored", "a click on the plaza, a building or the forest does nothing: only roads are clickable")
 	check(not map.is_walking(), "and he does not move")
-	check(map.click_at(Vector2(808, 712)) == "walking", "a click on a road walks")
+	check(map.click_at(Vector2(934, 648)) == "walking", "a click on a road walks")
+	for gone in [Vector2(530, 700), Vector2(739, 684), Vector2(1135, 318), Vector2(320, 569), Vector2(352, 490)]:
+		check(map.click_at(gone) == "ignored", "where an old path ran is only grass now %s" % str(gone))
 	map.route_points = PackedVector2Array()
 	check(map.here == "home" and not map.transitioning, "a new game puts Oliver at Home's entrance, without going in")
 	check(prompts.is_empty() or prompts.back() == "", "and no prompt asks for a key")
@@ -75,7 +77,7 @@ func _initialize() -> void:
 	_fresh()
 	save.state.completed_missions = ["M01"]
 	map = await _open()
-	var forest_click := Vector2(700, 90)
+	var forest_click := Vector2(719, 81)
 	check(map.click_at(forest_click) == "ignored" and map.walk_to(forest_click) == "walking", "a click on the forest does nothing, but asked to, the map finds the nearest road point")
 	check(map.target_point.distance_to(forest_click) > 20.0 and _on_road(map.target_point), "to a road point, not into the forest")
 	frames = 0
@@ -125,9 +127,28 @@ func _initialize() -> void:
 		if not map.road_graph.edge_open(i):
 			shut_roads += 1
 	check(shut_roads == 0, "and every road")
-	for id in ["town_square", "library", "college", "lake", "lighthouse", "beach", "viewpoint", "farm", "greenhouse", "riverbank", "residential", "forest", "forest_cabin"]:
+	for id in ["town_square", "library", "college", "lake", "lighthouse", "beach", "viewpoint", "farm", "greenhouse", "riverbank", "residential", "forest"]:
 		check(map.walk_to_place(map.zone_by_id(id)) in ["walking", "here"], "walking to the gate of %s works" % id)
 		map.route_points = PackedVector2Array()
+	_close(map)
+
+	print("What the forest keeps to itself")
+	_fresh()
+	save.state.completed_missions = ["M01", "M02", "M03", "EV-MQ-004"]
+	map = await _open()
+	check(map.zone_by_id("forest_cabin").is_empty() and not map.has_node("CabinClearing"), "the cabin is neither named nor drawn before Oliver has found it")
+	check(map.zone_by_id("temple").is_empty() and map.zone_by_id("hollow_cave").is_empty(), "nor are the cave and the temple")
+	check(map.click_at(Vector2(357, 175)) == "ignored" and map.click_at(Vector2(295, 134)) == "ignored" and not map.message_label.visible, "a click among the trees does nothing, and no message hints at a path")
+	map.walk_to(Vector2(295, 134))
+	check(map.target_point.distance_to(map._zone_centre(map.zone_by_id("forest"))) < 40.0, "asked to walk there, he gets no further than where the trail goes under the trees")
+	var access = load("res://scripts/map_access.gd")
+	check(access.shown_place("forest_cabin") == "forest" and access.shown_place("library") == "library", "an objective at the cabin points to the Forest")
+	_close(map)
+	_fresh()
+	save.state.world_state["visited_scenes"] = ["woodland_W06"]
+	map = await _open()
+	check(map.has_node("CabinClearing") and access.shown_place("forest_cabin") == "forest_cabin", "once he has been there, its clearing is on the map")
+	check(map.walk_to_place(map.zone_by_id("forest_cabin")) == "walking" and map.target_point.distance_to(map._zone_centre(map.zone_by_id("forest_cabin"))) < 20.0, "and he can walk to it")
 	_close(map)
 
 	print("Locks still work when the data asks for them")
@@ -139,18 +160,20 @@ func _initialize() -> void:
 	check(map.message_label.visible and map.message_label.text.contains("not open"), "and says it is not open yet")
 	save.state.completed_missions = ["M01"]
 	check(map.is_unlocked("town_square"), "and it opens once the mission is done")
-	map.road_graph._apply_lock({"id": "test_gate", "near": [1160, 200], "unlock_when": ["flag:test_gate_open"]})
+	map.road_graph._apply_lock({"id": "test_gate", "near": [1171, 107], "unlock_when": ["flag:test_gate_open"]})
 	map.message_label.visible = false
-	check(map.walk_to(Vector2(1160, 200)) == "locked" and not map.is_walking(), "a click on a locked road does not walk")
+	check(map.walk_to(Vector2(1171, 107)) == "locked" and not map.is_walking(), "a click on a locked road does not walk")
 	check(map.message_label.visible and map.message_label.text == "This path is not accessible yet.", "and says the path is not accessible yet")
 	save.state.world_state["test_gate_open"] = true
-	check(map.walk_to(Vector2(1160, 200)) == "walking", "the road opens when its flag is set")
+	check(map.walk_to(Vector2(1171, 107)) == "walking", "the road opens when its flag is set")
 	_close(map)
 
 	print("Places that cannot be entered")
 	_fresh()
 	map = await _open()
-	check(map.enter_place(map.zone_by_id("riverbank")) == "unbuilt" and not map.transitioning, "an open place with no scene says it is not built yet (Riverbank)")
+	var unbuilt: Dictionary = map.zone_by_id("riverbank").duplicate(true)
+	unbuilt.scene = "" # every place on the map has a scene now, so one is taken away here
+	check(map.enter_place(unbuilt) == "unbuilt" and not map.transitioning, "an open place with no scene says it is not built yet")
 	check(map.enter_place(map.zone_by_id("forest")) == "went", "a built place goes (the Forest)")
 	_close(map)
 	print("Saving his place")

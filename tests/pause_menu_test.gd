@@ -53,6 +53,24 @@ func _initialize() -> void:
 	await process_frame
 	check(not menu.is_open and not paused and not events.screen_open, "Esc at the root resumes and frees the game")
 
+	root.push_input(_right_click())
+	await process_frame
+	check(menu.is_open and paused, "a right click opens the menu too")
+	menu.nav["settings"].pressed.emit()
+	root.push_input(_right_click())
+	await process_frame
+	check(menu.is_open and menu.screen == "root", "in a section it goes back")
+	root.push_input(_right_click())
+	await process_frame
+	check(not menu.is_open and not paused, "and at the root it resumes")
+	events.dialogue_stage = true
+	await process_frame
+	root.push_input(_right_click())
+	await process_frame
+	check(not menu.is_open, "it is ignored during a dialogue")
+	events.dialogue_stage = false
+	await process_frame
+
 	print("Layout")
 	menu.open()
 	menu._layout(Vector2(960, 540))
@@ -298,30 +316,55 @@ func _initialize() -> void:
 	print("Game management")
 	menu.open()
 	menu.nav["game"].pressed.emit()
-	if FileAccess.file_exists(save.save_path):
-		DirAccess.remove_absolute(save.save_path)
+	_clear_saves(save)
 	menu.select_tab("save")
-	check(_texts(menu._right).has("Empty slot"), "with no save, the one slot is shown empty")
+	check(_texts(menu._right).count("Empty") == 4 and menu._right.find_children("save_card*", "", true, false).size() == 4, "Save Game shows four slots, empty at first")
 	save.state.day = 7
-	menu._right.find_child("save_button", true, false).pressed.emit()
-	check(FileAccess.file_exists(save.save_path) and menu._status.begins_with("Game saved at "), "Save writes the save file (%s)" % menu._status)
-	var written = JSON.parse_string(FileAccess.get_file_as_string(save.save_path))
+	menu._right.find_child("save_button_2", true, false).pressed.emit()
+	check(FileAccess.file_exists(save.save_path) and menu._status.begins_with("Saved in slot 2 at "), "Save writes the main save (%s)" % menu._status)
+	var written = JSON.parse_string(FileAccess.get_file_as_string(save.slot_path(2)))
 	check(typeof(written) == TYPE_DICTIONARY and int(written.get("day", 0)) == 7, "with the current state")
-	var card_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card", true, false))))
-	check(card_words.contains("Chapter 01") and card_words.contains("Day 7") and menu._right.find_child("slot_picture", true, false) != null, "the slot card shows the chapter, the place and day, and a picture")
-	check(menu._right.find_children("save_card*", "", true, false).size() == 1, "one slot card: the one save the game has")
+	var card_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card_2", true, false))))
+	check(card_words.contains("Ch. 1") and card_words.contains("Day 7") and menu._right.find_child("slot_picture", true, false) != null, "the slot card shows the chapter, the place and day, and a picture")
+	check(_texts(menu._right).count("Empty") == 3 and not FileAccess.file_exists(save.slot_path(1)), "the other three stay empty")
+	save.state.day = 9
+	save.save_game()
+	check(int(save.read_slot(2).day) == 7 and int(save.read_slot(0).day) == 9, "the game saving by itself leaves the slot alone")
+	menu._right.find_child("save_button_2", true, false).pressed.emit()
+	check(menu.confirming == "replace" and int(save.read_slot(2).day) == 7 and "\n".join(PackedStringArray(_texts(menu._right))).contains("Day 7"), "a slot in use asks before it is saved over, and says what it holds")
+	root.push_input(_right_click())
+	await process_frame
+	await process_frame
+	check(menu.is_open and menu.confirming == "" and int(save.read_slot(2).day) == 7 and root.gui_get_focus_owner().name == "save_button_2", "a right click cancels it, and nothing is saved")
+	menu._right.find_child("save_button_2", true, false).pressed.emit()
+	menu._right.find_child("confirm_button", true, false).pressed.emit()
+	check(int(save.read_slot(2).day) == 9 and menu.tab == "save", "Replace saves over it")
+	save.state.day = 7
+	menu._right.find_child("save_button_4", true, false).pressed.emit()
+	check(int(save.read_slot(4).day) == 7 and int(save.read_slot(2).day) == 9, "each slot keeps its own game")
+	save.state.day = 7
+	save.save_game()
 	menu.subs["load"].pressed.emit()
-	check(not menu._right.find_child("load_button", true, false).disabled, "Load is on once there is a save")
-	menu._right.find_child("load_button", true, false).pressed.emit()
+	check(menu._right.find_children("save_card*", "", true, false).size() == 5 and _texts(menu._right.find_child("save_card_0", true, false))[0].begins_with("Autosave"), "Load Game shows the autosave and the four slots")
+	check(not menu._right.find_child("load_button_0", true, false).disabled and menu._right.find_child("load_button_1", true, false).disabled, "Load is on for a save, off for an empty slot")
+	menu._right.find_child("load_button_0", true, false).pressed.emit()
 	check(menu.confirming == "load" and scene_calls.size() == 1 and menu._right.find_child("question_card", true, false) != null, "Load asks first, on a question card, and does nothing yet")
 	root.push_input(_esc())
 	await process_frame
 	await process_frame
-	check(menu.confirming == "" and menu.screen == "game" and root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == "load_button", "Esc cancels the question and puts the keyboard back on Load")
-	menu._right.find_child("load_button", true, false).pressed.emit()
+	check(menu.confirming == "" and menu.screen == "game" and root.gui_get_focus_owner() != null and root.gui_get_focus_owner().name == "load_button_0", "Esc cancels the question and puts the keyboard back on Load")
+	menu._right.find_child("load_button_0", true, false).pressed.emit()
 	save.state.day = 99
 	menu._right.find_child("confirm_button", true, false).pressed.emit()
 	check(int(save.state.day) == 7 and scene_calls.back() == "res://scenes/ExteriorHome.tscn" and not paused, "the yes loads the save and enters the game")
+	menu.open()
+	menu.nav["game"].pressed.emit()
+	menu.subs["load"].pressed.emit()
+	menu._right.find_child("load_button_2", true, false).pressed.emit()
+	menu._right.find_child("confirm_button", true, false).pressed.emit()
+	check(int(save.state.day) == 9 and int(save.read_slot(0).day) == 9 and int(save.read_slot(4).day) == 7, "loading slot 2 brings back its game, and Continue goes on from it")
+	_clear_saves(save)
+	save.save_game()
 
 	print("Leave game")
 	menu.open()
@@ -617,11 +660,12 @@ func _mid_game(menu, save, events, hud, stand_in) -> void:
 	save.save_game()
 	menu.open()
 	menu.nav["game"].pressed.emit()
-	var slot_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card", true, false))))
+	menu.subs["load"].pressed.emit()
+	var slot_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card_0", true, false))))
 	check(slot_words.contains("Town Square") and slot_words.contains("Day 3"), "the slot card shows where and the day (%s)" % slot_words.replace("\n", " | "))
 	save.state.day = 12
 	menu.subs["load"].pressed.emit()
-	var card_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card", true, false))))
+	var card_words := "\n".join(PackedStringArray(_texts(menu._right.find_child("save_card_0", true, false))))
 	check(card_words.contains("Day 3") and not card_words.contains("Day 12"), "Load shows the save on disk, not the game now")
 	save.state.day = 3
 	save.state.collected_clues.append("EV-CL-004")
@@ -736,6 +780,21 @@ func _tab(shift: bool) -> InputEvent:
 	event.shift_pressed = shift
 	event.pressed = true
 	return event
+
+
+func _right_click() -> InputEvent:
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_RIGHT
+	event.position = Vector2(300, 200)
+	event.global_position = event.position
+	event.pressed = true
+	return event
+
+
+func _clear_saves(save: Node) -> void:
+	for slot in save.SLOTS + 1:
+		if FileAccess.file_exists(save.slot_path(slot)):
+			DirAccess.remove_absolute(save.slot_path(slot))
 
 
 func _esc() -> InputEvent:

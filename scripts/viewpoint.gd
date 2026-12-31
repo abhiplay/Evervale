@@ -13,10 +13,14 @@ func _init() -> void:
 	SPAWN_FROM_MAP = Vector2(80, 675)
 	SPAWNS = {
 		"from_map": Vector2(80, 675),
+		"from_trail": Vector2(590, 215),
 	}
+	EXITS = [
+		{"rect": Rect2(545, 100, 90, 50), "scene": "res://scenes/MountainTrail.tscn", "spawn": "from_viewpoint"}, # the gap in the trees
+	]
 	GATE_RECT = Rect2(-20, 600, 44, 140)
 	TALL = [
-		{"name": "Mast", "outline": [
+		{"name": "Mast", "sort": 345.0, "outline": [
 			Vector2(445, 112), Vector2(463, 112), Vector2(468, 155), Vector2(522, 148), Vector2(526, 162), Vector2(528, 200),
 			Vector2(512, 215), Vector2(498, 200), Vector2(470, 190), Vector2(475, 270), Vector2(480, 300), Vector2(530, 300),
 			Vector2(542, 350), Vector2(502, 382), Vector2(475, 370), Vector2(450, 360), Vector2(424, 335), Vector2(425, 305),
@@ -27,7 +31,7 @@ func _init() -> void:
 			Vector2(690, 397), Vector2(712, 420), Vector2(706, 458), Vector2(698, 500), Vector2(706, 548), Vector2(673, 548),
 			Vector2(684, 500), Vector2(676, 458), Vector2(668, 420),
 		]},
-		{"name": "Bench", "outline": [
+		{"name": "Bench", "sort": [Vector2(764, 302), Vector2(840, 281), Vector2(928, 264)], "outline": [
 			Vector2(764, 243), Vector2(900, 207), Vector2(910, 210), Vector2(925, 290), Vector2(915, 297), Vector2(790, 332),
 			Vector2(780, 330), Vector2(766, 300),
 		]},

@@ -10,6 +10,9 @@ extends RefCounted
 ##   talked_to:<character id>        visited:<scene id>              opened:<item id>
 ##   cutscene:<cutscene id>          clue:<clue id>
 ##   day:<n> (the day is n or later)  item:<item id> (in the inventory)  location:<place id> (discovered on the map)
+## Side quests (category "side") stand beside the story: one can be begun once its availability holds (can_begin_side), is on from
+## begin_side() until its completion conditions hold, and never changes the story's own objective. One without completion
+## conditions is not built yet and never runs.
 ## A mission's objective_steps are shown in order: the first step whose "until" condition does not hold yet is the
 ## objective. A step with an empty title hides the objective (the opening, while it plays). GameData.CONDITION_KINDS lists
 ## the kinds, and GameData checks the mission data against it when the game starts.
@@ -23,7 +26,7 @@ static func update() -> void:
 	var changed := true
 	while changed:
 		changed = false
-		for id in main_mission_ids():
+		for id in main_mission_ids() + active_side():
 			if not completed.has(id) and _can_complete(id):
 				completed.append(id)
 				newly.append(id)
@@ -99,6 +102,43 @@ static func current_step() -> Dictionary:
 		if not condition_met(str(step.get("until", ""))):
 			return step
 	return {"title": mission.get("title", id), "description": mission.get("short_description", "")}
+
+
+## The side quests that are on: begun and not complete, in the order they were begun.
+static func active_side() -> Array[String]:
+	var ids: Array[String] = []
+	for id in SaveSystem.state.world_state.get("side_begun", []):
+		if GameData.missions.has(id) and not SaveSystem.state.completed_missions.has(id):
+			ids.append(id)
+	return ids
+
+
+## Whether a side quest can be begun now.
+static func can_begin_side(id: String) -> bool:
+	var mission: Dictionary = GameData.missions.get(id, {})
+	return mission.get("category", "") == "side" and not (mission.get("completion_conditions", []) as Array).is_empty() \
+		and not SaveSystem.state.world_state.get("side_begun", []).has(id) and _all_hold(mission.get("availability_conditions", []))
+
+
+## Begins a side quest, saves and says so. False when it cannot be begun now.
+static func begin_side(id: String) -> bool:
+	if not can_begin_side(id):
+		return false
+	_add_unique("side_begun", id)
+	SaveSystem.save_game()
+	HudEvents.notification_requested.emit("Side quest: " + str(GameData.missions[id].title))
+	update()
+	return true
+
+
+## The step a side quest is at, empty when it is not on.
+static func side_step(id: String) -> Dictionary:
+	if not active_side().has(id):
+		return {}
+	for step in GameData.missions[id].get("objective_steps", []):
+		if not condition_met(str(step.get("until", ""))):
+			return step
+	return {}
 
 
 static func condition_met(condition: String) -> bool:

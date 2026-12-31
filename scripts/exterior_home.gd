@@ -23,6 +23,8 @@ var SPAWN_FROM_HOME := Vector2(748, 470)
 ## Just inside the gate, when arriving from the town map.
 var SPAWN_FROM_MAP := Vector2(748, 815)
 var SPAWNS := {}
+## The way he faces on arriving, by arrival ID, where away from the nearest way out (_facing_in) is not into the scene.
+var ARRIVES_FACING := {}
 ## Walking into this rectangle goes to the world map. An empty rectangle means no gate.
 var GATE_RECT := Rect2(672, 840, 166, 60)
 ## Other ways out of this picture: each {"rect", "scene", "spawn"}, used like the gate.
@@ -101,6 +103,14 @@ func _ready() -> void:
 			add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
 		if load("res://scripts/ending_sequence.gd").is_due():
 			add_child(load("res://scripts/ending_sequence.gd").new(self)) # the ending, after lantern evening
+	add_child(load("res://scripts/side_quests.gd").new(self)) # the side quests' steps and props in this scene
+	add_child(load("res://scripts/amelia_at_home.gd").new(self)) # Amelia at home, busy, while he goes about without her
+	if SCENE_ID in ["home_floor1", "bedroom_upstairs"]:
+		add_child(load("res://scripts/amelia_explores.gd").new(self)) # Amelia, looking round the new house by herself
+	add_child(load("res://scripts/amelia_companion.gd").new(self)) # Amelia, wherever the story has her with him
+	add_child(load("res://scripts/evening.gd").new(self)) # night, while he is asked to go home and rest
+	load("res://scripts/charlie_quest.gd").add_to(self) # Charlie's Discovery: he comes along, and leads the way on the beach
+	add_child(load("res://scripts/exit_arrows.gd").new(self)) # the arrows on the floor at every way in and out
 	# Walking into a place can complete a mission (the café), and the objective follows the mission that is on now.
 	MissionTracker.update()
 
@@ -253,12 +263,23 @@ func _build_player() -> void:
 	sprite.character_scale = PLAYER_SCALE * PlayerCharacter.SIZE
 	player.add_child(sprite)
 	(_depth_root if DEPTH_SORTED else self).add_child(player)
+	sprite.face(ARRIVES_FACING.get(pending, _facing_in(player.position)))
 	click_walker = ClickWalker.new(player, Rect2(Vector2.ZERO, IMAGE_SIZE))
 	add_child(click_walker)
 
 	camera = FitCamera.new(IMAGE_SIZE, PlayerCharacter.closeness(IMAGE_SIZE, PLAYER_SCALE), player, Vector2(0, -PLAYER_SCALE * PlayerCharacter.HEIGHT / 2.0))
 	add_child(camera)
 	camera.make_current()
+
+
+## The way into the scene from where he arrives: away from the gate, path or door he has just come through.
+func _facing_in(point: Vector2) -> Vector2:
+	var ways: Array = [GATE_RECT] if GATE_RECT.has_area() else []
+	for exit in EXITS:
+		ways.append(exit.rect)
+	if HAS_DOOR:
+		ways.append(Rect2(ENTER_POSITION, Vector2.ZERO))
+	return PlayerCharacter.facing_in(point, ways, IMAGE_SIZE)
 
 
 func _build_ui() -> void:
@@ -493,6 +514,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	elif nearby.id == "enter":
 		_go_to(ENTER_HOME_SCENE, ENTER_HOME_SPAWN)
+	elif nearby.has("side"):
+		get_node("SideQuests").play(nearby.side)
 	elif nearby.has("action"):
 		_do_action(nearby.action)
 	elif nearby.has("lines"):

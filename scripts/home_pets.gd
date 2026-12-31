@@ -28,6 +28,7 @@ func _physics_process(_delta: float) -> void:
 	if not _shown and world.get("opening_stage", "") == "done":
 		_show_pets()
 	_watch_petting()
+	_lift_pets()
 	if talk_pending() and not _busy and not _host.scripted and not _host.transitioning \
 			and not _host.scene_dialogue.is_open and not HudEvents.screen_open:
 		_play_talk()
@@ -92,10 +93,28 @@ func place_pets() -> void:
 				item.pos = pets[pet.id].position
 
 
+## A pet on top of something (Coco on the pouf) is drawn "settled_lift" above its spot, which stays on the floor in front, where Oliver
+## can reach it and where it is sorted. Only there: a side quest may move her.
+func _lift_pets() -> void:
+	var names := _host.get_node_or_null("NameTags") as NameTags
+	for pet in _data.pets:
+		if not pet.has("settled_lift") or not pets.has(pet.id):
+			continue
+		var sprite: Sprite2D = pets[pet.id]
+		var lift: float = pet.settled_lift if sprite.position == Vector2(pet.settled_pos[0], pet.settled_pos[1]) else 0.0
+		sprite.offset.y = -sprite.texture.get_height() / float(sprite.vframes) / 2.0 - lift / sprite.scale.y
+		if names != null and names.tags.has(sprite):
+			names.tags[sprite].height = _host.PLAYER_SCALE * PlayerCharacter.HEIGHT * pet.name_height + lift
+
+
 ## Coco sitting, going through the pictures of her sheet in the order given with her. Her feet are at her position.
 func _coco_sprite(pet: Dictionary) -> Node2D:
 	var sprite := Sprite2D.new()
 	sprite.texture = load(pet.sheet)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS # drawn much smaller than her sheet
+	var outline := ShaderMaterial.new()
+	outline.shader = preload("res://shaders/ink_outline.gdshader")
+	sprite.material = outline
 	sprite.hframes = pet.frames[0]
 	sprite.vframes = pet.frames[1]
 	sprite.scale = Vector2.ONE * pet.scale * (_host.PLAYER_SCALE / 0.24)

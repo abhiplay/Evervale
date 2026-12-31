@@ -97,7 +97,10 @@ func _check_settled(world: Dictionary) -> void:
 		for rect in scene.settled_solids():
 			if rect.has_point(spot):
 				on_furniture = true
-		check(not on_furniture, "%s does not sit on furniture" % pet.name)
+		if pet.has("settled_lift"): # drawn that much higher: on top of the pouf
+			check(on_furniture, "%s sits up on the furniture, not on the floor inside it" % pet.name)
+		else:
+			check(not on_furniture, "%s does not sit on furniture" % pet.name)
 	root.remove_child(scene)
 	scene.free()
 	await process_frame

@@ -38,6 +38,7 @@ func _initialize() -> void:
 	scene._update_nearby()
 	check(not scene.shed_things_available(), "the shed things are not available")
 	check(not _has_spot(scene), "no workbench spot is offered")
+	check(not scene._bench.visible, "and there is no workbench yet")
 	scene._look_in_shed("journal")
 	await _pump(scene, func(): return false, 5)
 	check(not save.state.world_state.get("shed_journal_read", false), "looking does nothing")
@@ -54,13 +55,23 @@ func _initialize() -> void:
 	scene._update_nearby()
 	check(scene.shed_things_available() and _has_spot(scene), "the workbench spots are offered")
 	check(_label(scene, "shed") == "Put the watering can back", "the shed prompt offers to put the can back (%s)" % _label(scene, "shed"))
+	await physics_frame
+	check(scene._bench.visible and not scene._bench_shape.disabled, "the workbench with the three things stands there, and is solid")
+	var on_bench := Rect2(scene.BENCH_AT - Vector2(scene.BENCH_WIDE / 2.0, 90), Vector2(scene.BENCH_WIDE, 90))
+	var bar = load("res://scripts/ui/interaction_prompt.gd").new()
+	root.add_child(bar)
 	for spot in scene.SHED_SPOTS:
+		check(spot.pos.x > on_bench.position.x and spot.pos.x < on_bench.end.x and spot.pos.y - on_bench.end.y < 70.0, "spot %s is in front of the workbench" % spot.id)
+		bar.prompt_text = spot.label
+		check(bar._label.get_minimum_size().x + 172.0 <= bar.custom_minimum_size.x, "the bar is long enough for \"%s\"" % spot.label)
+		bar.prompt_text = ""
 		var blocked := false
 		for solid in JSON.parse_string(FileAccess.get_file_as_string("res://data/community_garden_collision.json")).solids:
 			var r: Array = solid.rect
 			if Rect2(r[0], r[1], r[2], r[3]).grow(18.0).has_point(spot.pos):
 				blocked = true
 		check(not blocked, "spot %s stands on walkable ground" % spot.id)
+	bar.free()
 
 	print("Looking before the can is back works, and does not complete anything")
 	scene._look_in_shed("flower")

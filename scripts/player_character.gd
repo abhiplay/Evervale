@@ -31,6 +31,23 @@ static func scale_in(picture: Vector2, wanted: float) -> float:
 static func closeness(picture: Vector2, scale: float) -> float:
 	return SCREEN_HEIGHT / HEIGHT / scale / FitCamera.fit_scale(picture, Vector2(960, 540))
 
+
+## The way he faces when he comes into a place at a point: away from the nearest of the ways out (rectangles), so into the place and
+## not at the viewer. In a corner of the picture he faces out of the corner, as the paths there run.
+static func facing_in(point: Vector2, ways: Array, picture: Vector2) -> Vector2:
+	var middle := picture / 2.0 - point
+	if absf(middle.x) > picture.x * 0.3 and absf(middle.y) > picture.y * 0.3:
+		return middle.sign()
+	var inward := middle
+	var nearest := INF
+	for way: Rect2 in ways:
+		var from := point.clamp(way.position, way.end)
+		var gap := from.distance_to(point)
+		if gap < nearest:
+			nearest = gap
+			inward = point - from if gap > 1.0 else middle
+	return Vector2(signf(inward.x), 0) if absf(inward.x) > absf(inward.y) else Vector2(0, signf(inward.y))
+
 const COMPANION_ID := "amelia_bennett"
 const COMPANION_NAME := "Amelia"
 const COMPANION_ANIMATIONS := "res://data/character_animations.json"

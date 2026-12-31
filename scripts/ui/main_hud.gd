@@ -1,6 +1,6 @@
 class_name MainHUD
 extends CanvasLayer
-## The HUD for exploring: the place and the objective at the top left, the four navigation buttons at the top right,
+## The HUD for exploring: the place and the objective at the top left, the mini map (and, when shown, the four navigation buttons) at the top right,
 ## the quick slots at the bottom left, and the prompt and notices at the bottom centre. It also owns the inventory screen
 ## and the viewer that shows a letter or a photo. It listens to HudEvents, so gameplay never calls it directly. Its corners
 ## hide on the title screen. Autoloaded as Hud.
@@ -26,6 +26,7 @@ var viewer: ItemViewer
 ## The evidence photo the viewer is showing, "" when it shows none.
 var _photo_id := ""
 var floor_map: FloorMap
+var mini_map: MiniMap
 var puzzle_screen: Control
 ## The pause and navigation menu (pause_menu.gd), on its own layer that keeps running while the game is paused.
 var pause_menu: Control
@@ -69,6 +70,14 @@ func _ready() -> void:
 	bottom_left.visible = SHOW_CORNER_BUTTONS
 	# The place name and the Current Objective text are hidden too; the Esc menu's first page shows the objective.
 	top_left.visible = SHOW_PLACE_AND_OBJECTIVE
+
+	# The mini map has the top right corner to itself.
+	var map_corner := HBoxContainer.new()
+	map_corner.alignment = BoxContainer.ALIGNMENT_END
+	_add_region(_corners, map_corner)
+	mini_map = MiniMap.new()
+	mini_map.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	map_corner.add_child(mini_map)
 
 	var bottom_centre := VBoxContainer.new()
 	bottom_centre.alignment = BoxContainer.ALIGNMENT_END
@@ -119,10 +128,12 @@ func _ready() -> void:
 	quick_slots.refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var scene := get_tree().current_scene
 	# The HUD steps aside while a conversation is on the full-screen stage.
 	_corners.visible = scene != null and scene.scene_file_path != TITLE_SCENE and not HudEvents.dialogue_stage
+	mini_map.talk_open = _talk_open
+	mini_map.follow(scene, delta)
 	# The quick slots leave the screen on the world map, and while a talk box is up.
 	quick_slots.visible = not _talk_open and (scene == null or scene.scene_file_path != WORLD_MAP_SCENE)
 
@@ -131,7 +142,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Esc opens the pause menu when the game is free. A screen that is open has already closed on this Esc and handled it (they sit
 	# lower in the tree, so they see it first), so it never reaches here; the checks cover the rest. While the menu is open the
 	# tree is paused, so this is not called, and the menu handles Esc itself.
-	if event.is_action_pressed("ui_cancel"):
+	# A right click does the same.
+	if event.is_action_pressed("ui_cancel") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT):
 		if _can_pause():
 			get_viewport().set_input_as_handled()
 			pause_menu.open()
@@ -190,8 +202,8 @@ func _on_interaction_changed(text: String) -> void:
 	prompt.prompt_text = text
 
 
-## The inventory opens for its own button, and for the popup's "View in Inventory". The map opens indoors only; the other
-## screens are not built yet.
+## The inventory opens for its own button, and for the popup's "View in Inventory". The map opens the building's plan indoors and the world map's
+## page of the pause menu elsewhere; Settings opens that page of the pause menu.
 func _on_screen_requested(screen_id: String) -> void:
 	if screen_id == "inventory":
 		if not inventory.visible:
@@ -200,12 +212,18 @@ func _on_screen_requested(screen_id: String) -> void:
 		_on_journal_requested()
 	elif screen_id == "map":
 		_on_map_requested()
-	else:
-		notifications.show_text("Coming soon")
+	elif screen_id == "settings":
+		_open_menu_page("settings")
 
 
-## The Map button: closes the map if it is open. Inside a building it opens that building's plan, with the room the
-## protagonist is in. Anywhere else there is no plan, and the notice says so.
+## Opens the pause menu straight at one of its sections, when the game is free.
+func _open_menu_page(section: String) -> void:
+	if _can_pause() and pause_menu.open():
+		pause_menu.select_screen(section)
+
+
+## The Map button: closes the map if it is open. It opens the section map of the part of town the
+## protagonist is in (SectionMap); on the world map itself, which is in no section, the pause menu opens at its map.
 func _on_map_requested() -> void:
 	if floor_map.visible:
 		floor_map.close()
@@ -213,12 +231,12 @@ func _on_map_requested() -> void:
 	if HudEvents.screen_open:
 		return
 	var scene := get_tree().current_scene
-	var scene_id: String = str(scene.get("SCENE_ID")) if scene != null and scene.get("SCENE_ID") != null else ""
-	var plan := FloorPlan.for_scene(scene_id)
-	if plan.is_empty():
-		notifications.show_text("Coming soon")
+	var scene_id: String = SectionMap.id_of(scene)
+	var section := SectionMap.for_scene(scene_id)
+	if section.is_empty():
+		_open_menu_page("map")
 		return
-	floor_map.show_plan(plan, FloorPlan.room_id_for_scene(scene_id))
+	floor_map.show_section(section)
 
 
 func _on_slot_activated(_slot_index: int) -> void:

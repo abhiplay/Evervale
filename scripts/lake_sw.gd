@@ -24,8 +24,8 @@ func _init() -> void:
 	SCENE_ID = "lake_sw"
 
 
-## Walter Brooks sits on the bench and fishes (Angler). ScenePeople (data/people.json) makes him someone to talk to.
-const BENCH_SEAT := Vector2(740, 482)
+## Walter Brooks sits at the end of the bench and fishes (Angler). ScenePeople (data/people.json) makes him someone to talk to.
+const BENCH_SEAT := Vector2(760, 509)
 
 
 func _ready() -> void:
@@ -37,14 +37,29 @@ func _ready() -> void:
 	add_figure(walter)
 
 
+## What he says about a wager this time (scripts/fishing_log.gd).
+var _wager := ""
+
+
+func _wager_words() -> String:
+	_wager = load("res://scripts/fishing_log.gd").ask_walter()
+	return _wager
+
+
 ## His talk goes back and forth between him and Oliver the first time; after that he has a few words of his own, in turn.
 func _do_action(action: String) -> void:
 	if action != "talk_walter" or scripted:
+		super(action)
 		return
 	var item: Dictionary = nearby
 	var world: Dictionary = SaveSystem.state.world_state
 	var words: Array = item.talk
-	if world.get(item.flag, false) == true:
+	if world.get(item.flag, false) == true and world.get("charlie_boat_found", false) == true and not world.get("walter_boat_told", false):
+		words = item.talk_boat # the toy boat Charlie dug up (scripts/charlie_quest.gd), once
+		world["walter_boat_told"] = true
+	elif world.get("fishing_done", false) == true and _wager_words() != "":
+		words = [{"speaker": "Walter", "emotion": "smile", "text": _wager}]
+	elif world.get(item.flag, false) == true:
 		var turn := int(world.get("walter_turn", 0))
 		words = [item.talk_again[turn % item.talk_again.size()]]
 		world["walter_turn"] = turn + 1

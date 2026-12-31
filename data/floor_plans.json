@@ -1,5 +1,5 @@
 {
-  "_note": "The indoor map (the Map button, inside a building only). Each plan is one place, with its rooms and the links between them. A room is a scene (scene: the SCENE_ID of the scene that is the room), and its box is drawn on a 560 x 340 plan. The room the protagonist is in gets the pin. A room with \"locked\": true is drawn red and cannot be entered; locks, the tricks or events that open them and the clues found there are added later, with the \"unlock\" condition (a world_state flag). A link is a door (kind \"door\") or stairs (kind \"stairs\") at a point on the plan; \"to\" is a room id, or \"outside\" for a door out of the building. A link into a locked room is drawn red.",
+  "_note": "The buildings and their rooms: which scenes are indoors, and which rooms the menu can say he has been in. The map that is drawn is data/section_maps.json. Each plan is one place, with its rooms and the links between them. A room is a scene (scene: the SCENE_ID of the scene that is the room), and its box is drawn on a 560 x 340 plan. The room the protagonist is in gets the pin. A room with \"locked\": true is drawn red and cannot be entered; locks, the tricks or events that open them and the clues found there are added later, with the \"unlock\" condition (a world_state flag). A link is a door (kind \"door\") or stairs (kind \"stairs\") at a point on the plan; \"to\" is a room id, or \"outside\" for a door out of the building. A link into a locked room is drawn red.",
   "plans": {
     "home": {
       "name": "Home",
@@ -144,6 +144,36 @@
         }
       ]
     },
+    "emporium": {
+      "name": "Emporium",
+      "rooms": [
+        {
+          "id": "emporium",
+          "name": "Emporium",
+          "scene": "emporium",
+          "box": [
+            120,
+            100,
+            320,
+            170
+          ],
+          "locked": false,
+          "unlock": ""
+        }
+      ],
+      "links": [
+        {
+          "from": "emporium",
+          "to": "outside",
+          "kind": "door",
+          "label": "Town Square",
+          "at": [
+            280,
+            282
+          ]
+        }
+      ]
+    },
     "library": {
       "name": "Evervale Library",
       "rooms": [
@@ -166,9 +196,9 @@
           "scene": "library_main_hall",
           "box": [
             150,
-            76,
+            112,
             260,
-            140
+            104
           ],
           "locked": false,
           "unlock": ""
@@ -211,6 +241,45 @@
           ],
           "locked": false,
           "unlock": ""
+        },
+        {
+          "id": "library_archive",
+          "name": "Archive",
+          "scene": "library_archive",
+          "box": [
+            215,
+            68,
+            130,
+            38
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "library_lounge",
+          "name": "Reading Lounge",
+          "scene": "library_lounge",
+          "box": [
+            10,
+            100,
+            130,
+            140
+          ],
+          "locked": false,
+          "unlock": ""
+        },
+        {
+          "id": "library_study",
+          "name": "Study",
+          "scene": "library_study",
+          "box": [
+            10,
+            8,
+            130,
+            80
+          ],
+          "locked": false,
+          "unlock": ""
         }
       ],
       "links": [
@@ -240,8 +309,8 @@
           "kind": "stairs",
           "label": "Stairs",
           "at": [
-            280,
-            70
+            180,
+            88
           ]
         },
         {
@@ -271,6 +340,46 @@
           "label": "Gate",
           "at": [
             490,
+            94
+          ]
+        },
+        {
+          "from": "library_main_hall",
+          "to": "library_archive",
+          "kind": "door",
+          "label": "Archive",
+          "at": [
+            280,
+            109
+          ]
+        },
+        {
+          "from": "library_main_hall",
+          "to": "library_lounge",
+          "kind": "door",
+          "label": "Reading lounge",
+          "at": [
+            145,
+            160
+          ]
+        },
+        {
+          "from": "library_reception",
+          "to": "library_lounge",
+          "kind": "door",
+          "label": "Reading lounge",
+          "at": [
+            145,
+            236
+          ]
+        },
+        {
+          "from": "library_lounge",
+          "to": "library_study",
+          "kind": "door",
+          "label": "Study",
+          "at": [
+            75,
             94
           ]
         }

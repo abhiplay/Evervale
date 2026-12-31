@@ -1,5 +1,5 @@
 {
-  "_note": "Where the protagonist can be sent next (a mission objective step names one with \"destination\"). map_place is the place on the town map that gets the \"!\" marker when the destination is inside another place. A destination is reached in the scenes listed under reached_in: the marker is hidden there. Elsewhere the marker floats at the nearest way in: the world map zone (world: a place id in locations.json), the entrance to its building (entrance_scene and exit_scene, a door in that scene), or the gate of the scene when only the world map leads to it. The label is the name shown on the marker.",
+  "_note": "Where the protagonist can be sent next (a mission objective step names one with \"destination\"). map_place is the place on the town map that gets the \"!\" marker when the destination is inside another place. A destination is reached in the scenes listed under reached_in: the marker is hidden there. Elsewhere the marker floats at the nearest way in: the world map zone (world: a place id in locations.json), the entrance to its building (entrance_scene and exit_scene, a door in that scene), or the gate of the scene when only the world map leads to it. The label is the name shown on the marker. via: in a neighbouring scene, the scene its way goes through.",
   "town_square": {"name": "Town Square", "reached_in": ["town_square"], "world": "town_square"},
   "home_garden": {"name": "Front garden", "reached_in": ["exterior_home"], "world": "home"},
   "community_garden": {"name": "Community Garden", "reached_in": ["community_garden"], "world": "greenhouse"},
@@ -10,8 +10,21 @@
   "woodland_deep": {"name": "The deep woods", "reached_in": ["woodland_W09", "woodland_W13", "woodland_W14", "woodland_W15", "woodland_W16", "woodland_W17", "woodland_W18"], "world": "forest"},
   "hidden_garden": {"name": "Hidden Garden", "reached_in": ["woodland_W19"], "world": "forest"},
   "ancient_garden": {"name": "Ancient Garden", "reached_in": ["woodland_W20"], "world": "forest"},
+  "beach": {"name": "Beach", "reached_in": ["beach"], "world": "beach"},
   "home": {"name": "Home", "reached_in": ["home_floor1", "bedroom_upstairs"], "world": "home", "entrance_scene": "exterior_home", "door": true},
   "cafe": {"map_place": "town_square", "name": "Café", "reached_in": ["cafe"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Cafe.tscn"},
   "bookshop": {"map_place": "town_square", "name": "Bookshop", "reached_in": ["bookstore"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Bookstore.tscn"},
-  "florist": {"map_place": "town_square", "name": "Florist", "reached_in": ["florist"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Florist.tscn"}
+  "emporium": {"map_place": "town_square", "name": "Evervale Emporium", "reached_in": ["emporium"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Emporium.tscn"},
+  "florist": {"map_place": "town_square", "name": "Florist", "reached_in": ["florist"], "entrance_scene": "town_square", "exit_scene": "res://scenes/Florist.tscn"},
+  "farm": {"name": "Farm", "reached_in": ["farm"], "world": "farm"},
+  "riverbank": {"name": "Riverbank", "reached_in": ["riverbank"], "world": "riverbank"},
+  "college": {"name": "Evervale College", "reached_in": ["college"], "world": "college"},
+  "residential": {"name": "Residential Neighbourhood", "reached_in": ["neighbourhood"], "world": "residential"},
+  "viewpoint": {"name": "Viewpoint", "reached_in": ["viewpoint"], "world": "viewpoint"},
+  "lake": {"name": "Lake", "reached_in": ["lake", "lake_nw", "lake_se", "lake_sw"], "world": "lake"},
+  "old_mill": {"name":"Old Mill","reached_in":["old_mill"],"world":"riverbank","entrance_scene":"riverbank","exit_scene":"res://scenes/OldMill.tscn"},
+  "school_garden": {"name":"School Garden","reached_in":["school_garden"],"world":"college","entrance_scene":"college","exit_scene":"res://scenes/SchoolGarden.tscn"},
+  "mountain_trail": {"name":"Mountain Trail","reached_in":["mountain_trail"],"world":"viewpoint","entrance_scene":"viewpoint","exit_scene":"res://scenes/MountainTrail.tscn"},
+  "campground": {"name":"Campground","reached_in":["campground"],"world":"lake","entrance_scene":"lake_se","exit_scene":"res://scenes/Campground.tscn","via":{"lake":"res://scenes/LakeSE.tscn","lake_sw":"res://scenes/LakeSE.tscn","lake_nw":"res://scenes/Lake.tscn"}},
+  "town_hall": {"map_place":"town_square","name":"Town Hall","reached_in":["town_hall"],"entrance_scene":"town_square","exit_scene":"res://scenes/TownHall.tscn"}
 }

@@ -17,6 +17,7 @@ func _init() -> void:
 		"from_entrance": Vector2(1070, 858),
 		"from_temple_stairs": Vector2(600, 248),
 	}
+	ARRIVES_FACING = {"from_entrance": Vector2.UP, "from_temple_stairs": Vector2.DOWN}
 	GATE_RECT = Rect2(0, 0, 0, 0)
 	EXITS = [
 		{"rect": Rect2(972, 862, 54, 54), "scene": "res://scenes/CaveEntrance.tscn", "spawn": "from_interior"},

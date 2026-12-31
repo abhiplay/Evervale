@@ -1,0 +1,26 @@
+{
+  "_note": "What Amelia does at home while Oliver is out and about without her (scripts/amelia_at_home.gd). She does one thing for a whole visit; each time he comes home from somewhere else she has moved on to the next one in 'order'. pos is where her feet are, in the picture's pixels; art is a strip of two pictures in assets/characters/amelia/home/, wait the seconds each picture stays. She says one of 'lines' in turn. 'planting' is also where she waits while A Garden of Our Own is being planted. 'bedtime' is how she is upstairs on an evening when the story asks Oliver to go home and rest (scripts/evening.gd).",
+  "order": ["mixing", "planting", "sketching", "watering", "sweeping", "flowers"],
+  "activities": {
+    "mixing": {"scene": "home_floor1", "pos": [1110, 800], "art": "mixing", "wait": 0.45, "lines": [
+      {"text": "Bread, if the oven behaves. Give it an hour, and don't let Charlie near the bowl.", "emotion": "smile"},
+      {"text": "Rose told me to put rosemary in the dough. I think she was right.", "emotion": "happy"}]},
+    "planting": {"scene": "exterior_home", "pos": [985, 392], "art": "planting", "wait": 0.8, "lines": [
+      {"text": "These will need a week or two to settle in. A little like us.", "emotion": "smile"},
+      {"text": "The soil here is wonderful. I could stay out until it gets dark.", "emotion": "happy"}]},
+    "sketching": {"scene": "home_floor1", "pos": [440, 648], "art": "sketching", "wait": 0.7, "lines": [
+      {"text": "I'm drawing every flower we find here. This page is for the ones by the gate.", "emotion": "happy"},
+      {"text": "Hold still a moment. No, it's all right, I was drawing Coco.", "emotion": "smile"}]},
+    "watering": {"scene": "home_floor1", "pos": [878, 480], "art": "watering", "wait": 1.1, "lines": [
+      {"text": "This one was nearly dry. I've made it my first job every morning.", "emotion": "smile"},
+      {"text": "Look, a new leaf. It likes this corner.", "emotion": "happy"}]},
+    "sweeping": {"scene": "home_floor1", "pos": [555, 455], "art": "sweeping", "wait": 0.6, "lines": [
+      {"text": "Half of this is sand and the other half is dog.", "emotion": "smile"},
+      {"text": "Nearly done. Mind the pile.", "emotion": "smile"}]},
+    "flowers": {"scene": "home_floor1", "pos": [640, 425], "art": "flowers", "wait": 1.3, "lines": [
+      {"text": "Lilies for the table. Evelyn let me choose them myself.", "emotion": "happy"},
+      {"text": "Does that look straight to you? I can never tell.", "emotion": "thinking"}]}
+  },
+  "bedtime": {"scene": "bedroom_upstairs", "pos": [965, 690], "lines": [
+    {"text": "There you are. It's late, come to bed. The rest will keep until morning.", "emotion": "smile"}]}
+}

@@ -1,8 +1,8 @@
 extends RefCounted
 ## The right page of the pause menu (pause_menu.gd) for the Map (the world map picture to zoom and pan, the area map of the
-## building the player is in), Game Management (the one save slot: Save Game, Load Game), Settings (Audio, Graphics, Controls,
+## building the player is in), Game Management (the four save slots: Save Game; the autosave and the slots: Load Game), Settings (Audio, Graphics, Controls,
 ## Gameplay) and Leave Game (Main Menu, Exit Game, each a question card). The menu passes itself as `m`. Only what the game
-## really holds is shown: the save slot that exists, the audio buses that exist, the places the player has found. Loaded by
+## really holds is shown: what is in the save slots, the audio buses that exist, the places the player has found. Loaded by
 ## preload path (no class_name).
 
 const Kit = preload("res://scripts/ui/pause_menu_kit.gd")
@@ -10,7 +10,6 @@ const Facts = preload("res://scripts/ui/pause_menu_facts.gd")
 const Pages = preload("res://scripts/ui/pause_menu_pages.gd")
 
 const MAP_ART := "res://assets/map/town_map.webp"
-const PLAN_SIZE := Vector2(560, 340)
 ## The world map's frame on the page (its height follows the map's shape, so at the least zoom the whole town shows), the
 ## picture's window inside its gold border, the bar under it, and how far it zooms in.
 const MAP_FRAME_X := 12.0
@@ -25,7 +24,7 @@ const PAN_STEP := 90.0
 ## symbol_puzzle.gd). Each entry: [keys, what they do].
 const CONTROL_GROUPS := [
 	["Moving about", [[["W", "A", "S", "D"], "Walk (or the arrow keys)"], [["Click"], "Walk to the spot clicked"]]],
-	["Doing things", [[["E", "Enter"], "Interact, confirm"], [["Esc"], "Pause menu, back"]]],
+	["Doing things", [[["E", "Enter"], "Interact, confirm"], [["Esc", "Right click"], "Pause menu, back"]]],
 	["Screens", [[["J"], "Journal"], [["I"], "Inventory"], [["M"], "World map, in some places"]]],
 	["Photos and letters", [[["R"], "Turn a photograph over"], [["1-9"], "Look at a marked detail"], [["Esc"], "Put it away"]]],
 	["Puzzles", [[["1-3"], "Choose a mark"], [["Backspace"], "Take the last one back"], [["R"], "Start again"], [["T"], "Read it as text"]]],
@@ -36,7 +35,8 @@ const TIPS := [
 	"Your objective is at the top left; a ! marks where it leads.",
 	"Clues and items are in the Journal (J) and Inventory (I).",
 ]
-const AUTOSAVE_NOTE := "The game also saves by itself as you play: when you go through a door, travel on the map, find a clue or finish a mission."
+const SLOT_PICTURE := Vector2(122, 76)
+const AUTOSAVE_NOTE := "The game also saves itself separately."
 
 
 # --- Map ----------------------------------------------------------------------------------------------------------------
@@ -80,6 +80,16 @@ static func _world(m) -> void:
 	var picture := UiKit.picture(art, false)
 	picture.name = "map_picture"
 	view.add_child(picture)
+	if art != null and MapAccess.is_shown(GameData.locations.forest_cabin):
+		# The cabin's clearing, once found: tied to the picture by its anchors, so it scales with the zoom.
+		var clearing := UiKit.picture(load("res://assets/map/cabin_found.png"), false)
+		clearing.name = "cabin_clearing"
+		var area := Rect2(Vector2(176, 45) / map_size, clearing.texture.get_size() / map_size)
+		clearing.anchor_left = area.position.x
+		clearing.anchor_top = area.position.y
+		clearing.anchor_right = area.end.x
+		clearing.anchor_bottom = area.end.y
+		picture.add_child(clearing)
 	var marks := Control.new()
 	marks.name = "map_marks"
 	marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -269,15 +279,14 @@ static func _draw_mark(canvas: CanvasItem, kind: String, at: Vector2) -> void:
 			canvas.draw_arc(at, 9.0, 0, TAU, 16, Kit.DARK_INK, 3.0, true)
 
 
-## The plan of the building the player is in, the room they are in marked gold; outdoors, an honest note and the buildings
-## they have been inside.
+## The section map of the part of town the player is in (SectionMap): its places, the ways between them green or red, and a pin where
+## he is. Where there is none (the world map), an honest note and the buildings he has been inside.
 static func _area(m) -> void:
 	m._title("Area Map")
-	var sid := Pages.scene_id(m)
-	var plan := FloorPlan.for_scene(sid)
-	if plan.is_empty():
+	var section := SectionMap.for_scene(Pages.scene_id(m))
+	if section.is_empty():
 		var column: VBoxContainer = m._scrolling(Rect2(40, 84, 584, m.CONTENT_BOTTOM - 84))
-		var note: Label = Pages.centred(Pages.italic(m, column, "You are outdoors. The area map shows the rooms of a building, and opens when you are inside one.", Kit.INK_SOFT, 28))
+		var note: Label = Pages.centred(Pages.italic(m, column, "There is no area map here. It shows the part of town you are in, and the ways that are open.", Kit.INK_SOFT, 28))
 		note.name = "map_note"
 		var known := _known_plans(Facts.world(SaveSystem.state))
 		if not known.is_empty():
@@ -285,42 +294,30 @@ static func _area(m) -> void:
 			for entry in known:
 				Pages.icon_line(m, column, UiAssets.ICON_HOME, entry)
 		return
-	var room_id := FloorPlan.room_id_for_scene(sid)
-	var drawing := _plan_drawing(plan, room_id, Vector2(584, 584 * PLAN_SIZE.y / PLAN_SIZE.x))
-	drawing.position = Vector2(40, 84)
+	var drawing := _section_drawing(section, Vector2(612, 356))
+	drawing.position = Vector2(26, 84)
 	m._right.add_child(drawing)
 	var column: VBoxContainer = m._scrolling(Rect2(40, 84 + drawing.size.y + 12, 584, m.CONTENT_BOTTOM - 96 - drawing.size.y))
 	column.add_theme_constant_override("separation", 4)
-	for room in plan.get("rooms", []):
-		var current: bool = room.id == room_id
-		var text := str(room.get("name", room.id)) + ("  (you are here)" if current else "") + ("  (locked)" if room.get("locked", false) else "")
-		Pages.icon_line(m, column, Pages.PIN if current else UiAssets.ICON_HOME, text, Kit.INK if current else Kit.INK_SOFT, current)
+	Pages.italic(m, column, "Green ways are open, red ones are blocked.", Kit.INK_SOFT, 24)
+	for room in section.rooms:
+		if not (room.shown and room.named):
+			continue
+		var current: bool = room.id == section.here
+		Pages.icon_line(m, column, Pages.PIN if current else UiAssets.ICON_HOME, str(room.name) + ("  (you are here)" if current else ""), Kit.INK if current else Kit.INK_SOFT, current)
 
 
-## The plan: its rooms as boxes (the one the player is in filled gold), its doors and stairs.
-static func _plan_drawing(plan: Dictionary, room_id: String, side: Vector2) -> Control:
+static func _section_drawing(section: Dictionary, side: Vector2) -> Control:
 	var canvas := Control.new()
 	canvas.name = "plan_drawing"
 	canvas.custom_minimum_size = side
 	canvas.size = side
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var k := side.x / PLAN_SIZE.x
+	# A large section is drawn without its names; they are in the list under it.
+	var large: bool = section.rooms.size() > 12
 	canvas.draw.connect(func():
-		canvas.draw_rect(Rect2(Vector2.ZERO, side), Color(1, 0.96, 0.84, 0.5), true)
-		canvas.draw_rect(Rect2(Vector2.ZERO, side), Color(0.48, 0.33, 0.17, 0.6), false, 2.0)
-		var font := UiKit.font()
-		for room in plan.get("rooms", []):
-			var b: Array = room.get("box", [0, 0, 0, 0])
-			var r := Rect2(b[0] * k, b[1] * k, b[2] * k, b[3] * k)
-			var fill := Kit.GOLD if room.id == room_id else Color(0.92, 0.85, 0.7)
-			if room.get("locked", false):
-				fill = Color(0.8, 0.45, 0.4)
-			canvas.draw_rect(r, fill, true)
-			canvas.draw_rect(r, Kit.INK, false, 3.0)
-			canvas.draw_string(font, r.position + Vector2(10, 34), str(room.get("name", "")), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 14, 26, Kit.INK)
-		for link in plan.get("links", []):
-			var at: Array = link.get("at", [0, 0])
-			canvas.draw_circle(Vector2(at[0], at[1]) * k, 8.0, Kit.INK_HEADING if link.get("kind", "") == "door" else Kit.GOLD_EDGE))
+		canvas.draw_style_box(Kit.box(Color(0.12, 0.08, 0.05), Kit.GOLD_EDGE, 4, 10), Rect2(Vector2.ZERO, side))
+		SectionMap.paint(canvas, section, Rect2(Vector2.ZERO, side).grow(-8.0), 15 if large else 17, 0.0, not large))
 	return canvas
 
 
@@ -351,79 +348,89 @@ static func _known_plans(world: Dictionary) -> Array:
 
 # --- Game management ----------------------------------------------------------------------------------------------------
 
-## The one save slot as a card: a picture of the place it was saved in, the chapter, the place and the day, and the date and
-## time it was saved. An empty slot says so.
-static func slot_card(m, parent: Control, card_name: String) -> Control:
+## A save as a card in one row: a picture of the place it was saved in, the chapter, its name with the place and the day, the date and time,
+## and at the end the button that saves into it or loads it. An empty slot says so.
+static func slot_card(m, parent: Control, slot: int, button_text: String, action: Callable) -> Button:
 	var panel := PanelContainer.new()
-	panel.name = card_name
-	var style := Kit.box(Color(0.97, 0.84, 0.52, 0.5), Color("#b8862e"), 3, 12)
-	style.set_content_margin_all(12)
-	style.shadow_color = Color(0.9, 0.7, 0.3, 0.3)
-	style.shadow_size = 6
+	panel.name = "save_card_%d" % slot
+	var style := Kit.box(Color(0.97, 0.84, 0.52, 0.5), Color("#b8862e"), 2, 10)
+	style.set_content_margin_all(4)
+	style.content_margin_right = 12
 	panel.add_theme_stylebox_override("panel", style)
 	parent.add_child(panel)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 18)
+	row.add_theme_constant_override("separation", 12)
 	panel.add_child(row)
-	var saved := Facts.saved_state()
+	var saved := Facts.saved_state(slot)
 	var thumb := PanelContainer.new()
 	var frame_style := Kit.box(Color("#f6ecd6"), Color(0.48, 0.33, 0.17, 0.7), 2, 4)
-	frame_style.set_content_margin_all(4)
+	frame_style.set_content_margin_all(3)
 	thumb.add_theme_stylebox_override("panel", frame_style)
 	thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(thumb)
 	var words := VBoxContainer.new()
-	words.add_theme_constant_override("separation", 2)
+	words.add_theme_constant_override("separation", -4)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(words)
 	if saved.is_empty():
 		var blank := ColorRect.new()
 		blank.color = Color(0.55, 0.4, 0.22, 0.15)
-		blank.custom_minimum_size = Vector2(190, 112)
+		blank.custom_minimum_size = SLOT_PICTURE
 		thumb.add_child(blank)
-		m._words(words, "Empty slot", 30, Kit.INK, true).name = "slot_title"
-		Pages.italic(m, words, "No game has been saved yet.")
-		return panel
-	var info := Facts.summary(saved)
-	var picture := Facts.picture_of_place(str(saved.get("current_location", "home")))
-	var art := UiKit.picture(Kit.crop(picture[0], picture[1], 400))
-	art.name = "slot_picture"
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.clip_contents = true
-	art.custom_minimum_size = Vector2(190, 112)
-	thumb.add_child(art)
-	m._words(words, str(info.chapter), 28, Kit.INK, true).name = "slot_title"
-	m._words(words, "%s   ·   Day %d" % [info.place, info.day], 26, Kit.INK).name = "slot_place"
-	var when := Facts.date_and_time(Facts.saved_at())
-	m._words(words, "%s    %s" % [when[0], when[1]], 26, Kit.INK_SOFT).name = "slot_time"
-	return panel
-
-
-static func game(m) -> void:
-	if m.tab == "load" and m.confirming == "load":
-		question_card(m, "Load this save?", ["Progress since you last saved will be lost."], "Load", m._confirmed)
-		return
-	m._title("Save Game" if m.tab == "save" else "Load Game")
-	var column: VBoxContainer = m._scrolling(Rect2(30, 92, 604, m.CONTENT_BOTTOM - 92))
-	column.add_theme_constant_override("separation", 16)
-	if m.tab == "save":
-		slot_card(m, column, "save_card")
-		var save: Button = m._action(column, "Save Game", m._save_game)
-		save.name = "save_button"
-		save.custom_minimum_size = Vector2(280, 62)
-		if m._status != "":
-			Pages.centred(m._words(column, m._status, 28, Kit.INK_HEADING, true)).name = "status"
-		Pages.centred(Pages.italic(m, column, ("Saving replaces the game in this slot. " if SaveSystem.has_save() else "") + AUTOSAVE_NOTE))
+		m._words(words, Facts.slot_name(slot), 26, Kit.INK, true).name = "slot_title"
+		Pages.italic(m, words, "Empty").name = "slot_empty"
 	else:
-		slot_card(m, column, "save_card")
-		var load: Button = m._action(column, "Load Game", m._ask.bind("load"), not SaveSystem.has_save())
-		load.name = "load_button"
-		load.custom_minimum_size = Vector2(280, 62)
-		if m._status != "":
-			Pages.centred(m._words(column, m._status, 28, Kit.INK_HEADING, true)).name = "status"
-		if SaveSystem.has_save():
-			Pages.centred(Pages.italic(m, column, "Loading asks first: anything since the save would be lost."))
+		var info := Facts.summary(saved)
+		var picture := Facts.picture_of_place(str(saved.get("current_location", "home")))
+		var art := UiKit.picture(Kit.crop(picture[0], picture[1], 400))
+		art.name = "slot_picture"
+		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		art.clip_contents = true
+		art.custom_minimum_size = SLOT_PICTURE
+		thumb.add_child(art)
+		var when := Facts.date_and_time(Facts.saved_at(slot))
+		for line in [["slot_title", "%s   ·   Day %d" % [Facts.slot_name(slot), info.day], 26, Kit.INK, true],
+				["slot_place", "Ch. %d  ·  %s" % [int(saved.get("current_chapter", 1)), info.place], 26, Kit.INK, false],
+				["slot_time", "%s   %s" % [when[0], when[1]], 26, Kit.INK_SOFT, false]]:
+			var label: Label = m._words(words, line[1], line[2], line[3], line[4])
+			label.name = line[0]
+			label.autowrap_mode = TextServer.AUTOWRAP_OFF
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var b: Button = m._action(row, button_text, action)
+	b.add_theme_font_size_override("font_size", 26)
+	b.custom_minimum_size = Vector2(118, 52)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return b
+
+
+## Save Game: the four slots. Load Game: the autosave, then the four slots. A line at the foot says what was just done.
+static func game(m) -> void:
+	var slot: int = m.asked_slot
+	if m.confirming == "load":
+		question_card(m, "Load this save?" if slot == 0 else "Load slot %d?" % slot, ["Progress since you last saved will be lost."], "Load", m._confirmed)
+		return
+	if m.confirming == "replace":
+		var info := Facts.summary(Facts.saved_state(slot))
+		question_card(m, "Replace slot %d?" % slot, ["It holds %s, %s, Day %d." % [str(info.chapter).get_slice(" – ", 0), info.place, info.day], "This game will be saved over it."], "Replace", m._confirmed)
+		return
+	var saving: bool = m.tab == "save"
+	m._title("Save Game" if saving else "Load Game")
+	var column: VBoxContainer = m._scrolling(Rect2(30, 84, 604, m.CONTENT_BOTTOM - 84 - 40))
+	column.add_theme_constant_override("separation", 4)
+	for i in range(1 if saving else 0, SaveSystem.SLOTS + 1):
+		var b := slot_card(m, column, i, "Save" if saving else "Load", m._save_game.bind(i) if saving else m._ask.bind("load", i))
+		b.name = ("save_button_%d" if saving else "load_button_%d") % i
+		b.disabled = not saving and Facts.saved_state(i).is_empty()
+	# Made at its full width: a wrapping line that starts with none would be as tall as its letters are many.
+	var foot := UiKit.label(26, Kit.INK_HEADING if m._status != "" else Kit.INK_SOFT)
+	foot.name = "status"
+	foot.text = m._status if m._status != "" else (AUTOSAVE_NOTE if saving else "Loading asks first.")
+	foot.add_theme_font_override("font", UiKit.bold_font() if m._status != "" else UiKit.italic_font())
+	foot.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0))
+	Pages.centred(foot)
+	Kit.place(foot, Rect2(30, m.CONTENT_BOTTOM - 38, 604, 38))
+	m._right.add_child(foot)
 
 
 # --- Leaving ------------------------------------------------------------------------------------------------------------

@@ -80,6 +80,7 @@ const PROPS := {
 	"river_stone_moon": preload("res://assets/environments/woodland/props/river_stone_moon.png"),
 	"river_stone_leaf": preload("res://assets/environments/woodland/props/river_stone_leaf.png"),
 	"river_stone_wave": preload("res://assets/environments/woodland/props/river_stone_wave.png"),
+	"river_hollow": preload("res://assets/environments/woodland/props/river_hollow.png"),
 }
 ## Where the broken bridge's picture lies over the scene's, and the water in it: in that picture's own pixels, as in data/water_areas.json.
 const BROKEN_AT := Vector2(708, 368)
@@ -428,12 +429,6 @@ func _draw_stones() -> void:
 		_lay("river_stone_" + stone[0], stone[1], 58.0 * stone[2])
 
 
-## The dark gap that opens at the foot of the boulder.
+## The hollow under the stone at the foot of the boulder, open now.
 func _draw_cache() -> void:
-	for i in 5:
-		var hole := PackedVector2Array()
-		var grow := 1.0 - i * 0.13
-		for k in 24:
-			var out := Vector2.from_angle(TAU * k / 24.0)
-			hole.append(CACHE_ART + Vector2(0, i * 1.2) + Vector2(out.x * 25.0, out.y * (15.0 if out.y < 0.0 else 9.0)) * grow)
-		draw_colored_polygon(hole, Color(0.05, 0.035, 0.02, 0.38))
+	_lay("river_hollow", CACHE_ART - Vector2(0, 16), 92.0)

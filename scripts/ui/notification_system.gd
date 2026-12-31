@@ -1,6 +1,6 @@
 class_name NotificationSystem
 extends Control
-## A short notice above the prompt, such as "Coming soon". It fades in, holds for a moment, and fades out. A new
+## A short notice above the prompt, such as "Nothing to use here yet.". It fades in, holds for a moment, and fades out. A new
 ## notice replaces the one showing.
 
 const SIZE := Vector2(300, 46)

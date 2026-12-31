@@ -32,6 +32,10 @@ const LOGO_MAX_HEIGHT_SHARE := 0.28
 const PARTICLE_COUNT := 48
 ## Soft mist bands that drift along the floor of the picture, over the video and under the menu.
 const FOG_BANDS := 7
+## The picture on the New Game card: the lighthouse on its cliff.
+const NEW_GAME_PICTURE := ["res://assets/environments/lighthouse_front.png", Rect2(0.13, 0.09, 0.86, 0.58)]
+## How long the title's own sound takes to go when a new game begins.
+const AMBIENT_LEAVES := 1.2
 const GAME_SCENE := "res://scenes/ExteriorHome.tscn"
 const GOLD := Color("#e8c77a")
 const GOLD_LIT := Color("#fff1c9")
@@ -49,7 +53,10 @@ const Kit := preload("res://scripts/ui/pause_menu_kit.gd")
 const Style := preload("res://scripts/ui/title_style.gd")
 const Frame := preload("res://scripts/ui/title_frame.gd")
 ## The size each question card wants (it is made smaller to fit a small window).
-const CARD_SIZES := {"new_game": Vector2(480, 410), "continue": Vector2(520, 330), "quit": Vector2(480, 300)}
+const CARD_SIZES := {"new_game": Vector2(480, 440), "continue": Vector2(520, 346), "load_slot": Vector2(520, 372), "quit": Vector2(480, 312)}
+## The two buttons of a card: the same size, side by side in the middle, clear of the ivy in the corners.
+const CARD_BUTTON := Vector2(154, 40)
+const CARD_BUTTON_GAP := 24
 ## The dark over the picture behind a panel or card.
 const DIM_PANEL := 0.5
 const DIM_QUIT := 0.72
@@ -100,6 +107,8 @@ var _confirm_yes: Button
 var _confirm_cancel: Button
 ## What the open question is about: "new_game", "continue" or "quit", empty when none is open.
 var _confirm_kind := ""
+## The save slot the Load card asks about.
+var _asked_slot := 0
 ## What Quit does once confirmed. Empty means close the game; a test sets it to watch instead of quitting.
 var quit_action := Callable()
 ## What Continue does once confirmed (it goes into the game). A test sets it to watch instead of changing scene.
@@ -128,6 +137,8 @@ var _gallery_page := 0
 var _viewing := {}
 var _video: VideoStreamPlayer
 var _ambient: AudioStreamPlayer
+## Set once a new game has begun: nothing on the title answers any more.
+var _leaving := false
 ## The dust motes: each has a place (as a share of the picture), a drift, a size and a twinkle phase.
 var _motes: Array = []
 var _time := 0.0
@@ -327,7 +338,7 @@ func _build_confirm() -> void:
 	_confirm_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_confirm_margin.add_theme_constant_override("margin_left", 36)
 	_confirm_margin.add_theme_constant_override("margin_right", 36)
-	_confirm_margin.add_theme_constant_override("margin_bottom", 28)
+	_confirm_margin.add_theme_constant_override("margin_bottom", 42)
 	_confirm.add_child(_confirm_margin)
 	_confirm_body = VBoxContainer.new()
 	_confirm_body.add_theme_constant_override("separation", 8)
@@ -786,9 +797,20 @@ func _on_pressed(key: String) -> void:
 			_open_panel(key)
 
 
+## The title goes black under the sound of a new game, and the first scene appears on its chord (scripts/ui/story_curtain.gd).
 func _start_new_game() -> void:
+	if _leaving:
+		return
+	_leaving = true
 	SaveSystem.start_new_game()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	# The list is dead from here on; the curtain takes the clicks.
+	_set_menu_live(false)
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	if _ambient != null:
+		create_tween().tween_property(_ambient, "volume_linear", 0.0, AMBIENT_LEAVES)
+	get_node("/root/Music").begin_story()
+	get_tree().root.add_child(load("res://scripts/ui/story_curtain.gd").new(GAME_SCENE))
 
 
 ## The Continue card's Continue: goes into the game with the save that was loaded when the game started.
@@ -799,9 +821,20 @@ func _continue_game() -> void:
 		get_tree().change_scene_to_file(GAME_SCENE)
 
 
-## The Load Game panel's Load button: reads the save file and goes into the game.
-func _load_saved_game() -> void:
-	if SaveSystem.load_game():
+## A Load button of the Load Game panel. A slot becomes the main save, so it asks first when the autosave holds something else.
+func _load_pressed(slot: int) -> void:
+	var latest := SaveSystem.read_slot(0)
+	if slot == 0 or latest.is_empty() or latest == SaveSystem.read_slot(slot):
+		_load_saved_game(slot)
+		return
+	_asked_slot = slot
+	_close_panel()
+	_ask("load_slot")
+
+
+func _load_saved_game(slot: int) -> void:
+	if SaveSystem.load_slot(slot):
+		SaveSystem.state.pending_spawn = ""
 		get_tree().change_scene_to_file(GAME_SCENE)
 
 
@@ -826,20 +859,23 @@ func _ask(kind: String) -> void:
 	_clear_children(_confirm_body)
 	var quitting := kind == "quit"
 	_confirm.set_crest("power" if quitting else "tree", 80.0 if quitting else 44.0)
-	_confirm.set_title({"new_game": "New Game", "continue": "Continue", "quit": "Quit Game"}[kind])
+	_confirm.set_title({"new_game": "New Game", "continue": "Continue", "quit": "Quit Game", "load_slot": "Load Game"}[kind])
 	_confirm_margin.add_theme_constant_override("margin_top", 120 if quitting else 80)
 	match kind:
 		"new_game":
-			var town: Array = PANELS.Facts.TOWN_PICTURE
-			var picture := PANELS.framed(Kit.crop(town[0], town[1], 640), Vector2(60, 150))
+			var picture := PANELS.framed(Kit.crop(NEW_GAME_PICTURE[0], NEW_GAME_PICTURE[1], 1080), Vector2(60, 150))
 			picture.name = "card_picture"
 			picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			_confirm_body.add_child(picture)
 			_confirm_question = _card_words("Begin a new life in Evervale?", 30, Style.CREAM)
-			_card_words("Your story of new beginnings, community, and discovery awaits. Your saved progress will be replaced.", 19, Style.CREAM_SOFT).name = "card_note"
+			_card_words("Your story of new beginnings, community, and discovery awaits.\nYour autosave will be replaced. Your save slots are kept.", 19, Style.CREAM_SOFT).name = "card_note"
 		"continue":
 			_confirm_question = _card_words("Continue from your last save?", 28, Style.CREAM)
 			_confirm_body.add_child(_save_summary_card())
+		"load_slot":
+			_confirm_question = _card_words("Load slot %d?" % _asked_slot, 28, Style.CREAM)
+			_confirm_body.add_child(_save_summary_card(_asked_slot))
+			_card_words("Your autosave will be replaced.", 19, Style.CREAM_SOFT).name = "card_note"
 		_:
 			var rule := Style.rule(_confirm_body)
 			rule.custom_minimum_size.y = 1
@@ -851,20 +887,18 @@ func _ask(kind: String) -> void:
 	spacer.custom_minimum_size.y = 4
 	_confirm_body.add_child(spacer)
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", CARD_BUTTON_GAP)
 	_confirm_body.add_child(row)
 	_confirm_cancel = Style.button("BACK" if kind == "new_game" else "CANCEL", "secondary", "back" if kind == "new_game" else "x", 20)
 	_confirm_cancel.name = "card_cancel"
-	_confirm_cancel.custom_minimum_size = Vector2(120, 38)
+	_confirm_cancel.custom_minimum_size = CARD_BUTTON
 	_confirm_cancel.pressed.connect(_hide_confirm)
 	row.add_child(_confirm_cancel)
-	var gap := Control.new()
-	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(gap)
-	_confirm_yes = Style.button({"new_game": "BEGIN", "continue": "CONTINUE", "quit": "QUIT"}[kind], "primary",
-		{"new_game": "", "continue": "play", "quit": "power"}[kind], 20)
+	_confirm_yes = Style.button({"new_game": "BEGIN", "continue": "CONTINUE", "quit": "QUIT", "load_slot": "LOAD"}[kind], "primary",
+		{"new_game": "", "continue": "play", "quit": "power", "load_slot": "play"}[kind], 20)
 	_confirm_yes.name = "card_yes"
-	_confirm_yes.custom_minimum_size = Vector2(130, 38)
+	_confirm_yes.custom_minimum_size = CARD_BUTTON
 	_confirm_yes.pressed.connect(_confirmed)
 	row.add_child(_confirm_yes)
 	_place_confirm()
@@ -886,8 +920,8 @@ func _focus_if_alive(control: Control) -> void:
 
 ## The save as a small card: its picture, the chapter, the place and day, and the date and time it was saved. The save has no
 ## play-time count, so none is shown.
-func _save_summary_card() -> Control:
-	var saved := PANELS.Facts.saved_state()
+func _save_summary_card(slot := 0) -> Control:
+	var saved := PANELS.Facts.saved_state(slot)
 	var card := PanelContainer.new()
 	card.name = "continue_card"
 	var style := Style.box(Style.PANEL_DEEP, Style.GOLD_DIM, 2, 8)
@@ -906,8 +940,8 @@ func _save_summary_card() -> Control:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(text)
-	var when := PANELS.Facts.date_and_time(PANELS.Facts.saved_at())
-	for line in [[str(info.chapter), 25, Style.CREAM, "continue_chapter"], ["%s  ·  Day %d" % [info.place, info.day], 21, Style.CREAM, "continue_place"],
+	var when := PANELS.Facts.date_and_time(PANELS.Facts.saved_at(slot))
+	for line in [[str(info.chapter), 26, Style.CREAM, "continue_chapter"], ["%s  ·  Day %d" % [info.place, info.day], 22, Style.CREAM, "continue_place"],
 			["%s   %s" % [when[0], when[1]], 20, Style.CREAM_SOFT, "continue_time"]]:
 		var label := Style.words(text, line[0], line[1], line[2])
 		label.name = line[3]
@@ -924,6 +958,8 @@ func _confirmed() -> void:
 		_start_new_game()
 	elif kind == "continue":
 		_continue_game()
+	elif kind == "load_slot":
+		_load_saved_game(_asked_slot)
 	elif kind == "quit":
 		if quit_action.is_valid():
 			quit_action.call()
@@ -941,6 +977,8 @@ func _hide_confirm() -> void:
 	if not _panel.visible:
 		_set_menu_live(true)
 		_buttons[kind if _buttons.has(kind) else "new_game"].grab_focus()
+	if kind == "load_slot": # back to the list of saves it was asked from
+		_open_panel("load_game")
 	queue_redraw()
 
 
@@ -1061,8 +1099,8 @@ func _fill_panel() -> void:
 	_pager.visible = false
 	match _panel_key:
 		"load_game":
-			var load: Button = PANELS.load_page(_body, _load_saved_game)
-			first = load if not load.disabled else _panel_back
+			var load: Button = PANELS.load_page(_body, _load_pressed)
+			first = load if load != null else _panel_back
 		"settings":
 			tabbed = true
 			if _settings_tab == "":

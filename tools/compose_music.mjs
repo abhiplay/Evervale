@@ -344,7 +344,7 @@ function render(piece, id) {
 }
 
 /** The room the music is played in: eight crossed echoes. Run round twice, so the end already rings when the piece starts. */
-function echoes(dry, wet) {
+export function echoes(dry, wet) {
 	const n = dry[0].length;
 	const times = [1031, 1171, 1303, 1459, 1613, 1787, 1949, 2111];
 	const lines = times.map((t) => new Float32Array(t));
@@ -381,7 +381,7 @@ function finish(both) {
 	return both;
 }
 
-function wav([left, right]) {
+export function wav([left, right]) {
 	const b = Buffer.alloc(44 + left.length * 4);
 	b.write("RIFF", 0); b.writeUInt32LE(36 + left.length * 4, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(2, 22);
 	b.writeUInt32LE(RATE, 24); b.writeUInt32LE(RATE * 4, 28); b.writeUInt16LE(4, 32); b.writeUInt16LE(16, 34); b.write("data", 36); b.writeUInt32LE(left.length * 4, 40);

@@ -30,7 +30,7 @@ const SOCKETS := [
 ]
 ## The planted flowers (about 114 px wide) are drawn at this scale.
 const PLANTED_SCALE := 0.6
-## The finale's border dressing, each {pos (foot point), art, scale, overhead}. Not solid. All of it lies clear of the path
+## The finale's border dressing, each {pos (foot point), art, scale, overhead}. What stands on the lawn is solid (_solid). All of it lies clear of the path
 ## corridor (x 640-820, y 430-840) and of the solids (data/exterior_home_collision.json); "overhead" pieces hang above the player.
 const BORDER := [
 	{"pos": Vector2(590, 478), "art": "pots_pair", "scale": 0.55},
@@ -39,7 +39,7 @@ const BORDER := [
 	{"pos": Vector2(868, 478), "art": "pot_pink", "scale": 0.5},
 	{"pos": Vector2(912, 488), "art": "pot_white", "scale": 0.5},
 	{"pos": Vector2(753, 742), "art": "string_lights", "scale": 1.45, "overhead": true},
-	{"pos": Vector2(658, 345), "art": "house_sign", "scale": 0.55},
+	{"pos": Vector2(658, 345), "art": "house_sign", "scale": 0.55, "hangs": true},
 ]
 
 var _host: Node2D
@@ -52,6 +52,8 @@ var _border_nodes: Array = []
 ## The plot stays dry in the picture until the water is on it.
 var _still_dry := false
 var _pour := AudioStreamPlayer.new()
+## Solids that wait until Oliver has stepped off their place: each {"shape", "area"}.
+var _waiting: Array = []
 
 
 ## The plot: dry soil, dark watered soil for a moment after watering, then the sprouts. `wet` is true from the watering on.
@@ -98,6 +100,44 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	_sync()
+	for solid in _waiting.duplicate():
+		if not _under_feet(solid.area):
+			solid.shape.disabled = false
+			_waiting.erase(solid)
+
+
+## Makes the foot of something on the lawn solid, so that Oliver walks round it. If he stands there (he plants the flowers at his feet, or a
+## save has him there) it waits until he is off it.
+func _solid(area: Rect2) -> void:
+	var body := StaticBody2D.new()
+	body.position = area.get_center()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = area.size
+	shape.disabled = true
+	body.add_child(shape)
+	_host.add_child(body)
+	_waiting.append({"shape": shape, "area": area})
+
+
+## The ground his feet cover (CharacterSprite.feet_collider: a capsule 18 wide and 12 deep, before its scale).
+func _under_feet(area: Rect2) -> bool:
+	var size: Vector2 = Vector2(18, 12) * _host.PLAYER_SCALE / CharacterSprite.FEET_REFERENCE_SCALE
+	return area.intersects(Rect2(_host.player.position - Vector2(size.x / 2.0, size.y), size).grow(1.0))
+
+
+## The foot of a piece as it lies on the lawn: its lower half, a little narrower than the picture.
+func _foot(sprite: Sprite2D) -> Rect2:
+	var size := sprite.texture.get_size() * sprite.scale
+	return Rect2(sprite.position.x - size.x * 0.42, sprite.position.y - size.y * 0.4, size.x * 0.84, size.y * 0.47)
+
+
+## Oliver planted this where he stands: he takes a step back from it, to its near side.
+func _step_off(flower: Sprite2D) -> void:
+	var area := _foot(flower)
+	if _under_feet(area):
+		var deep: float = 12.0 * _host.PLAYER_SCALE / CharacterSprite.FEET_REFERENCE_SCALE
+		create_tween().tween_property(_host.player, "position:y", area.end.y + deep + 3.0, 0.3)
 
 
 func _world() -> Dictionary:
@@ -160,6 +200,7 @@ func _rebuild_sprites() -> void:
 			_plot_node.scale = Vector2.ONE * PLOT_SCALE
 			_plot_node.z_index = -1
 			_host.add_child(_plot_node)
+			_solid(PLOT_RECT)
 			_plot_node.show_state(false, false)
 		# Watered just now (the plot was shown dry): the dark soil first, the sprouts a moment later.
 		_plot_node.show_state(wet, not fresh)
@@ -173,10 +214,14 @@ func _rebuild_sprites() -> void:
 				_socket_ground[socket.id] = mound
 			if _done_sockets().has(socket.id) and not _flower_nodes.has(socket.id):
 				_flower_nodes[socket.id] = _piece(socket.pos, socket.art, PLANTED_SCALE, false)
+				_solid(_foot(_flower_nodes[socket.id]))
 				_socket_ground[socket.id].visible = false  # the planted flower stands on it
 	if _world().get("garden_decorated", false) == true and _border_nodes.is_empty():
 		for entry in BORDER:
-			_border_nodes.append(_piece(entry.pos, entry.art, entry.scale, entry.get("overhead", false)))
+			var node := _piece(entry.pos, entry.art, entry.scale, entry.get("overhead", false))
+			_border_nodes.append(node)
+			if not entry.get("overhead", false) and not entry.get("hangs", false):
+				_solid(_foot(node))
 
 
 ## A picture standing on the lawn, its foot point at `pos` (the picture's lower part), sorted with the player; an overhead one
@@ -271,6 +316,7 @@ func interact_socket(socket_id: String) -> void:
 	else:
 		SaveSystem.save_game()
 	_sync()
+	_step_off(_flower_nodes[socket_id])
 	_pour.play()
 	await _host.scene_dialogue.say("Amelia", _comment(socket_id))
 	if finished:

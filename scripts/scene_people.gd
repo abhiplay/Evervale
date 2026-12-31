@@ -30,6 +30,35 @@ func _init(host: Node2D) -> void:
 	_host = host
 
 
+## Something of their own that a person has standing by them ("props" in the data): {"art", "pos" (the middle of its foot), "height"}. It is there when
+## they are, sorted with the characters, and solid at its foot.
+func _add_prop(prop: Dictionary) -> void:
+	var sprite := Sprite2D.new()
+	sprite.name = "Prop_" + String(prop.art).get_file().get_basename()
+	sprite.texture = load(prop.art)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.scale = Vector2.ONE * (float(prop.height) / sprite.texture.get_height())
+	sprite.offset = Vector2(0, -sprite.texture.get_height() / 2.0)
+	sprite.position = Vector2(prop.pos[0], prop.pos[1])
+	_host.add_figure(sprite)
+	var wide := sprite.texture.get_width() * sprite.scale.x
+	var shadow := Sprite2D.new()
+	shadow.texture = _host._shadow_texture()
+	shadow.scale = Vector2(wide * 1.15, wide * 0.4) / shadow.texture.get_size()
+	shadow.position = sprite.position - Vector2(0, 3)
+	shadow.modulate = Color(0, 0, 0, 0.45)
+	shadow.z_index = -1
+	_host.add_child(shadow)
+	var body := StaticBody2D.new()
+	body.position = sprite.position
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(wide * 0.8, 12)
+	shape.position = Vector2(0, -6)
+	body.add_child(shape)
+	_host.add_child(body)
+
+
 func _ready() -> void:
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DATA_PATH))
 	_names = NameTags.new(_host)
@@ -38,6 +67,8 @@ func _ready() -> void:
 		if person.scene != _host.SCENE_ID or not _present(person):
 			continue
 		var spot := Vector2(person.pos[0], person.pos[1])
+		for prop in person.get("props", []):
+			_add_prop(prop)
 		if person.get("look", "placeholder") == "sprite":
 			var sprite := NpcSprite.new()
 			sprite.sheet_base = person.sprite
@@ -73,10 +104,15 @@ func _ready() -> void:
 			continue
 		var item := {"id": person.id, "pos": spot, "label": person.label, "lines": person.lines, "character": person.id,
 			"speaker": person.get("speaker", "")}
+		# Optional: chatter, small talk of which one piece at a time is said instead of "lines", another each time.
+		if person.has("chatter"):
+			item["chatter"] = person.chatter
+			item["lines"] = small_talk(person.chatter, [])
+			item["small_talk"] = item.lines
 		if person.has("flag"):
 			item["flag"] = person.flag
 		# Optional: an action the scene handles itself (_do_action), with the words of a conversation between two speakers.
-		for key in ["action", "talk", "talk_again"]:
+		for key in ["action", "talk", "talk_boat", "talk_again"]:
 			if person.has(key):
 				item[key] = person[key]
 		# Optional: words said instead of "lines" on later talks of the same visit; and wait for the dialogue to close
@@ -109,6 +145,16 @@ func refresh() -> void:
 		_apply(_items[id], _defs[id])
 
 
+## One piece of the small talk that can be said now, by chance, but not the one just said. A piece is a list of lines, or {if, lines}.
+static func small_talk(chatter: Array, last: Array) -> Array:
+	var open: Array = []
+	for piece in chatter:
+		var lines: Array = piece if piece is Array else piece.lines
+		if lines != last and (piece is Array or holds(piece.get("if", []))):
+			open.append(lines)
+	return last if open.is_empty() else open.pick_random()
+
+
 ## Whether one lines_when entry can be said now: its "if" holds and its one-shot flag is not yet set.
 static func entry_open(entry: Dictionary) -> bool:
 	if entry.has("flag") and SaveSystem.state.world_state.get(entry.flag, false) == true:
@@ -127,7 +173,10 @@ static func holds(condition) -> bool:
 	if text == "":
 		return true
 	if text.begins_with("!"):
-		return not MissionTracker.condition_met(text.substr(1))
+		return not holds(text.substr(1))
+	if text.begins_with("later:"): # a night has passed since a side quest wrote the day under this key
+		var world: Dictionary = SaveSystem.state.world_state
+		return world.has(text.substr(6)) and int(SaveSystem.state.day) > int(world[text.substr(6)])
 	return MissionTracker.condition_met(text)
 
 
@@ -138,7 +187,7 @@ func _apply(item: Dictionary, person: Dictionary) -> void:
 		if entry_open(entry):
 			chosen = entry
 			break
-	item["lines"] = chosen.get("lines", person.lines)
+	item["lines"] = chosen.get("lines", item.get("small_talk", person.lines))
 	item["speaker"] = chosen.get("speaker", person.get("speaker", ""))
 	# A chosen entry waits for its dialogue to close before the notice and the missions (the base words keep the person's own setting).
 	item["update_after_dialogue"] = not chosen.is_empty() or person.get("update_after_dialogue", false)
@@ -150,7 +199,7 @@ func _apply(item: Dictionary, person: Dictionary) -> void:
 			item.erase(key)
 
 
-## Solid feet for a person standing at spot, the size of Amelia's at this scene's scale. A body of its own beside the
+## Solid ground for a person standing at spot, their feet and a little room round them, at this scene's scale. A body of its own beside the
 ## figure (not inside it), so the figure's drawing scale does not change it; it is in the group "figures", which keeps
 ## it when the room's walk mask is applied again.
 func _add_feet(id: String, spot: Vector2) -> void:
@@ -158,7 +207,7 @@ func _add_feet(id: String, spot: Vector2) -> void:
 	body.name = "Feet_" + id
 	body.position = spot
 	body.add_to_group("figures")
-	body.add_child(CharacterSprite.feet_collider(_host.PLAYER_SCALE))
+	body.add_child(CharacterSprite.standing_collider(_host.PLAYER_SCALE))
 	_host.add_child(body)
 	feet[id] = body
 
@@ -174,13 +223,14 @@ func _process(delta: float) -> void:
 			_places[id]["pos"] = figures[id].position
 
 
-## Whether the person is here now: show_if holds (or there is none) and hide_if does not.
+## Whether the person is here now: show_if holds (or there is none) and hide_if does not. Each is a condition, or a list that must all hold.
+## hide_if_any is a list of such lists: one of them is enough.
 func _present(person: Dictionary) -> bool:
-	if person.has("show_if") and not MissionTracker.condition_met(person.show_if):
+	if person.has("show_if") and not holds(person.show_if):
 		return false
-	if person.has("hide_if") and MissionTracker.condition_met(person.hide_if):
+	if person.has("hide_if") and holds(person.hide_if):
 		return false
-	return true
+	return not person.get("hide_if_any", []).any(holds)
 
 
 ## Remembers talking to an interactable: its flag, if it has one (and each flag in "also"), and meeting its character, then
@@ -198,6 +248,9 @@ static func talked_to(item: Dictionary) -> void:
 		if ResourceLoader.exists("res://scripts/favours.gd"):
 			load("res://scripts/favours.gd").sync()
 		SaveSystem.save_game()
+	if item.has("chatter") and item.lines == item.small_talk:
+		item["small_talk"] = small_talk(item.chatter, item.lines)
+		item["lines"] = item.small_talk
 	# The words just said were item.lines; from now on (this visit) a short reminder is said instead.
 	if item.has("reminder_lines"):
 		item["lines"] = item.reminder_lines

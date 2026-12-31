@@ -41,23 +41,23 @@ Evervale
 - **Old Temple** (`temple`) - not in demo; scene: `res://scenes/TempleCourtyard.tscn`
 - **Forest** (`forest`) - not in demo; scene: `res://scenes/Forest.tscn`
 - **Lake** (`lake`) - not in demo; four connected blocks: `res://scenes/Lake.tscn` (north-east, entered from the map), `LakeNW.tscn`, `LakeSW.tscn`, `LakeSE.tscn`
-- **Mountain Trail** (`mountain_trail`) - not in demo
+- **Mountain Trail** (`mountain_trail`) - not in demo; entered from the Viewpoint, not on the map
 - **Viewpoint** (`viewpoint`) - not in demo; scene: `res://scenes/Viewpoint.tscn`
-- **Campground** (`campground`) - not in demo
-- **Farm** (`farm`) - not in demo
+- **Campground** (`campground`) - not in demo; entered from the lake, not on the map
+- **Farm** (`farm`) - not in demo; Samuel Carter
 - **Greenhouse** (`greenhouse`) - not in demo
 - **Riverbank** (`riverbank`) - not in demo
-- **Old Mill** (`old_mill`) - not in demo
+- **Old Mill** (`old_mill`) - not in demo; entered from the Riverbank, not on the map
 - **Beach** (`beach`) - not in demo; scene: `res://scenes/Beach.tscn`
 - **Lighthouse** (`lighthouse`) - not in demo; scene: `res://scenes/LighthouseFront.tscn`
-- **Evervale College** (`college`) - not in demo
-- **School Garden** (`school_garden`) - not in demo
-- **Town Hall** (`town_hall`) - not in demo
+- **Evervale College** (`college`) - not in demo; Nora Ellis
+- **School Garden** (`school_garden`) - not in demo; entered from the College, not on the map
+- **Town Hall** (`town_hall`) - not in demo; entered from the Town Square, not on the map
 - **Hollow Cave** (`hollow_cave`) - not in demo; scene: `res://scenes/CaveEntrance.tscn`
 - **Underground Facility** (`underground_facility`) - not in demo
 - **Forest cabin** (`forest_cabin`) - not in demo
 - **Research Laboratory** (`research_lab`) - not in demo
-- **Residential Neighbourhood** (`residential`) - not in demo
+- **Residential Neighbourhood** (`residential`) - not in demo; Eleanor Finch
 - **Abandoned Station** (`abandoned_station`) - not in demo
 
 ## 2. Story progression  (`missions.json`)
@@ -214,6 +214,13 @@ Each mission lists what unlocks it, where it starts, what completes it, and the 
   - completes when: (none listed)
   - rewards: Pet interaction and home decoration.
 - **S06 - Old photograph** (side) at ``, starts with Daniel Foster
+- **S08 - One Ladder** (side) at `town_hall`, begins at the noticeboard: George Miller and the Townsman
+- **S09 - Bread from the Old Mill** (side) at `farm`, starts with Samuel Carter, after S01: the Old Mill, a puzzle
+- **S10 - The Borrowed Book** (side) at `college`, starts with Nora Ellis, after EV-MQ-004: five river plants, a puzzle
+- **S11 - The Lamp at the Top** (side) at `town_square`, starts with Rose West, after EV-MQ-003: the Mountain Trail by night
+- **S12 - A Night Under Canvas** (side) at `campground`, begins at the tent, after EV-MQ-006: Daniel Foster's heron, Amelia and the stars
+- **S13 - The Names Aloud** (side) at `town_square`, starts with Elder Ashby, after the ending: six names, read at the Town Hall
+- **S07 - The One That Got Away** (side) at `lake`, starts with Walter Brooks: fishing at the lake and the beach
   - summary: Help Daniel identify people and places in an old photograph.
   - unlocked by: (available from the start)
   - completes when: (none listed)
@@ -272,7 +279,7 @@ Each mission lists what unlocks it, where it starts, what completes it, and the 
 - **Evelyn Hale** (`evelyn_hale`) - Florist; Arthur's daughter; 29; home: `town_square`; missions: 10, 23
 - **Arthur Hale** (`arthur_hale`) - Former lighthouse keeper; 58; home: ``; missions: 23
 - **Professor Silas Wren** (`silas_wren`) - Evervale College professor; 48; home: ``; missions: 15, 20
-- **Walter Brooks** (`walter_brooks`) - Retired fisherman; 68; home: ``; missions:  Fishes at the lake (`LakeSW.tscn`); can be talked to
+- **Walter Brooks** (`walter_brooks`) - Retired fisherman; 68; home: ``; missions: S07 Fishes at the lake (`LakeSW.tscn`); can be talked to
 - **Eleanor Finch** (`eleanor_finch`) - Elderly resident; retired; home: ``; missions: 9
 - **Samuel Carter** (`samuel_carter`) - Farmer; 73; home: ``; missions: 16
 - **Clara Westwood** (`clara_westwood`) - Temple caretaker; home: ``; missions: 8

@@ -6,7 +6,7 @@ extends RefCounted
 ## A place in data/locations.json with "unlock_when" (a list of mission conditions, see MissionTracker) is locked until
 ## every condition holds. A place without it is always open. A place is marked with "!" when the current objective step
 ## (data/missions.json) names it as a destination: "destination": "<id>" or "destinations": ["<id>", ...]. The id is a
-## data/destinations.json entry; its "map_place" (or "world") is the place on the map the marker goes over.
+## data/destinations.json entry (the steps of the side quests that are on count as well); its "map_place" (or "world") is the place on the map the marker goes over.
 
 
 static func is_unlocked(location: Dictionary) -> bool:
@@ -14,6 +14,21 @@ static func is_unlocked(location: Dictionary) -> bool:
 		if not MissionTracker.condition_met(str(condition)):
 			return false
 	return true
+
+
+
+## False for a secret of the forest ("hidden_until" in data/locations.json) that Oliver has not found yet: the map leaves it out.
+static func is_shown(location: Dictionary) -> bool:
+	for condition in location.get("hidden_until", []):
+		if not MissionTracker.condition_met(str(condition)):
+			return false
+	return true
+
+
+## The place to point to on the map for a place: itself, or the one it is found through ("hidden_in") while it is still a secret.
+static func shown_place(id: String) -> String:
+	var location: Dictionary = GameData.locations.get(id, {})
+	return id if is_shown(location) else str(location.get("hidden_in", ""))
 
 
 ## The ids of the places on the map that carry a "!" now, in the order the step names them.
@@ -24,11 +39,16 @@ static func marked_places() -> Array[String]:
 		names = step.destinations
 	elif step.has("destination"):
 		names = [step.destination]
+	names = names.duplicate()
+	for id in MissionTracker.active_side():
+		var side := MissionTracker.side_step(id)
+		if side.has("destination"):
+			names.append(side.destination)
 	var destinations: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DestinationMarker.DESTINATIONS_DATA))
 	var places: Array[String] = []
 	for destination in names:
 		var entry: Dictionary = destinations.get(destination, {})
-		var place := str(entry.get("map_place", entry.get("world", "")))
+		var place := shown_place(str(entry.get("map_place", entry.get("world", ""))))
 		if place != "" and not places.has(place):
 			places.append(place)
 	return places

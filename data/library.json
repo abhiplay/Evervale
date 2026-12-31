@@ -1,5 +1,5 @@
 {
-  "_note": "The Evervale Library (LibraryRoom, scenes/Library*.tscn), built from the painted room pictures in assets/environments/library. All positions are picture pixels of the room. person_height is how tall a person is in a room painted from further away, in picture pixels; without it people are as large as the whole picture on screen allows (PlayerCharacter). spawns are where she appears, by arrival; each exit is {rect, scene, spawn}, a walk-in area covering the doorway, the corridor's end or the flight of stairs, so stepping into it takes her through (like the house stairs) and an exit with requires stays shut until that world_state flag is set. gate is the front door to the town map. furniture is drawn over the picture and sorted with Amelia by its base line, so she walks behind it: {image, pos (top-left), base (the y of its foot)}; frames [cols, rows] and fps make an animation. The balcony railing is a cut-out of its own outline, always in front of her. notes are things to look at: closed doorways to rooms not built yet, and the locked gate (shown while its flag is unset). mask_shapes holds the shapes scripts/gen_library_masks.py draws the walk mask from: walk rectangles are floor, solid rectangles and ellipses are not. A room with variants (the right wing) swaps picture and mask when the flag is set.",
+  "_note": "The Evervale Library (LibraryRoom, scenes/Library*.tscn), built from the painted room pictures in assets/environments/library. All positions are picture pixels of the room. person_height is how tall a person is in a room painted from further away, in picture pixels; without it people are as large as the whole picture on screen allows (PlayerCharacter). spawns are where she appears, by arrival; each exit is {rect, scene, spawn}, a walk-in area covering the doorway, the corridor's end or the flight of stairs, so stepping into it takes her through (like the house stairs) and an exit with requires stays shut until that world_state flag is set. gate is the front door to the town map. furniture is drawn over the picture and sorted with Amelia by its base line, so she walks behind it: {image, pos (top-left), base (the y of its foot)}; frames [cols, rows] and fps make an animation. notes are things to look at, and the locked gate (shown while its flag is unset). mask_shapes holds the shapes tools/library_masks.gd draws the walk mask from (mask_open_shapes: that of the unlocked variant): walk rectangles are floor, solid rectangles and ellipses are not. What stands in the room and can cover him is in data/scene_layers.json. A room with variants (the right wing) swaps picture and mask when the flag is set.",
   "unlock_flags": {
     "library_restricted_open": "The gold gate to the Restricted Section is open."
   },
@@ -9,150 +9,213 @@
       "picture": "res://assets/environments/library/reception.webp",
       "mask": "res://data/walkmasks/library_reception.png",
       "size": [
-        1564,
-        1006
+        1600,
+        900
       ],
+      "person_height": 120,
       "spawns": {
         "from_map": [
-          782,
-          715
+          800,
+          612
         ],
         "from_main_left": [
-          215,
-          395
+          365,
+          215
         ],
         "from_main_right": [
-          1350,
-          395
+          1240,
+          215
         ],
         "from_right_wing": [
-          1385,
-          360
+          1480,
+          465
+        ],
+        "from_lounge": [
+          120,
+          465
         ]
       },
       "gate": [
-        690,
-        772,
-        185,
-        28
+        718,
+        640,
+        164,
+        32
       ],
       "exits": [
         {
           "rect": [
-            135,
+            288,
             0,
-            150,
-            330
+            156,
+            95
           ],
           "scene": "res://scenes/LibraryMainHall.tscn",
           "spawn": "from_reception_left"
         },
         {
           "rect": [
-            1280,
+            1156,
             0,
-            145,
-            330
+            164,
+            95
           ],
           "scene": "res://scenes/LibraryMainHall.tscn",
           "spawn": "from_reception_right"
         },
         {
           "rect": [
-            1440,
-            300,
-            50,
-            120
+            1530,
+            430,
+            45,
+            78
           ],
           "scene": "res://scenes/LibraryRightWing.tscn",
           "spawn": "from_reception"
-        }
-      ],
-      "notes": [
+        },
         {
-          "id": "study_door",
-          "pos": [
-            150,
-            360
+          "rect": [
+            25,
+            430,
+            45,
+            78
           ],
-          "label": "Look",
-          "lines": [
-            "The way through to the study is roped off. That part of the library isn't open yet."
-          ]
+          "scene": "res://scenes/LibraryLounge.tscn",
+          "spawn": "from_reception"
         }
       ],
       "mask_shapes": {
         "walk": [
           [
-            135,
+            290,
             0,
-            1290,
-            700
+            152,
+            320
           ],
           [
-            640,
-            700,
-            285,
-            100
+            1158,
+            0,
+            160,
+            320
           ],
           [
-            1425,
-            300,
-            65,
-            120
+            88,
+            216,
+            470,
+            480
+          ],
+          [
+            1042,
+            216,
+            470,
+            480
+          ],
+          [
+            88,
+            306,
+            1424,
+            362
+          ],
+          [
+            42,
+            434,
+            1516,
+            254
+          ],
+          [
+            66,
+            680,
+            1468,
+            38
           ]
         ],
         "solid": [
           [
-            285,
-            100,
-            150,
-            220
+            88,
+            200,
+            85,
+            50
           ],
           [
-            1125,
-            100,
-            155,
-            220
+            1427,
+            200,
+            85,
+            50
           ],
           [
-            435,
-            95,
-            690,
-            235
+            445,
+            0,
+            712,
+            306
           ],
           [
-            500,
-            300,
-            590,
-            150
+            455,
+            290,
+            78,
+            34
           ],
           [
-            430,
+            1078,
+            290,
+            78,
+            34
+          ],
+          [
+            600,
             260,
-            70,
-            125
+            391,
+            112
           ],
           [
-            1060,
-            260,
-            70,
-            125
+            292,
+            452,
+            168,
+            92
           ],
           [
-            410,
-            690,
-            120,
+            1142,
+            452,
+            163,
+            92
+          ],
+          [
+            486,
+            692,
+            54,
+            30
+          ],
+          [
+            1062,
+            692,
+            54,
+            30
+          ],
+          [
+            624,
+            646,
+            66,
             80
           ],
           [
-            1030,
-            690,
-            120,
+            914,
+            646,
+            66,
             80
+          ],
+          [
+            700,
+            668,
+            200,
+            50
           ]
         ],
-        "ellipse": []
+        "ellipse": [
+          [
+            600,
+            336,
+            391,
+            64
+          ]
+        ]
       }
     },
     "library_main_hall": {
@@ -160,270 +223,219 @@
       "picture": "res://assets/environments/library/main_hall.webp",
       "mask": "res://data/walkmasks/library_main_hall.png",
       "size": [
-        1221,
-        1288
+        1600,
+        900
       ],
-      "person_height": 135,
+      "person_height": 100,
       "spawns": {
         "from_reception_left": [
-          300,
-          1150
+          330,
+          815
         ],
         "from_reception_right": [
-          920,
-          1150
+          1270,
+          815
         ],
         "from_balcony_left": [
-          175,
-          540
+          128,
+          425
         ],
         "from_balcony_right": [
-          1050,
-          540
+          1474,
+          425
         ],
         "from_right_wing": [
-          1085,
-          850
+          1455,
+          650
+        ],
+        "from_lounge": [
+          145,
+          650
+        ],
+        "from_archive": [
+          800,
+          385
         ]
       },
       "exits": [
         {
           "rect": [
             40,
-            1215,
-            520,
-            73
+            865,
+            740,
+            35
           ],
           "scene": "res://scenes/LibraryReception.tscn",
           "spawn": "from_main_left"
         },
         {
           "rect": [
-            661,
-            1215,
-            524,
-            73
+            820,
+            865,
+            740,
+            35
           ],
           "scene": "res://scenes/LibraryReception.tscn",
           "spawn": "from_main_right"
         },
         {
           "rect": [
-            110,
-            285,
-            130,
-            115
+            75,
+            200,
+            107,
+            90
           ],
           "scene": "res://scenes/LibraryBalcony.tscn",
           "spawn": "from_main_left"
         },
         {
           "rect": [
-            985,
-            285,
-            130,
-            115
+            1420,
+            200,
+            107,
+            90
           ],
           "scene": "res://scenes/LibraryBalcony.tscn",
           "spawn": "from_main_right"
         },
         {
           "rect": [
-            1150,
-            650,
-            71,
-            400
+            1536,
+            590,
+            64,
+            90
           ],
           "scene": "res://scenes/LibraryRightWing.tscn",
           "spawn": "from_main"
-        }
-      ],
-      "furniture": [
-        {
-          "image": "res://assets/environments/library/furniture/shelf_upper.png",
-          "pos": [
-            168,
-            560
-          ],
-          "base": 818
         },
         {
-          "image": "res://assets/environments/library/furniture/shelf_upper.png",
-          "pos": [
-            899,
-            560
+          "rect": [
+            0,
+            590,
+            64,
+            90
           ],
-          "base": 818
+          "scene": "res://scenes/LibraryLounge.tscn",
+          "spawn": "from_main"
         },
         {
-          "image": "res://assets/environments/library/furniture/shelf_lower.png",
-          "pos": [
-            161,
-            811
+          "rect": [
+            755,
+            285,
+            90,
+            45
           ],
-          "base": 1088
-        },
-        {
-          "image": "res://assets/environments/library/furniture/shelf_lower.png",
-          "pos": [
-            892,
-            811
-          ],
-          "base": 1088
-        },
-        {
-          "image": "res://assets/environments/library/furniture/table_upper.png",
-          "pos": [
-            369,
-            509
-          ],
-          "base": 688
-        },
-        {
-          "image": "res://assets/environments/library/furniture/table_upper.png",
-          "pos": [
-            679,
-            509
-          ],
-          "base": 688
-        },
-        {
-          "image": "res://assets/environments/library/furniture/table_lower.png",
-          "pos": [
-            359,
-            1005
-          ],
-          "base": 1200
-        },
-        {
-          "image": "res://assets/environments/library/furniture/table_lower.png",
-          "pos": [
-            675,
-            1005
-          ],
-          "base": 1200
-        },
-        {
-          "image": "res://assets/environments/library/furniture/globe_sheet.png",
-          "pos": [
-            483,
-            713
-          ],
-          "base": 931,
-          "frames": [
-            6,
-            2
-          ],
-          "fps": 8
-        }
-      ],
-      "notes": [
-        {
-          "id": "archive_door",
-          "pos": [
-            603,
-            525
-          ],
-          "label": "Look",
-          "lines": [
-            "The door under the balcony is locked. The archive beyond isn't open yet."
-          ]
-        },
-        {
-          "id": "west_way",
-          "pos": [
-            70,
-            850
-          ],
-          "label": "Look",
-          "lines": [
-            "The study and the reading lounge are this way, but they aren't open yet."
-          ]
+          "scene": "res://scenes/LibraryArchive.tscn",
+          "spawn": "from_main"
         }
       ],
       "mask_shapes": {
         "walk": [
           [
-            40,
-            503,
-            1181,
-            785
+            80,
+            372,
+            1440,
+            528
           ],
           [
-            110,
-            285,
-            130,
-            225
+            205,
+            335,
+            1190,
+            60
           ],
           [
-            985,
-            285,
-            130,
-            225
+            50,
+            580,
+            1500,
+            320
           ],
           [
-            543,
-            470,
-            121,
-            40
+            24,
+            598,
+            60,
+            75
+          ],
+          [
+            1516,
+            598,
+            60,
+            75
+          ],
+          [
+            82,
+            215,
+            92,
+            170
+          ],
+          [
+            1430,
+            215,
+            92,
+            170
+          ],
+          [
+            757,
+            290,
+            86,
+            60
           ]
         ],
         "solid": [
           [
-            375,
-            560,
-            160,
-            125
+            385,
+            320,
+            54,
+            24
           ],
           [
-            685,
-            560,
-            160,
-            125
+            1162,
+            320,
+            54,
+            24
           ],
           [
-            365,
-            1062,
-            176,
-            135
+            460,
+            394,
+            164,
+            112
           ],
           [
-            681,
-            1062,
-            176,
-            135
+            971,
+            394,
+            165,
+            112
           ],
           [
+            458,
+            696,
             168,
-            740,
-            155,
-            80
+            115
           ],
           [
-            899,
-            740,
-            155,
-            80
+            974,
+            696,
+            168,
+            115
           ],
           [
-            161,
-            1010,
-            167,
-            80
+            230,
+            425,
+            124,
+            286
           ],
           [
-            892,
-            1010,
-            167,
-            80
+            1246,
+            425,
+            127,
+            286
           ]
         ],
         "ellipse": [
           [
-            515,
-            805,
-            195,
-            125
+            706,
+            520,
+            188,
+            132
           ]
         ]
       }
@@ -438,50 +450,51 @@
         "mask": "res://data/walkmasks/library_right_wing_open.png"
       },
       "size": [
-        1254,
-        1254
+        1600,
+        900
       ],
+      "person_height": 120,
       "spawns": {
         "from_main": [
-          120,
-          760
+          135,
+          505
         ],
         "from_reception": [
-          470,
-          1035
+          440,
+          755
         ],
         "from_restricted": [
-          615,
-          480
+          802,
+          300
         ]
       },
       "exits": [
         {
           "rect": [
-            0,
-            420,
-            55,
-            660
+            18,
+            435,
+            46,
+            130
           ],
           "scene": "res://scenes/LibraryMainHall.tscn",
           "spawn": "from_right_wing"
         },
         {
           "rect": [
-            400,
-            1110,
-            145,
-            65
+            350,
+            855,
+            179,
+            45
           ],
           "scene": "res://scenes/LibraryReception.tscn",
           "spawn": "from_right_wing"
         },
         {
           "rect": [
-            440,
-            300,
-            350,
-            60
+            735,
+            150,
+            140,
+            42
           ],
           "scene": "res://scenes/LibraryRestricted.tscn",
           "spawn": "from_right_wing",
@@ -492,8 +505,8 @@
         {
           "id": "restricted_gate",
           "pos": [
-            615,
-            440
+            802,
+            264
           ],
           "label": "Look",
           "unless": "library_restricted_open",
@@ -505,54 +518,138 @@
       "mask_shapes": {
         "walk": [
           [
-            0,
-            395,
-            1060,
-            708
+            125,
+            240,
+            1300,
+            565
           ],
           [
-            400,
-            1100,
-            145,
-            75
+            25,
+            416,
+            1560,
+            389
+          ],
+          [
+            350,
+            800,
+            179,
+            100
           ]
         ],
         "solid": [
           [
-            0,
-            330,
-            105,
-            85
-          ],
-          [
-            950,
-            380,
             120,
-            50
+            238,
+            30,
+            26
           ],
           [
-            700,
-            560,
-            290,
-            230
+            600,
+            238,
+            66,
+            20
           ],
           [
-            715,
-            900,
-            280,
-            195
+            675,
+            238,
+            36,
+            8
           ],
           [
-            995,
-            880,
-            70,
-            200
+            888,
+            238,
+            38,
+            8
           ],
           [
-            990,
-            760,
-            75,
-            90
+            935,
+            238,
+            66,
+            20
+          ],
+          [
+            291,
+            785,
+            59,
+            25
+          ],
+          [
+            529,
+            785,
+            57,
+            25
+          ],
+          [
+            1063,
+            285,
+            242,
+            158
+          ],
+          [
+            1100,
+            440,
+            175,
+            30
+          ],
+          [
+            1090,
+            540,
+            270,
+            175
+          ],
+          [
+            1135,
+            710,
+            190,
+            38
+          ],
+          [
+            1420,
+            237,
+            180,
+            160
+          ],
+          [
+            1448,
+            395,
+            152,
+            32
+          ],
+          [
+            1463,
+            425,
+            137,
+            47
+          ],
+          [
+            1480,
+            470,
+            120,
+            47
+          ],
+          [
+            1498,
+            515,
+            102,
+            52
+          ],
+          [
+            1515,
+            565,
+            85,
+            52
+          ],
+          [
+            1532,
+            615,
+            68,
+            42
+          ],
+          [
+            1546,
+            655,
+            54,
+            42
           ]
         ],
         "ellipse": []
@@ -560,60 +657,144 @@
       "mask_open_shapes": {
         "walk": [
           [
-            0,
-            395,
-            1060,
-            708
+            125,
+            240,
+            1300,
+            565
           ],
           [
-            400,
-            1100,
-            145,
-            75
+            25,
+            416,
+            1560,
+            389
           ],
           [
-            440,
-            300,
             350,
+            800,
+            179,
             100
+          ],
+          [
+            754,
+            155,
+            102,
+            90
           ]
         ],
         "solid": [
           [
-            0,
-            330,
-            105,
-            85
-          ],
-          [
-            950,
-            380,
             120,
-            50
+            238,
+            30,
+            26
           ],
           [
-            700,
-            560,
-            290,
-            230
+            600,
+            238,
+            66,
+            20
           ],
           [
-            715,
-            900,
-            280,
-            195
+            675,
+            238,
+            36,
+            8
           ],
           [
-            995,
-            880,
-            70,
-            200
+            888,
+            238,
+            38,
+            8
           ],
           [
-            990,
-            760,
-            75,
-            90
+            935,
+            238,
+            66,
+            20
+          ],
+          [
+            291,
+            785,
+            59,
+            25
+          ],
+          [
+            529,
+            785,
+            57,
+            25
+          ],
+          [
+            1063,
+            285,
+            242,
+            158
+          ],
+          [
+            1100,
+            440,
+            175,
+            30
+          ],
+          [
+            1090,
+            540,
+            270,
+            175
+          ],
+          [
+            1135,
+            710,
+            190,
+            38
+          ],
+          [
+            1420,
+            237,
+            180,
+            160
+          ],
+          [
+            1448,
+            395,
+            152,
+            32
+          ],
+          [
+            1463,
+            425,
+            137,
+            47
+          ],
+          [
+            1480,
+            470,
+            120,
+            47
+          ],
+          [
+            1498,
+            515,
+            102,
+            52
+          ],
+          [
+            1515,
+            565,
+            85,
+            52
+          ],
+          [
+            1532,
+            615,
+            68,
+            42
+          ],
+          [
+            1546,
+            655,
+            54,
+            42
           ]
         ],
         "ellipse": []
@@ -624,22 +805,23 @@
       "picture": "res://assets/environments/library/restricted.webp",
       "mask": "res://data/walkmasks/library_restricted.png",
       "size": [
-        1447,
-        1087
+        1600,
+        900
       ],
+      "person_height": 147,
       "spawns": {
         "from_right_wing": [
-          725,
-          920
+          800,
+          785
         ]
       },
       "exits": [
         {
           "rect": [
-            556,
-            1000,
-            339,
-            87
+            630,
+            858,
+            338,
+            42
           ],
           "scene": "res://scenes/LibraryRightWing.tscn",
           "spawn": "from_restricted"
@@ -648,42 +830,96 @@
       "mask_shapes": {
         "walk": [
           [
-            75,
-            420,
-            1265,
-            414
+            130,
+            300,
+            1425,
+            260
           ],
           [
-            556,
-            834,
-            339,
-            253
+            45,
+            550,
+            1515,
+            190
+          ],
+          [
+            22,
+            640,
+            1556,
+            106
+          ],
+          [
+            632,
+            700,
+            336,
+            200
           ]
         ],
         "solid": [
           [
-            545,
-            470,
-            355,
-            120
+            45,
+            290,
+            225,
+            196
           ],
           [
-            160,
-            460,
-            140,
-            125
+            45,
+            480,
+            115,
+            70
           ],
           [
-            170,
-            660,
-            95,
-            85
+            235,
+            295,
+            105,
+            128
           ],
           [
-            1160,
-            470,
-            130,
-            275
+            572,
+            290,
+            457,
+            196
+          ],
+          [
+            1376,
+            290,
+            180,
+            162
+          ],
+          [
+            1406,
+            448,
+            150,
+            54
+          ],
+          [
+            1430,
+            498,
+            126,
+            68
+          ],
+          [
+            408,
+            714,
+            222,
+            40
+          ],
+          [
+            970,
+            714,
+            222,
+            40
+          ],
+          [
+            0,
+            736,
+            62,
+            20
+          ],
+          [
+            1532,
+            736,
+            60,
+            20
           ]
         ],
         "ellipse": []
@@ -694,36 +930,37 @@
       "picture": "res://assets/environments/library/balcony.webp",
       "mask": "res://data/walkmasks/library_balcony.png",
       "size": [
-        1774,
-        887
+        1600,
+        900
       ],
+      "person_height": 147,
       "spawns": {
         "from_main_left": [
-          230,
-          640
+          112,
+          475
         ],
         "from_main_right": [
-          1545,
-          640
+          1488,
+          475
         ]
       },
       "exits": [
         {
           "rect": [
-            180,
-            715,
-            100,
-            61
+            22,
+            735,
+            142,
+            45
           ],
           "scene": "res://scenes/LibraryMainHall.tscn",
           "spawn": "from_balcony_left"
         },
         {
           "rect": [
-            1490,
-            715,
-            105,
-            61
+            1436,
+            735,
+            142,
+            45
           ],
           "scene": "res://scenes/LibraryMainHall.tscn",
           "spawn": "from_balcony_right"
@@ -732,50 +969,624 @@
       "mask_shapes": {
         "walk": [
           [
+            15,
+            312,
+            1570,
+            146
+          ],
+          [
             60,
-            465,
-            1655,
-            141
+            450,
+            1480,
+            62
           ],
           [
-            180,
-            606,
-            102,
-            170
+            250,
+            505,
+            1100,
+            13
           ],
           [
-            1484,
-            606,
+            58,
+            480,
             116,
-            170
+            80
+          ],
+          [
+            1426,
+            480,
+            116,
+            80
+          ],
+          [
+            44,
+            555,
+            116,
+            215
+          ],
+          [
+            1440,
+            555,
+            116,
+            215
           ]
         ],
         "solid": [
           [
-            70,
-            410,
-            130,
-            150
+            15,
+            308,
+            76,
+            46
           ],
           [
-            1580,
-            410,
-            120,
-            150
+            1509,
+            308,
+            76,
+            46
+          ],
+          [
+            352,
+            308,
+            80,
+            6
+          ],
+          [
+            1174,
+            308,
+            80,
+            6
           ]
         ],
         "ellipse": []
+      }
+    },
+    "library_lounge": {
+      "name": "Reading Lounge",
+      "picture": "res://assets/environments/library/lounge.webp",
+      "mask": "res://data/walkmasks/library_lounge.png",
+      "size": [
+        1600,
+        900
+      ],
+      "person_height": 147,
+      "spawns": {
+        "from_main": [
+          1470,
+          580
+        ],
+        "from_reception": [
+          815,
+          770
+        ],
+        "from_study": [
+          1215,
+          372
+        ]
       },
-      "furniture": [
+      "exits": [
         {
-          "image": "res://assets/environments/library/furniture/balcony_railing.png",
+          "rect": [
+            1538,
+            522,
+            55,
+            112
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_lounge"
+        },
+        {
+          "rect": [
+            700,
+            850,
+            229,
+            50
+          ],
+          "scene": "res://scenes/LibraryReception.tscn",
+          "spawn": "from_lounge"
+        },
+        {
+          "rect": [
+            1145, 296, 140, 44
+          ],
+          "scene": "res://scenes/LibraryStudy.tscn",
+          "spawn": "from_lounge"
+        }
+      ],
+      "notes": [
+        {
+          "id": "lounge_fire",
+          "pos": [
+            650,
+            388
+          ],
+          "label": "Look",
+          "lines": [
+            "The fire has been lit for a while. Someone looks after it."
+          ]
+        },
+        {
+          "id": "lounge_window",
+          "pos": [
+            176,
+            455
+          ],
+          "label": "Look",
+          "lines": [
+            "A window seat, with the cushions pushed into the warm corner."
+          ]
+        },
+        {
+          "id": "lounge_shelf",
           "pos": [
             240,
-            585
+            632
           ],
-          "base": 829
+          "label": "Look",
+          "lines": [
+            "Books people have brought back but not put away yet. Mostly gardening."
+          ]
         }
-      ]
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            205,
+            320,
+            1310,
+            498
+          ],
+          [
+            52,
+            548,
+            1470,
+            270
+          ],
+          [
+            1144,
+            300,
+            142,
+            30
+          ],
+          [
+            1500,
+            514,
+            85,
+            125
+          ],
+          [
+            700,
+            815,
+            229,
+            85
+          ],
+          [1515, 640, 42, 158]
+        ],
+        "solid": [
+          [
+            0,
+            318,
+            215,
+            57
+          ],
+          [
+            0,
+            373,
+            198,
+            37
+          ],
+          [
+            0,
+            408,
+            176,
+            37
+          ],
+          [
+            0,
+            443,
+            154,
+            37
+          ],
+          [
+            0,
+            478,
+            130,
+            37
+          ],
+          [
+            0,
+            513,
+            104,
+            38
+          ],
+          [
+            215,
+            318,
+            92,
+            18
+          ],
+          [
+            500,
+            318,
+            308,
+            49
+          ],
+          [
+            1034,
+            318,
+            82,
+            18
+          ],
+          [
+            392,
+            408,
+            501,
+            92
+          ],
+          [
+            455,
+            498,
+            350,
+            32
+          ],
+          [
+            35,
+            650,
+            380,
+            170
+          ],
+          [
+            611,
+            790,
+            89,
+            30
+          ],
+          [
+            929,
+            790,
+            82,
+            30
+          ],
+          [
+            1521,
+            798,
+            80,
+            25
+          ]
+        ],
+        "ellipse": []
+      }
+    },
+    "library_study": {
+      "name": "Study",
+      "picture": "res://assets/environments/library/study.webp",
+      "mask": "res://data/walkmasks/library_study.png",
+      "size": [
+        1600,
+        900
+      ],
+      "person_height": 147,
+      "spawns": {
+        "from_lounge": [
+          796,
+          765
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            700,
+            845,
+            192,
+            55
+          ],
+          "scene": "res://scenes/LibraryLounge.tscn",
+          "spawn": "from_study"
+        }
+      ],
+      "notes": [
+        {
+          "id": "study_map",
+          "pos": [
+            272,
+            520
+          ],
+          "label": "Look",
+          "lines": [
+            "A hand-drawn map of the valley: the river, the hills, and very few names."
+          ]
+        },
+        {
+          "id": "study_desk",
+          "pos": [
+            796,
+            662
+          ],
+          "label": "Look",
+          "lines": [
+            "A book left open at two drawings of plants, as if someone had been comparing them."
+          ]
+        },
+        {
+          "id": "study_case",
+          "pos": [
+            1362,
+            560
+          ],
+          "label": "Look",
+          "lines": [
+            "Two old keys and a brass compass behind glass. The needle still turns."
+          ]
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            205,
+            284,
+            1160,
+            530
+          ],
+          [
+            35,
+            745,
+            1535,
+            68
+          ],
+          [
+            1340,
+            560,
+            70,
+            190
+          ],
+          [
+            700,
+            805,
+            192,
+            95
+          ]
+        ],
+        "solid": [
+          [
+            0,
+            284,
+            258,
+            222
+          ],
+          [
+            0,
+            500,
+            238,
+            112
+          ],
+          [
+            0,
+            608,
+            217,
+            145
+          ],
+          [
+            230,
+            284,
+            78,
+            40
+          ],
+          [
+            1285,
+            284,
+            300,
+            40
+          ],
+          [
+            1356,
+            310,
+            230,
+            182
+          ],
+          [
+            1376,
+            490,
+            210,
+            102
+          ],
+          [
+            1396,
+            590,
+            190,
+            157
+          ],
+          [
+            575,
+            414,
+            440,
+            226
+          ],
+          [
+            737,
+            385,
+            110,
+            32
+          ],
+          [
+            606,
+            782,
+            94,
+            38
+          ],
+          [
+            892,
+            782,
+            94,
+            38
+          ],
+          [
+            0,
+            788,
+            98,
+            30
+          ],
+          [
+            1497,
+            788,
+            100,
+            30
+          ]
+        ],
+        "ellipse": []
+      }
+    },
+    "library_archive": {
+      "name": "Archive",
+      "picture": "res://assets/environments/library/archive.webp",
+      "mask": "res://data/walkmasks/library_archive.png",
+      "size": [
+        1600,
+        900
+      ],
+      "person_height": 147,
+      "spawns": {
+        "from_main": [
+          803,
+          765
+        ]
+      },
+      "exits": [
+        {
+          "rect": [
+            684,
+            848,
+            236,
+            52
+          ],
+          "scene": "res://scenes/LibraryMainHall.tscn",
+          "spawn": "from_archive"
+        }
+      ],
+      "notes": [
+        {
+          "id": "archive_ledger",
+          "pos": [
+            800,
+            690
+          ],
+          "label": "Look",
+          "lines": [
+            "The town ledger: harvests, weddings and weather, page after page, in many different hands."
+          ]
+        },
+        {
+          "id": "archive_drawers",
+          "pos": [
+            800,
+            312
+          ],
+          "label": "Look",
+          "lines": [
+            "Small drawers, one for every family in Evervale. The cards are worn soft at the corners."
+          ]
+        },
+        {
+          "id": "archive_crates",
+          "pos": [
+            1412,
+            372
+          ],
+          "label": "Look",
+          "lines": [
+            "Crates of papers nobody has sorted yet. The labels only give the years."
+          ]
+        }
+      ],
+      "mask_shapes": {
+        "walk": [
+          [
+            72,
+            292,
+            1480,
+            528
+          ],
+          [
+            50,
+            450,
+            1503,
+            370
+          ],
+          [
+            30,
+            700,
+            1546,
+            115
+          ],
+          [
+            684,
+            810,
+            236,
+            90
+          ]
+        ],
+        "solid": [
+          [
+            72,
+            285,
+            108,
+            40
+          ],
+          [
+            1258,
+            285,
+            82,
+            44
+          ],
+          [
+            1430,
+            285,
+            125,
+            82
+          ],
+          [
+            170,
+            392,
+            173,
+            338
+          ],
+          [
+            1254,
+            392,
+            176,
+            338
+          ],
+          [
+            560,
+            450,
+            478,
+            220
+          ],
+          [
+            582,
+            785,
+            102,
+            38
+          ],
+          [
+            920,
+            785,
+            102,
+            38
+          ],
+          [
+            0,
+            786,
+            52,
+            30
+          ],
+          [
+            1548,
+            786,
+            52,
+            30
+          ]
+        ],
+        "ellipse": []
+      }
     }
   }
 }

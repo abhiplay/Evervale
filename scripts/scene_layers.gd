@@ -54,12 +54,15 @@ static func apply(host: Node2D, picture := "") -> void:
 
 static func _add_layer(host: Node2D, texture: Texture2D, layer: Dictionary, outline: PackedVector2Array) -> void:
 	var box := cut_box(outline)
-	var wide := int(layer.get("slices", box.size.x))
+	var line := points(layer.get("sort", []))
+	var wide := int(layer.get("slices", box.size.x if line.is_empty() else 10.0))
 	for x in range(0, box.size.x, wide):
 		var strip := Rect2(x, 0, mini(wide, box.size.x - x), box.size.y)
 		var base := float(layer.base)
 		if layer.has("slices"):
 			base = foot(outline, box.position.x + x, strip.size.x)
+		if not line.is_empty():
+			base = height_on(line, box.position.x + x + strip.size.x / 2.0)
 		var piece := Sprite2D.new()
 		piece.name = "Layer_%s_%d" % [layer.name, x]
 		piece.texture = texture
@@ -80,6 +83,14 @@ static func foot(outline: PackedVector2Array, left: float, wide: float) -> float
 		for p in part:
 			low = maxf(low, p.y)
 	return low
+
+
+## The height of a back edge (points from left to right) at an upright. Two points with the same x are a step.
+static func height_on(line: PackedVector2Array, x: float) -> float:
+	for i in line.size() - 1:
+		if x >= line[i].x and x < line[i + 1].x:
+			return lerpf(line[i].y, line[i + 1].y, (x - line[i].x) / (line[i + 1].x - line[i].x))
+	return line[0].y if x < line[0].x else line[-1].y
 
 
 ## The part of the picture a cut-out holds: the box of its outline, a pixel wider on every side.
