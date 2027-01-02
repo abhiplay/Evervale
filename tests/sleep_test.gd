@@ -2,7 +2,7 @@ extends SceneTree
 ## Sleep and the morning request (EV-MQ-002): no bed until the house is settled (CS-003); the bed is reachable from the stairs
 ## in the furnished room; sleeping adds a day, saves and re-reads the missions; Amelia's garden request is made once, only
 ## while A Garden of Our Own is on and the plot is watered; a second sleep gives the plain line; the objective moves from
-## "Get some rest" to "Ask Henry about the old shed". Run: Godot --headless --path . -s res://tests/sleep_test.gd
+## "Get some rest" to "Ask around in town". Run: Godot --headless --path . -s res://tests/sleep_test.gd
 
 const ROOM := "res://scenes/BedroomUpstairs.tscn"
 const MASK := "res://data/walkmasks/bedroom_upstairs_furnished.png"
@@ -62,12 +62,12 @@ func _initialize() -> void:
 	check(room.fade.modulate.a < 0.01, "the screen has faded back in")
 	var said := str(spoken[0].lines)
 	check(spoken[0].speaker == "Amelia" and said.contains("wildflower") and said.contains("watering can"), "she asks for wildflowers and the watering can")
-	check(said.contains("Henry") and said.contains("shed"), "she mentions Henry and the old shed")
+	check(said.contains("someone in town") and not said.contains("Henry"), "she thinks someone in town may know, and names nobody")
 	await _finish(room)
 	check(not room.scripted, "input is free again")
 	await _until(func(): return _overlays(room).is_empty(), 400)
 	check(_overlays(room).is_empty(), "the overlays are freed after the morning glow")
-	check(mt.current_step().get("title", "") == "Ask Henry about the old shed", "the objective moved to 'Ask Henry about the old shed'")
+	check(mt.current_step().get("title", "") == "Ask around in town", "the objective moved to 'Ask around in town'")
 
 	print("Second night: a plain morning, no repeat")
 	spoken.clear()
@@ -78,7 +78,7 @@ func _initialize() -> void:
 	await _finish(room)
 	check(save.state.day == day_two + 1, "sleeping again only adds a day")
 	check(spoken.size() == 1 and not str(spoken[0].lines).contains("wildflower"), "the request is not repeated")
-	check(mt.current_step().get("title", "") == "Ask Henry about the old shed", "the quest state is unchanged")
+	check(mt.current_step().get("title", "") == "Ask around in town", "the quest state is unchanged")
 	_close(room)
 
 	print("Sleeping before the plot is watered")
@@ -133,6 +133,7 @@ func _state(settled: bool) -> void:
 	save.state = save.new_game_state()
 	save.state.world_state["opening_stage"] = "done"
 	save.state.world_state["house_task"] = "done"
+	save.state.world_state["garden_asked"] = true
 	save.state.completed_missions = ["M01", "M02", "M03"]
 	if settled:
 		save.state.cutscenes_viewed.append("CS-003")

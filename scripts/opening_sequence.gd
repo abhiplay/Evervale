@@ -22,12 +22,12 @@ func front_yard(host: Node2D) -> void:
 	SceneWalkers.face_each_other(host, host.player, evelyn)
 	SceneWalkers.face_point(host, oliver, evelyn.position)
 	await host.scene_dialogue.say("Evelyn", [
-		{"text": "Welcome to Evervale! You must be Amelia and Oliver.", "emotion": "smile"},
+		{"text": "Welcome to Evervale! You must be Amelia and Oliver.", "emotion": "smile", "voice": "evelyn_welcome"},
 		{"text": "This is your house now.", "emotion": "smile"},
 	])
-	await host.scene_dialogue.say("Amelia", [{"text": "Thank you, Evelyn. It's lovely to meet you.", "emotion": "smile"}])
-	await host.scene_dialogue.say("Oliver", [{"text": "We can't wait to see inside.", "emotion": "happy"}])
-	await host.scene_dialogue.say("Evelyn", [{"text": "Then come in. I'll show you around.", "emotion": "smile"}])
+	await host.scene_dialogue.say("Amelia", [{"text": "Thank you, Evelyn. It's lovely to meet you.", "emotion": "smile", "voice": "amelia_thank_you"}])
+	await host.scene_dialogue.say("Oliver", [{"text": "We can't wait to see inside.", "emotion": "happy", "voice": "oliver_see_inside"}])
+	await host.scene_dialogue.say("Evelyn", [{"text": "Then come in. I'll show you around.", "emotion": "smile", "voice": "evelyn_come_in"}])
 	# Evelyn leads the way to her spot by the door first, then Amelia and Oliver walk up to the door beside her.
 	var door: Vector2 = host.ENTER_POSITION
 	await _walk_together(host, [[evelyn, door + Vector2(-30, 0)]], 1.2)
@@ -55,8 +55,8 @@ func inside(host: Node2D) -> void:
 		{"text": "This is even better inside. Look at the light through those windows.", "emotion": "happy"},
 		{"text": "There's plenty of room to draw, and the kitchen is lovely.", "emotion": "smile"},
 	])
-	await host.scene_dialogue.say("Amelia", [{"text": "Oh, there's a radio on the table. Evelyn, whose is that?", "emotion": "surprised"}])
-	await host.scene_dialogue.say("Evelyn", [{"text": "I honestly don't know whose it is. It's been here all along.", "emotion": "neutral"}])
+	await host.scene_dialogue.say("Amelia", [{"text": "Oh, there's a radio on the table. Evelyn, whose is that?", "emotion": "surprised", "voice": "amelia_radio"}])
+	await host.scene_dialogue.say("Evelyn", [{"text": "I honestly don't know whose it is. It's been here all along.", "emotion": "neutral", "voice": "evelyn_radio"}])
 	# Evelyn tells them to explore, then leaves through the front door. Oliver's look around the house starts.
 	await host.scene_dialogue.say("Evelyn", [
 		{"text": "Explore the area while you're here. Take your time.", "emotion": "smile"},
@@ -65,7 +65,13 @@ func inside(host: Node2D) -> void:
 	# Evelyn walks round Oliver, who stands in the middle of the room, and out through the door. Amelia stays, to look round by herself.
 	await _walk_together(host, [[evelyn, Vector2(670, 880)]], 1.2)
 	await _walk_together(host, [[evelyn, Vector2(725, 935)]], 1.2)
+	# The door creaks open, she steps out, and it falls shut behind her.
+	SceneSounds.play("door_open", 0.9)
+	await get_tree().create_timer(0.9).timeout
 	evelyn.queue_free()
+	await get_tree().create_timer(0.3).timeout
+	SceneSounds.play("door_close", 0.9)
+	await get_tree().create_timer(1.0).timeout
 	SceneWalkers.face_each_other(host, host.player, oliver)
 	await host.scene_dialogue.say("Amelia", [{"text": "I'm going to look round by myself. Call me if you find something!", "emotion": "happy"}])
 	SaveSystem.state.world_state["house_task"] = "active"

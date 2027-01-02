@@ -51,6 +51,14 @@ func _ready() -> void:
 		SceneLayers.apply(self)
 
 
+## Talking to Amelia at the stove on the first evening is supper.
+func _do_action(action: String) -> void:
+	if action == "supper":
+		get_node("FirstEvening").supper()
+	elif action == "shed_tell":
+		get_node("ShedStranger").tell()
+
+
 ## True once the house should be shown settled: the "Our New Home" talk (CS-003) has been played.
 static func is_settled_now() -> bool:
 	return SaveSystem.state.cutscenes_viewed.has(HomePets.CUTSCENE)

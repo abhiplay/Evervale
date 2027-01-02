@@ -102,6 +102,23 @@ func _initialize() -> void:
 	events.notification_requested.emit("Hello there")
 	check(hud.notifications._label.text == "Hello there" and hud.notifications.visible, "a notice shows its words")
 
+	events.notification_requested.emit("The old track beyond is choked by something large. It will take a tool, or a reason, to get through.")
+	hud._corners.visible = true
+	for i in 3:
+		await process_frame
+	var frame: Vector2 = hud.notifications.size
+	check(hud.notifications._label.get_line_count() == 2 and hud.notifications._label.size.x <= frame.x - 80.0 and hud.notifications._label.get_minimum_size().y <= frame.y - 16.0, "a long notice fits inside its frame, on two lines (%s)" % frame)
+
+	events.dialogue_changed.emit(true)
+	check(not hud.notifications.visible, "a notice makes room for a talk")
+	events.notification_requested.emit("Journal: Strange footprints")
+	await create_timer(0.7).timeout
+	check(not hud.notifications.visible, "nothing shows over the dialogue box")
+	events.dialogue_changed.emit(false)
+	await create_timer(0.7).timeout
+	check(hud.notifications.visible and hud.notifications._label.text.begins_with("The old track") and hud.notifications._waiting.size() == 1 and hud.notifications._waiting[0] == "Journal: Strange footprints", "after the talk they come, one after the other")
+	hud.notifications._waiting.clear()
+
 	print("Navigation and quick slots")
 	var journal: IconButton = hud.navigation.buttons["journal"]
 	check(journal._label.text == "Journal", "a navigation button is labelled")

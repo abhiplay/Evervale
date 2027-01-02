@@ -66,7 +66,7 @@ func _initialize() -> void:
 	town.click_walker.go_to(target.pos, target.interact)
 	await _until(func(): return town.scene_dialogue.is_open, MAX_FRAMES)
 	check(town.scene_dialogue.is_open, "she walks over and talks to him")
-	check(save.state.completed_missions.has("M02"), "and meeting him completes First Steps")
+	check(save.state.world_state.get("talked_to", []).has("henry_collins"), "and he is one of the neighbours met")
 	_close(town)
 
 	print("Town map: click a place to walk to it")

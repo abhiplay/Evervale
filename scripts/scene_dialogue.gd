@@ -1,7 +1,7 @@
 class_name SceneDialogue
 extends Control
 ## Every line in the game: what people say, Amelia's own remarks, and what things say when used. Lines are strings or
-## {"text", "emotion"}. E, Enter, a click or a tap moves on. say() returns once the last line has been dismissed, so a
+## {"text", "emotion", "voice", "tense", "speaker"}; tense is a sound of the story that comes with the line (Music.tense()); a speaker takes over that line from the one named in say(), and a voice is the name of a recording (see VOICES) that speaks the line. E, Enter, a click or a tap moves on. say() returns once the last line has been dismissed, so a
 ## scene script can wait.
 ##
 ## Two looks. Talking with someone, a pet's moment and the story's own moments play full screen. A remark of Oliver's own, or what
@@ -24,15 +24,17 @@ const PORTRAITS := {
 	"Henry": "res://assets/portraits/henry/",
 	"Elder Ashby": "res://assets/portraits/elder_ashby/",
 	"Rose": "res://assets/portraits/rose/",
-	"Townsman": "res://assets/portraits/townsman/",
-	"Townswoman": "res://assets/portraits/townswoman/",
+	"Barnaby": "res://assets/portraits/townsman/",
+	"Hattie": "res://assets/portraits/townswoman/",
 	"Walter": "res://assets/portraits/walter/",
 	"George": "res://assets/portraits/george/",
 	"Samuel": "res://assets/portraits/samuel/",
 	"Nora": "res://assets/portraits/nora/",
 	"Daniel": "res://assets/portraits/daniel/",
 	"Eleanor": "res://assets/portraits/eleanor/",
+	"Silas": "res://assets/portraits/silas/",
 	"The hooded woman": "res://assets/portraits/hooded_woman/",
+	"Amelia?": "res://assets/portraits/forest_spirit/", # what calls with her voice in the old garden (finale.gd)
 }
 ## Which side of the screen each speaker stands on. Anyone not listed stands on the left.
 const STAGE_SIDES := {"Amelia": "right"}
@@ -50,7 +52,9 @@ const NAME_COLOURS := {
 	"Nora": Color("#f2b84b"),
 	"Daniel": Color("#6fc7bd"),
 	"Eleanor": Color("#c9a6e8"),
+	"Silas": Color("#d98f7a"),
 	"The hooded woman": Color("#b9cf8a"),
+	"Amelia?": Color("#a79bc4"),
 }
 const NAME_COLOUR := Color("#ffd27a")
 const FONTS := ["Trebuchet MS", "Segoe UI", "Helvetica Neue", "Arial"]
@@ -69,6 +73,13 @@ const STAGE_GRACE := 0.2
 ## When a line appears, the talking expression shows for this long, then the line's own expression.
 const TALK_SECONDS := 1.2
 const TALK_FRAME := "talk_02"
+## Recorded lines, <voice>.mp3, and how the mouth goes with each, <voice>.json (made by tools/make_lip_track.mjs).
+const VOICES := "res://assets/audio/voices/"
+const LIPS := "res://data/voices/"
+## The talking faces, from closed lips to wide open, each with how open (0 to 1) the recording has to be for it.
+const MOUTHS := [["talk_04", 0.72], ["talk_03", 0.42], ["talk_02", 0.14], ["talk_01", 0.0]]
+## A mouth stays at least this long, so it does not flicker.
+const MOUTH_SECONDS := 0.07
 ## Whose words are a remark when nobody else is in the talk: Oliver's own (the player), and what things say.
 const REMARKS := ["", "Oliver", "Guest", "Browser", "Customer", "Reader"]
 const CAPTION_WIDTH := 640.0
@@ -85,6 +96,9 @@ var _portrait_folder := ""
 var _emotion := "neutral"
 var _talk_left := 0.0
 var _speaker := ""
+var _voice: AudioStreamPlayer
+var _lips: Dictionary = {}
+var _mouth_left := 0.0
 var _textures := {}
 ## The full-screen stage behind the words, first in this box's UI layer.
 var stage: DialogueStage
@@ -130,6 +144,11 @@ func _ready() -> void:
 	_skip_button = _pill("Skip", Color("#1b8ad1"), MoreArrow.Glyph.SKIP, _skip_talk)
 	_layout()
 	visible = false
+	_voice = AudioStreamPlayer.new()
+	_voice.name = "Voice"
+	_voice.bus = &"Sound"
+	_voice.finished.connect(_refresh_portrait)
+	add_child(_voice)
 	stage = DialogueStage.new()
 	stage.name = "DialogueStage"
 	_attach_stage.call_deferred()
@@ -283,12 +302,12 @@ func say(speaker: String, lines: Array) -> void:
 		_attach_stage()
 	small = not _is_big(speaker)
 	_big_next = false
-	_portrait_folder = PORTRAITS.get(speaker, "") if not small else ""
-	_speaker = speaker
-	var on_side: String = STAGE_SIDES.get(speaker, "left") if _portrait_folder != "" else "none"
-	_layout(on_side)
 	for line in lines:
-		_queue_pages(_as_entry(line))
+		var entry := _as_entry(line)
+		if not line is Dictionary or not line.has("speaker"):
+			entry["speaker"] = speaker
+		_turn_to(entry.speaker) # the pages are measured for the side the words stand on
+		_queue_pages(entry)
 	is_open = true
 	visible = true
 	_ui_hidden = false
@@ -297,11 +316,18 @@ func say(speaker: String, lines: Array) -> void:
 		stage.open(_host())
 		_set_stage_flag(true)
 	talk_changed.emit(true)
-	_speaker_label.text = speaker
-	_speaker_label.add_theme_color_override("font_color", NAME_COLOURS.get(speaker, NAME_COLOUR))
 	_show(_queue.pop_front())
 	_set_words_visible(true)
 	await closed
+
+
+## Gives the word to a speaker: their name, face and side of the screen.
+func _turn_to(speaker: String) -> void:
+	_speaker = speaker
+	_portrait_folder = PORTRAITS.get(speaker, "") if not small else ""
+	_layout(STAGE_SIDES.get(speaker, "left") if _portrait_folder != "" else "none")
+	_speaker_label.text = speaker
+	_speaker_label.add_theme_color_override("font_color", NAME_COLOURS.get(speaker, NAME_COLOUR))
 
 
 ## The scene this box belongs to (the one with the player in it), or null.
@@ -361,6 +387,7 @@ func advance() -> void:
 		board = null
 		_menu_sound("close")
 	if _queue.is_empty():
+		_voice.stop()
 		is_open = false
 		visible = false
 		_talk_left = 0.0
@@ -379,11 +406,20 @@ func _process(delta: float) -> void:
 			_skip_left = SKIP_SECONDS
 			advance()
 	_follow_stage(delta)
+	if _voice.playing:
+		_move_mouth(delta)
+		return
 	if _talk_left <= 0.0 or not stage.figure.visible:
 		return
 	_talk_left -= delta
 	if _talk_left <= 0.0:
 		_refresh_portrait()
+
+
+## Takes the stage down now, for a scripted scene that goes on without words (supper).
+func end_conversation() -> void:
+	if not is_open and stage != null and stage.visible and not stage.closing:
+		_close_stage()
 
 
 ## Takes the stage down once a conversation is over: no line open, and the scene no longer scripted, for a moment.
@@ -416,18 +452,18 @@ func _exit_tree() -> void:
 
 func _as_entry(line) -> Dictionary:
 	if line is Dictionary:
-		return {"text": str(line.get("text", "")), "emotion": str(line.get("emotion", "neutral"))}
-	return {"text": str(line), "emotion": "neutral"}
+		return {"text": str(line.get("text", "")), "emotion": str(line.get("emotion", "neutral")), "voice": str(line.get("voice", "")), "tense": str(line.get("tense", "")), "speaker": str(line.get("speaker", ""))}
+	return {"text": str(line), "emotion": "neutral", "voice": "", "tense": "", "speaker": ""}
 
 
-## Queues a line as one or more pages, so a long line is read over several taps.
+## Queues a line as one or more pages, so a long line is read over several taps. Its voice begins with the first page.
 func _queue_pages(entry: Dictionary) -> void:
 	var pages := pages_for(entry.text)
 	if pages.is_empty():
 		_queue.append(entry)
 		return
-	for page in pages:
-		_queue.append({"text": page, "emotion": entry.emotion})
+	for i in pages.size():
+		_queue.append({"text": pages[i], "emotion": entry.emotion, "voice": entry.voice if i == 0 else "", "tense": entry.get("tense", "") if i == 0 else "", "goes_on": i > 0, "speaker": entry.speaker})
 
 
 ## The pages a line is shown on. Whole sentences are packed into each page while they fit in MAX_LINES lines.
@@ -494,8 +530,16 @@ func _sentences(text: String) -> Array:
 
 
 func _show(entry: Dictionary) -> void:
+	if entry.speaker != _speaker:
+		_turn_to(entry.speaker)
 	_text_label.text = entry.text
 	_emotion = entry.emotion
+	if not entry.get("goes_on", false):
+		_speak(entry.voice)
+	if entry.get("tense", "") != "" and not _skipping:
+		var music := get_node_or_null("/root/Music")  # Looked up at run time, as HudEvents is.
+		if music:
+			music.tense(entry.tense)
 	if small:
 		_talk_left = 0.0
 		_place_caption()
@@ -503,6 +547,37 @@ func _show(entry: Dictionary) -> void:
 	var has_art := _portrait_folder != ""
 	_talk_left = TALK_SECONDS if has_art else 0.0
 	stage.show_speaker(_texture(TALK_FRAME) if has_art else null, STAGE_SIDES.get(_speaker, "left"))
+
+
+## Plays the recording of a line. Nothing is heard for a line without one, or while Skip runs through the talk.
+func _speak(voice: String) -> void:
+	_voice.stop()
+	_lips = {}
+	if voice == "" or _skipping:
+		return
+	var path := VOICES + voice + ".mp3"
+	if not ResourceLoader.exists(path):
+		push_error("[SceneDialogue] There is no recording '%s'." % path)
+		return
+	if FileAccess.file_exists(LIPS + voice + ".json"):
+		_lips = JSON.parse_string(FileAccess.get_file_as_string(LIPS + voice + ".json"))
+	_mouth_left = 0.0
+	_voice.stream = load(path)
+	_voice.play()
+
+
+## The speaker's mouth follows the recording that is playing.
+func _move_mouth(delta: float) -> void:
+	_talk_left = 0.0
+	_mouth_left -= delta
+	if _mouth_left > 0.0 or _lips.is_empty() or not stage.figure.visible:
+		return
+	_mouth_left = MOUTH_SECONDS
+	var at := clampi(roundi(_voice.get_playback_position() * float(_lips.rate)), 0, _lips.open.size() - 1)
+	for mouth in MOUTHS:
+		if float(_lips.open[at]) >= mouth[1]:
+			stage.set_speaker_texture(_texture(mouth[0]))
+			return
 
 
 func _refresh_portrait() -> void:

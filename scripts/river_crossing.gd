@@ -58,7 +58,7 @@ const BEATS := {
 	"need_rope": [["Oliver", "The stone is heavy enough. Now a rope to run through the old rings. A well might still have one."]],
 	"mend_rod": [["Oliver", "The planks drifted against the reeds. I hook them back, one at a time."]],
 	"mend_rope": [["Oliver", "Rope through the old rings, the stone to weigh it: it will hold."]],
-	"voice": [["A familiar voice", "Oliver... over here."],
+	"voice": [["A familiar voice", {"text": "Oliver... over here.", "tense": "dread"}],
 		["Amelia", "Did you hear that? Someone on the far bank."],
 		["Oliver", "There's no one there. Just the river."]],
 	"stones_early": [["Oliver", "Three stones, each cut with a mark. The bridge first. Silas asked Arthur to meet him there."]],

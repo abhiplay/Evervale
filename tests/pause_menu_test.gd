@@ -295,6 +295,7 @@ func _initialize() -> void:
 	menu.close()
 	var scene_calls: Array = []
 	menu.scene_action = func(path: String): scene_calls.append(path)
+	menu.load_action = menu.scene_action
 	var outdoor := _scene_with("town_square", "res://scenes/TownSquare.tscn", true)
 	current_scene = outdoor
 	menu.open()
@@ -501,6 +502,9 @@ func _seed_mid_game(save) -> void:
 	w["talked_to"] = ["coco", "charlie", "henry_collins", "rose_west"]
 	w["visited_scenes"] = ["cafe", "home_floor1"]
 	w["cafe_welcome_done"] = true
+	w["boxes_moved"] = true
+	w["first_night_done"] = true
+	w["garden_asked"] = true
 	save.state.cutscenes_viewed = ["CS-003"]
 	for key in ["garden_plot_watered", "garden_quest_given", "henry_shed_told", "garden_flowers_done", "garden_decorated",
 			"shed_can_returned", "shed_journal_read", "shed_photo_seen", "shed_flower_seen", "elder_spoken", "memory_rose_heard",
@@ -562,13 +566,13 @@ func _mid_game(menu, save, events, hud, stand_in) -> void:
 	menu.nav["journal"].pressed.emit()
 	var story := "\n".join(PackedStringArray(_texts(menu._right)))
 	check(story.contains(str(root.get_node("/root/GameData").missions["EV-MQ-003"].journal_update)), "Story tells the completed missions in the journal's words")
-	check(story.contains("Henry was the first of the neighbours") and not story.contains("learn movement"), "and the first missions in the player's words, not the designers' notes")
+	check(story.contains("everyone had a story to tell") and not story.contains("learn movement"), "and the first missions in the player's words, not the designers' notes")
 	check(menu._right.find_child("story_active", true, false) != null, "and the one under way")
 	menu.subs["missions"].pressed.emit()
 	var active: Node = menu._right.find_child("active_list", true, false)
 	var active_words := "\n".join(PackedStringArray(_texts(active))) if active else ""
 	check(str(menu._right.find_child("mission_title", true, false).text) == "A Name from the Past", "Missions names the mission under way")
-	check(active_words.contains("Speak to the elder") and active_words.contains("Look at the village noticeboard"), "the steps already done are listed, ticked")
+	check(active_words.contains("Ask the elder about the Hales") and active_words.contains("Look at the village noticeboard"), "the steps already done are listed, ticked")
 	check(_texts(menu._right.find_child("current_step", true, false)).has("Learn what the village remembers   (1/2)"), "the step on now is gold, with its count")
 	check(not active_words.contains("Learn where Arthur's cabin was"), "a step not reached is not named")
 	menu.select_missions("completed")

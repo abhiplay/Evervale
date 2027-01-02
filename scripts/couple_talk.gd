@@ -1,7 +1,7 @@
 class_name CoupleTalk
 extends RefCounted
 ## A talk between the player (Oliver) and his companion (Amelia) in the house. The companion comes from where
-## she is looking round the house (amelia_explores.gd), or in from the front door, and stands beside the player. Then the steps of the talk's data file play in order: a say step is a line of dialogue, and
+## she is looking round the house (amelia_explores.gd) or busy (amelia_at_home.gd), or in from the front door, and stands beside the player. Then the steps of the talk's data file play in order: a say step is a line of dialogue, and
 ## a show step opens an item in the viewer, where the talk waits until it is closed. HomePets plays data/our_new_home.json
 ## (CS-003) with it. The done flag and the cutscene id are saved at the end, so a talk plays once. (It was called BoxTalk
 ## while it also played the retired hidden-box talk.)
@@ -24,13 +24,20 @@ func play(host: Node2D, data_path: String, done_flag: String, cutscene_id: Strin
 	var enters: Array = data.oliver_enters_at
 	var exploring := host.get_node_or_null("AmeliaExplores")
 	var in_house: bool = exploring != null and exploring.figure.visible
-	companion.position = exploring.figure.position if in_house else Vector2(enters[0], enters[1])
+	var at_home := host.get_node_or_null("AmeliaAtHome")
+	var stood: Vector2 = exploring.figure.position if in_house else (at_home.come() if at_home != null else Vector2.INF)
+	var walks: bool = stood != Vector2.INF # she is here already
+	if walks and not in_house:
+		await host.get_tree().physics_frame # the ground she stood on is free again
+		await host.get_tree().physics_frame
+		host.click_walker.invalidate()
+	companion.position = stood if walks else Vector2(enters[0], enters[1])
 	var beside := _spot_beside(host, data.oliver_beside_amelia)
 	var way: Array[Vector2] = []
-	if in_house:
+	if walks:
 		way = host.click_walker.route(companion.position, [beside] as Array[Vector2]) # before she is a solid figure herself
 	host.add_figure(companion)
-	if in_house:
+	if walks:
 		for point in way:
 			await SceneWalkers.walk_together(host, [[companion, point]], companion.position.distance_to(point) / host.PLAYER_SPEED)
 	else:
@@ -53,6 +60,8 @@ func play(host: Node2D, data_path: String, done_flag: String, cutscene_id: Strin
 			var speaker: String = step.say
 			var lines: Array = step.lines
 			await host.scene_dialogue.say(speaker, lines)
+	if in_house:
+		exploring.start_at(companion.position) # when she goes on looking round, it is from here
 	companion.queue_free()
 	host.sprite.face(player_facing)
 	SaveSystem.state.world_state[done_flag] = true

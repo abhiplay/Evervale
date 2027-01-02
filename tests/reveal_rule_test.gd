@@ -16,7 +16,7 @@ const BANNED := {
 const ALLOWED := [["res://data/woodland/W05.json", "label", "Hollow in the roots"]]
 const NEVER_SHOWN := ["res://data/characters.json"]
 const FOLDERS := ["res://data/", "res://data/woodland/", "res://data/maps/", "res://data/rooms/"]
-const PHASE_SCRIPTS := ["hale_cabin", "hale_cabin_interior", "river_crossing", "living_garden", "memory_tray", "connection_board", "finale", "lantern_evening", "ending_sequence", "cave_mouth", "ui/star_drawing"]
+const PHASE_SCRIPTS := ["hale_cabin", "hale_cabin_interior", "river_crossing", "living_garden", "memory_tray", "connection_board", "finale", "lantern_evening", "ending_sequence", "cave_mouth", "ui/star_drawing", "silas", "silas_study", "ambient_events"]
 
 var failures: Array[String] = []
 var patterns := {}

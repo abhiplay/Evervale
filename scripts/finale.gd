@@ -23,15 +23,24 @@ const PUZZLE_ID := "EV-PZ-007"
 
 const SHE := "The hooded woman"
 const VOICE := "A familiar voice"
+## Its name once it is seen and still says it is her (its picture: SceneDialogue.PORTRAITS).
+const FALSE_ONE := "Amelia?"
+const Spirit = preload("res://scripts/forest_spirit.gd")
+## On the east path, before the arch. From the voices until the promise it stays there, no nearer, half in the dark.
+const SPIRIT_AT := Vector2(1228, 458)
+const SPIRIT_SIZE := 1.3 # it is at its tallest here
+const SPIRIT_WAITS := 0.7
+## She goes and stands between it and Oliver, and back to the beds.
+const HER_GUARD := [Vector2(850, 668), Vector2(925, 640), Vector2(1010, 545), Vector2(1052, 466)]
 
 ## Where she stands: by the dry fountain, and later beside the beds, with the way between them round the basin.
 const BY_FOUNTAIN := Vector2(752, 440)
-const BY_BEDS := Vector2(840, 636)
+const BY_BEDS := Vector2(776, 517) # on the ring, clear of Amelia at Oliver's side
 const HER_SHEETS := "res://data/hooded_woman_animations.json"
 ## Next to Oliver (PlayerCharacter.SIZE): a grown woman, a touch taller.
 const HER_SIZE := PlayerCharacter.SIZE * 1.04
-const HER_WALK_SECONDS := 2.8
-const HER_WAY := [Vector2(745, 485), Vector2(790, 530), Vector2(856, 560), BY_BEDS]
+const HER_WALK_SECONDS := 1.4
+const HER_WAY := [Vector2(745, 485), BY_BEDS]
 ## Oliver comes this near before the voices are heard.
 const VOICES_AT := Vector2(876, 565)
 const VOICES_REACH := 60.0
@@ -57,13 +66,16 @@ const TONES := {
 ## What is said, by beat: a list of [speaker, line, line, ..].
 const BEATS := {
 	"no_light": [["Amelia", "It will be dark soon. We should bring a light from the cabin."]],
-	"meet": [[SHE, "You should not have come here at dusk. Go back to the village. Please."]],
+	"meet": [[SHE, {"text": "You should not have come here at dusk. Go back to the village. Please.", "tense": "unease", "voice": "her_go_back"}]],
 	"answer": [[SHE, "Then you know what this garden was for."], ["Amelia", "Five beds. The founders kept them together. We can too."]],
-	"voices": [[VOICE, "Oliver? Over here. Leave the flowers, come this way."], ["Amelia", "That isn't me. Stay with me."]],
+	"voices": [[VOICE, {"text": "Oliver? Over here. Leave the flowers, come this way.", "tense": "dread", "voice": "false_over_here"}]],
+	"voices_seen": [[FALSE_ONE, {"text": "It's only me. Come, take my hand.", "tense": "dread", "voice": "false_take_my_hand"}], ["Amelia", {"text": "That isn't me. Stay with me.", "emotion": "worried", "voice": "amelia_not_me"}],
+		[SHE, {"text": "Not him. You will come no nearer.", "voice": "her_no_nearer"}, "It keeps whatever people forget. It knows her voice, and nothing of why she calls you."]],
 	"passed": [["Oliver", "We keep to the path. Together."]],
 	"no_plants": [["Amelia", "We need all five plants from Arthur's list for this."]],
 	"flowers": [["Amelia", "All five, side by side again."]],
-	"pact": [[SHE, "One keeper was never meant to carry it alone."], ["Amelia", "Then it won't be one. It'll be all of us."]],
+	"pact": [[SHE, {"text": "One keeper was never meant to carry it alone.", "voice": "her_one_keeper"}], ["Amelia", "Then it won't be one. It'll be all of us."]],
+	"gone": [["Amelia", "It's gone."], [SHE, {"text": "Not gone. Quiet. It will stay quiet for as long as you remember.", "voice": "her_remember"}]],
 }
 ## The notice frame holds about 34 letters (NotificationSystem).
 const NOTICE_SQUARE := "The village gathers in the square"
@@ -82,12 +94,15 @@ const WORDS := Color(1.5, 1.45, 1.1)
 var scene
 ## The figure, the dusk, the light round Oliver and the words over it; all null until the garden is dusky.
 var woman: CharacterSprite
+var spirit: Sprite2D
 var dusk: CanvasModulate
 var _glow: Sprite2D
 var _words: Node2D
 var _timer := 0.0
 var _drawn := ""
 var _light_line_said := false
+## A beat of its own is moving the spirit and the woman.
+var _staged := false
 
 
 func _init(owner_scene = null) -> void:
@@ -103,7 +118,7 @@ func _ready() -> void:
 
 ## Every line, label, name and notice the player can read here (tests/reveal_rule_test.gd).
 static func all_text() -> Array:
-	return [SHE, VOICE, USES, TONES, BEATS, NOTICE_SQUARE, BEDS]
+	return [SHE, VOICE, FALSE_ONE, USES, TONES, BEATS, NOTICE_SQUARE, BEDS]
 
 
 # ---------------------------------------------------------------- the story so far
@@ -178,6 +193,7 @@ func _tick() -> void:
 		_hear_voices()
 	_place_uses(now)
 	_set_evening(now)
+	_keep_spirit(now)
 	var look := "%s %s" % [now, _flag(FLOWERS)]
 	if look != _drawn:
 		_drawn = look
@@ -276,7 +292,10 @@ func act(action: String) -> String:
 			var heard := _flag(VOICES_HEARD)
 			_note_cutscene("CS-014")
 			_mark([VOICES_HEARD, VOICES_PASSED])
-			_say(BEATS.passed if heard else BEATS.voices + BEATS.passed)
+			if heard:
+				_say(BEATS.passed)
+			else:
+				_show_voices(BEATS.passed)
 		"beds":
 			if not Garden.missing().is_empty():
 				_say(BEATS.no_plants)
@@ -297,29 +316,87 @@ func _choose(id: String) -> void:
 	await _say([["Oliver", tone.line]] + BEATS.answer)
 	# She goes ahead to the beds.
 	if woman != null:
-		var length := 0.0
-		var from := woman.position
-		for spot: Vector2 in HER_WAY:
-			length += from.distance_to(spot)
-			from = spot
-		# At one steady speed, turned the way she goes.
-		var walk := woman.create_tween()
-		from = woman.position
-		for spot: Vector2 in HER_WAY:
-			walk.tween_callback(woman.update_movement.bind(from.direction_to(spot)))
-			walk.tween_property(woman, "position", spot, HER_WALK_SECONDS * from.distance_to(spot) / length)
-			from = spot
-		walk.tween_callback(woman.face.bind(Vector2.RIGHT))
+		_she_walks(HER_WAY, HER_WALK_SECONDS, Vector2.RIGHT)
 
 
 func _hear_voices() -> void:
 	_note_cutscene("CS-014")
 	_mark([VOICES_HEARD])
-	_say(BEATS.voices)
+	_show_voices([])
+
+
+## The voice first; then they see what has it, and she steps in between.
+func _show_voices(after: Array) -> void:
+	_staged = true
+	await _say(BEATS.voices)
+	scene.scripted = true
+	_make_spirit(0.0)
+	spirit.take_pose(Spirit.REACHING)
+	await spirit.look()
+	Music.tense("shock")
+	await spirit.come()
+	await get_tree().create_timer(0.6).timeout
+	await _she_walks(HER_GUARD, 2.0, Vector2.RIGHT)
+	await get_tree().create_timer(0.5).timeout
+	await spirit.look_away()
+	await _say(BEATS.voices_seen)
+	spirit.take_pose(Spirit.STANDING)
+	create_tween().tween_property(spirit, "modulate:a", SPIRIT_WAITS, 1.0)
+	_staged = false
+	if not after.is_empty():
+		await _say(after)
+	_she_walks([HER_GUARD[2], HER_GUARD[1], HER_GUARD[0], BY_BEDS], 2.8, Vector2.RIGHT)
+
+
+## It is there from the voices until the promise, after a reload too.
+func _keep_spirit(now: String) -> void:
+	if _staged:
+		return
+	var there := now in ["voices", "beds", "pact"] and _flag(VOICES_HEARD)
+	if there and spirit == null:
+		_make_spirit(SPIRIT_WAITS)
+	elif not there and spirit != null:
+		spirit.queue_free()
+		spirit = null
+
+
+func _make_spirit(there: float) -> void:
+	spirit = Spirit.new(scene, SPIRIT_AT, Spirit.STANDING, Spirit.NEAR, SPIRIT_SIZE)
+	spirit.modulate.a = there
+	scene.add_figure(spirit)
+
+
+## At one steady speed along a way, turned the way she goes, and then to one side.
+func _she_walks(way: Array, seconds: float, then: Vector2) -> void:
+	var length := 0.0
+	var from := woman.position
+	for spot: Vector2 in way:
+		length += from.distance_to(spot)
+		from = spot
+	var walk := woman.create_tween()
+	from = woman.position
+	for spot: Vector2 in way:
+		walk.tween_callback(woman.update_movement.bind(from.direction_to(spot)))
+		walk.tween_property(woman, "position", spot, seconds * from.distance_to(spot) / length)
+		from = spot
+	walk.tween_callback(woman.face.bind(then))
+	await walk.finished
 
 
 func _promise() -> void:
+	_staged = true
 	await _say(BEATS.pact)
+	if spirit != null:
+		scene.scripted = true
+		await spirit.look()
+		await get_tree().create_timer(0.5).timeout
+		Music.tense("release")
+		await spirit.go(2.4)
+		await spirit.look_away()
+		spirit.queue_free()
+		spirit = null
+	_staged = false
+	await _say(BEATS.gone)
 	HudEvents.notification_requested.emit(NOTICE_SQUARE)
 
 

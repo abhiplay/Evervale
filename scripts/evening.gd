@@ -8,7 +8,7 @@ const NAME := "Evening"
 const OUTDOORS := Color(0.5, 0.5, 0.8)
 const INDOORS := Color(0.74, 0.67, 0.84)
 const FALLS := 3.0
-const INSIDE := ["bedroom_upstairs", "home_floor1", "bookstore", "cafe", "emporium", "florist", "hale_cabin_interior", "cave_interior", "temple_interior"]
+const INSIDE := ["bedroom_upstairs", "home_floor1", "bookstore", "cafe", "emporium", "florist", "hale_cabin_interior", "cave_interior", "temple_interior", "silas_study"]
 ## The lamps and lit windows painted in the pictures at home: x, y and how far their light reaches. In the dark they glow.
 const LAMPS := {
 	"exterior_home": [[672, 280, 110], [820, 280, 110], [672, 446, 80], [818, 446, 80], [643, 745, 120], [865, 745, 120], [643, 842, 90], [865, 842, 90],
@@ -41,10 +41,14 @@ func _init(host: Node2D = null) -> void:
 	name = NAME
 
 
-## Whether the objective now is to sleep: the garden plot is watered and Amelia's plan waits for the morning, or the beds in the lane need a night.
+## Whether the objective now is to go home and sleep: the neighbours are met (first_evening.gd), the garden plot is watered and Amelia's plan waits for the morning, the hooded woman has run from the shed (shed_stranger.gd), or the beds in the lane need a night.
 static func is_night() -> bool:
 	if load("res://scripts/lantern_evening.gd").is_on():
 		return false # that evening has its own light
+	if load("res://scripts/first_evening.gd").is_on():
+		return true
+	if load("res://scripts/shed_stranger.gd").is_night():
+		return true
 	var world: Dictionary = SaveSystem.state.world_state
 	if MissionTracker.active_mission() == "EV-MQ-002" and world.get("garden_plot_watered", false) == true and world.get("garden_quest_given", false) != true:
 		return true

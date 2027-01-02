@@ -15,6 +15,9 @@ const DUCK := 0.8
 const BEGIN := "res://assets/audio/begin.wav"
 const BEGIN_LEVEL := 0.85
 const BEGIN_HOLDS := 5.5
+## The sounds of the story's tense moments (tools/compose_story_sounds.mjs), and how long the pieces stay quiet under each.
+const TENSE := "res://assets/audio/story/%s.wav"
+const TENSE_HOLDS := {"dread": 9.0, "shock": 4.0, "unease": 3.0, "release": 7.0}
 
 ## The piece that plays now, or is on its way in; "" is quiet.
 var piece := ""
@@ -25,8 +28,9 @@ var _loading := ""
 var _talking := false
 var _duck := LEVEL
 var _shown: Node
-## Seconds the pieces still wait for the sound of a new game.
+## Seconds the pieces still wait for the sound of a new game or of a scene.
 var _held := 0.0
+var _tense: AudioStreamPlayer
 
 
 func _ready() -> void:
@@ -42,6 +46,7 @@ func _process(delta: float) -> void:
 	if scene != null: # null for the moment between two scenes: the piece goes on
 		if scene != _shown:
 			_shown = scene
+			_let_go()
 			_talking = false
 		play(piece_for(scene))
 	_arrive()
@@ -68,6 +73,37 @@ func begin_story() -> void:
 	player.finished.connect(player.queue_free)
 	player.play()
 	_held = BEGIN_HOLDS
+
+
+## The pieces fade out for a while: a scene has a sound of its own.
+func hush(seconds: float) -> void:
+	_held = maxf(_held, seconds)
+
+
+## A tense moment: its sound, and the pieces fade out under it. A new one takes the place of the last. A line of a talk asks for it with
+## "tense" (SceneDialogue), a scene by calling this.
+func tense(id: String) -> void:
+	_let_go()
+	_tense = AudioStreamPlayer.new()
+	_tense.name = "Tense"
+	_tense.stream = load(TENSE % id)
+	_tense.bus = &"Sound"
+	_tense.process_mode = Node.PROCESS_MODE_PAUSABLE
+	_tense.set_meta("id", id)
+	add_child(_tense)
+	_tense.finished.connect(_tense.queue_free)
+	_tense.play()
+	hush(TENSE_HOLDS[id])
+
+
+## Fades out what is left of the last one.
+func _let_go() -> void:
+	if is_instance_valid(_tense) and not _tense.is_queued_for_deletion():
+		_tense.name = "TenseBefore"
+		var out := _tense.create_tween()
+		out.tween_property(_tense, "volume_linear", 0.0, 0.5)
+		out.tween_callback(_tense.queue_free)
+	_tense = null
 
 
 ## The piece for a scene: its night piece while the scene has its night on.

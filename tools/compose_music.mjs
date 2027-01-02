@@ -259,6 +259,42 @@ export const PIECES = {
 			{ ...THEME, tuneOn: "piano:0.55", echo: "strings:0.2:0", arp: "harp:0.28:50:0 2 3 4 3 2 3 2", bass: "bass:0.3:36:2", pad: "voices:0.2:50" },
 		],
 	},
+	// Dust in the light: the library. The theme's own key, asked as a question.
+	library: {
+		bpm: 72, beats: 4, room: 0.38,
+		sections: [
+			{ id: "a", chords: "Bm7 Gmaj7 D A/C# Em7 Gmaj7 A Asus4", tune: "F#5:1.5 E5:.5 D5:2 | B4:3 D5:1 | A4:1 D5:1 F#5:2 | E5:3 -:1 | G5:1.5 F#5:.5 E5:1 B4:1 | D5:2 B4:2 | C#5:1 E5:1 A4:2 | -:4", tuneOn: "piano:0.46", arp: "harp:0.2:54:0 . 2 3 . 4 3 .", bass: "bass:0.2:35:1" },
+			{ chords: "Gmaj7 A F#m7 Bm7 Em7 A D D", tune: "B4:1 D5:1 F#5:2 | E5:2 C#5:2 | A4:1 C#5:1 E5:2 | D5:3 -:1 | G4:1 B4:1 E5:1 D5:1 | C#5:2 A4:2 | D5:4 | -:4", tuneOn: "flute:0.26", arp: "piano:0.16:54:0 2 3 2 4 2 3 2", bass: "bass:0.2:35:1", pad: "strings:0.1:50" },
+			{ use: "a", tuneOn: "bell:0.17", pad: "strings:0.11:50" },
+		],
+	},
+	// Work that is never done: the farm, the mill and the camp. A country tune in four, with a bass that walks.
+	farm: {
+		bpm: 104, beats: 4, room: 0.16,
+		sections: [
+			{ id: "a", chords: "D G D A D G A D", tune: "F#5:.5 G5:.5 A5:1 F#5:1 D5:1 | B5:1 A5:.5 G5:.5 D5:2 | F#5:1 D5:.5 E5:.5 F#5:1 A5:1 | E5:3 A4:1 | D5:.5 E5:.5 F#5:1 A5:1 F#5:1 | G5:1 B5:1 A5:.5 G5:.5 E5:1 | C#5:1 E5:1 G5:1 E5:1 | D5:3 -:1", tuneOn: "flute:0.36", arp: "harp:0.28:55:0 2 3 2 4 2 3 2", bass: "bass:0.34:38:2" },
+			{ chords: "Bm G D A G D Em7 A", tune: "D5:1 F#5:1 B5:2 | A5:1 G5:1 D5:2 | F#5:1 A5:1 D5:1 F#5:1 | E5:4 | G5:1.5 F#5:.5 G5:1 B5:1 | A5:2 F#5:2 | E5:1 G5:1 F#5:1 E5:1 | A4:3 -:1", tuneOn: "piano:0.44", arp: "harp:0.26:55:0 2 3 2 4 2 3 2", bass: "bass:0.32:38:2" },
+			{ use: "a", tuneOn: "harp:0.5", echo: "flute:0.1:0" },
+			{ use: "a", tuneOn: "flute:0.34", echo: "bell:0.07:12", pad: "strings:0.09:50" },
+		],
+	},
+	// Still water under trees: the lake, the riverbank, the mountain trail.
+	lake: {
+		bpm: 63, beats: 4, room: 0.42,
+		sections: [
+			{ chords: "Fmaj7 C/E Dm7 Bb F/A Gm7 C Csus4", tune: "A4:2 C5:2 | G4:3 C5:1 | F5:1.5 E5:.5 D5:2 | F5:4 | C5:1 F5:1 A5:2 | G5:1 F5:1 D5:2 | E5:3 C5:1 | -:4", tuneOn: "flute:0.28", arp: "harp:0.24:53:0 1 2 3 4 3 2 1", pad: "strings:0.1:48", bass: "bass:0.18:33:1" },
+			{ chords: "Dm7 Bb F C Bb F/A Gm7 C", tune: "F5:2 A5:2 | G5:1 F5:1 D5:2 | C5:3 F4:1 | G4:4 | D5:1 F5:1 Bb5:2 | A5:2 F5:2 | D5:1.5 F5:.5 G5:2 | E5:4", tuneOn: "piano:0.44", arp: "harp:0.22:53:0 1 2 3 4 3 2 1", pad: "voices:0.12:48", bass: "bass:0.18:33:1" },
+			{ chords: "Fmaj7 Bb Fmaj7 Bb Dm7 Gm7 C F", tune: "-:2 A5:2 | F5:3 -:1 | -:1 C5:1 E5:2 | D5:4 | A4:1 D5:1 F5:2 | Bb4:2 D5:2 | C5:2 E5:1 G4:1 | F4:4", tuneOn: "bell:0.15", arp: "piano:0.17:53:0 2 4 3 2 3 4 2", pad: "strings:0.12:48", bass: "bass:0.16:33:1" },
+		],
+	},
+	// Something very old that still listens: the temple, outside and in.
+	temple: {
+		bpm: 50, beats: 4, room: 0.62,
+		sections: [
+			{ chords: "E5 E5 Cmaj7 D E5 Am7 Cmaj7 Bsus4", tune: "-:4 | -:1 B4:1 E5:2 | G5:2 E5:2 | F#5:4 | -:2 E5:1 F#5:1 | G5:1.5 E5:.5 C5:2 | B4:4 | -:4", tuneOn: "flute:0.2", pad: "voices:0.24:47", bass: "strings:0.18:28:1" },
+			{ chords: "Am7 Em Cmaj7 G D Em Cmaj7 D", tune: "C5:1 E5:1 A5:2 | G5:3 -:1 | E5:1 G5:1 B5:2 | D5:4 | -:1 A4:1 D5:1 F#5:1 | E5:4 | -:2 G5:1 E5:1 | F#5:2 D5:2", tuneOn: "bell:0.17", arp: "harp:0.15:52:0 . . 2 . . 3 .", pad: "voices:0.22:47", bass: "strings:0.17:28:1" },
+		],
+	},
 };
 
 // ------------------------------------------------------------ playing them

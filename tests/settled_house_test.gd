@@ -57,6 +57,7 @@ func _initialize() -> void:
 	print("The 'Our New Home' talk ends in the settled house")
 	_state({"opening_stage": "done", "house_task": "done"})
 	save.state.world_state["talked_to"] = ["coco", "charlie"]
+	save.state.world_state["boxes_moved"] = true
 	save.state.completed_missions = ["M01", "M02", "M03"]
 	house = await _open()
 	check(not house.settled, "the house is bare before the talk")

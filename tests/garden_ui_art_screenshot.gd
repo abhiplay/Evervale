@@ -23,7 +23,7 @@ func _initialize() -> void:
 	for i in 40:
 		await process_frame
 	await _shot("ui_marker_town")
-	town.scene_dialogue.say("Henry", [{"text": "Wildflowers and an old watering can? Then you want the community garden shed, beyond the south road.", "emotion": "thinking"}])
+	town.scene_dialogue.say("Henry", [{"text": "Wildflowers grow all along the forest path. For the watering can, you want the community garden shed, beyond the south road.", "emotion": "thinking"}])
 	for i in 10:
 		await process_frame
 	await _shot("ui_henry_thinking")

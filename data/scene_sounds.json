@@ -54,7 +54,8 @@
     "LibraryLounge": {"fire":1,"clock":0.6},
     "LibraryStudy": {"clock":1},
     "LibraryArchive": {"clock":0.6},
-    "LibraryReception": {"clock":0.6}
+    "LibraryReception": {"clock":0.6},
+    "SilasStudy": {"clock":1,"wind":0.25}
   },
   "night": {
     "ExteriorHome": {"night":1},
@@ -65,6 +66,7 @@
     "MountainTrail": {"waterfall":0.6,"night":0.7},
     "Campground": {"fire":1,"night":0.8}
   },
+  "soften": {"forest": 0.4},
   "calls": {
     "W15": ["owl","owl_long"],
     "W16": ["owl","owl_long"],
@@ -72,9 +74,25 @@
     "W18": ["owl","owl_long"],
     "W19": ["owl","owl_long"],
     "Beach": ["gull"],
-    "LighthouseFront": ["gull"],
+    "LighthouseFront": ["gull","foghorn"],
     "Viewpoint": ["gull"],
-    "Farm": ["hens","sheep","rooster"],
+    "Farm": ["hens","sheep","rooster","cow"],
+    "Forest": ["woodpecker"],
+    "W01": ["woodpecker"],
+    "W02": ["woodpecker"],
+    "W03": ["woodpecker"],
+    "W04": ["woodpecker"],
+    "W05": ["woodpecker"],
+    "W06": ["woodpecker"],
+    "W07": ["woodpecker"],
+    "W08": ["woodpecker"],
+    "Lake": ["duck","frog"],
+    "LakeNW": ["duck","frog"],
+    "LakeSW": ["duck","frog"],
+    "LakeSE": ["duck","frog"],
+    "Riverbank": ["frog"],
+    "CaveInterior": ["drip"],
+    "TempleInterior": ["drip"],
     "TownSquare": ["bell"]
   },
   "every": {
@@ -83,8 +101,14 @@
     "gull": 35,
     "hens": 30,
     "sheep": 55,
+    "cow": 65,
     "bell": 150,
-    "rooster": 140
+    "rooster": 140,
+    "woodpecker": 75,
+    "duck": 55,
+    "frog": 40,
+    "foghorn": 130,
+    "drip": 16
   },
   "ground": {
     "W01": "leaves",
@@ -146,7 +170,8 @@
     "Cafe": "wood",
     "Bookstore": "wood",
     "Florist": "wood",
-    "Emporium": "wood"
+    "Emporium": "wood",
+    "SilasStudy": "wood"
   },
   "buildings": {
     "HomeFloor1": "home",
@@ -164,7 +189,8 @@
     "LibraryLounge": "library",
     "LibraryStudy": "library",
     "LibraryArchive": "library",
-    "LibraryBalcony": "library"
+    "LibraryBalcony": "library",
+    "SilasStudy": "college_study"
   },
   "chimes": ["cafe","bookstore","florist","emporium"],
   "pets": {
@@ -179,6 +205,17 @@
     "temple_stairs_open": "stone",
     "mill_set": "millstone",
     "camp_photo": "shutter",
-    "creek_bridge_fixed": "hammer"
+    "creek_bridge_fixed": "hammer",
+    "woodland_thorns_cleared": "slash",
+    "woodland_boulders_cleared": "pick",
+    "ladder_taken": "ladder",
+    "ladder_back": "ladder",
+    "shed_journal_read": "page",
+    "study_trunk": "lock",
+    "study_book": "page",
+    "posted_beach": "letterbox",
+    "posted_college": "letterbox",
+    "posted_lake": "letterbox",
+    "posted_viewpoint": "letterbox"
   }
 }

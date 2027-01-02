@@ -9,6 +9,8 @@ const NEAR := 150.0
 const FONT_SIZE := 15
 ## The gap between the head and the name, on the screen.
 const GAP := 6.0
+## How far above a head the name reaches, on the screen: a mark over somebody goes higher than this.
+const ROOM := 30.0
 const COMPANIONS := {
 	"res://data/character_animations.json": "Amelia",
 	"res://data/evelyn_animations.json": "Evelyn",

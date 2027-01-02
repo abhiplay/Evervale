@@ -195,6 +195,9 @@ func _initialize() -> void:
 
 	print("The letter")
 	check(_use(w19, "W19_recess") and save.state.collected_clues.count("EV-CL-008") == 1, "the letter is found")
+	check(not save.state.completed_missions.has("EV-MQ-010") and str(tracker.current_step().get("title", "")) == "Take the letter to the professor", "it goes to the professor")
+	save.state.world_state["silas_confessed"] = true # the talk at the College: tests/silas_test.gd
+	tracker.update()
 	check(save.state.completed_missions.has("EV-MQ-010") and tracker.active_mission() == "EV-MQ-011" and int(save.state.current_chapter) == 6, "the mission is complete, chapter 6 begins")
 	_dismiss(w19)
 	await process_frame

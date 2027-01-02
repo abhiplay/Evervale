@@ -65,7 +65,11 @@ func _initialize() -> void:
 				check(b.art.has("cleared") and ResourceLoader.exists(b.art.cleared) and not b.get("open", {}).is_empty(), "%s %s has its cleared picture and its open ground" % [id, b.id])
 				continue
 			check(_alpha_ok(b.art.blocked), "%s %s blocked art loads with alpha" % [id, b.id])
-			check(String(b.art.blocked).contains("/blockers/graded/") and FileAccess.file_exists(String(b.art.blocked).replace("blockers/graded/", "blockers/").replace(id.to_lower() + "_", "")), "%s %s uses the graded art and the original stays on disk" % [id, b.id])
+			if String(b.art.blocked).ends_with("_overgrowth.png"):
+				# Made from the bushes of the painting itself (tools/draw_overgrowth.gd).
+				check(String(b.art.blocked).contains("/" + id.to_lower() + "_"), "%s %s uses the growth of its own painting" % [id, b.id])
+			else:
+				check(String(b.art.blocked).contains("/blockers/graded/") and FileAccess.file_exists(String(b.art.blocked).replace("blockers/graded/", "blockers/").replace(id.to_lower() + "_", "")), "%s %s uses the graded art and the original stays on disk" % [id, b.id])
 			if b.art.has("cleared"):
 				check(_alpha_ok(b.art.cleared), "%s %s cleared art loads with alpha" % [id, b.id])
 			check(float(b.art.width) > 0.0 and b.art.pos[0] > 0 and b.art.pos[1] > 0, "%s %s has a size and a position" % [id, b.id])

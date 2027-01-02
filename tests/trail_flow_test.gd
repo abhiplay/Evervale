@@ -64,11 +64,8 @@ func _initialize() -> void:
 
 	print("Three marks in a shuffled order: lens (W05), leaf (W03), fence (W04)")
 	w5 = await _open("W05")
-	var cache_early: Dictionary = w5._item_by_id("W05_trail_cache")
-	check(not cache_early.is_empty(), "the cache is offered once the mission is on")
+	check(w5._item_by_id("W05_trail_cache").is_empty(), "the little door is behind its leaves, and nothing points to it yet")
 	var node5 = _signs(w5)
-	check(node5.use_cache() == "locked" and puzzle_requests.is_empty(), "with no mark seen the cache stays shut and opens no puzzle")
-	_dismiss(w5)
 	_look(w5, "W05_trail_lens")
 	check(world.get("trail_symbol_lens_seen", false) == true, "the lens mark sets its flag first")
 	check(_desc().contains("1 of 3"), "the counter says 1 of 3 (%s)" % _desc())
@@ -83,12 +80,31 @@ func _initialize() -> void:
 	_look(w4, "W04_trail_fence")
 	check(world.get("trail_symbol_fence_seen", false) == true, "the fence mark sets its flag")
 	_signs(w4)._tick()
-	check(_step() == "Open the trail cache", "all three seen: the objective is the cache (%s)" % _step())
+	check(_step() == "Find a saw", "all three seen: the trunk is next (%s)" % _step())
+	await _close(w4)
+
+	print("The saw and the trunk")
+	w3 = await _open("W03")
+	w3._do_action("trail:saw")
+	_dismiss(w3)
+	check(int(save.state.inventory.get("clearing_tool", 0)) == 1 and _step() == "Cut through the fallen trunk", "he has the saw (%s)" % _step())
+	await _close(w3)
+	w4 = await _open("W04")
+	w4._do_action("unlock:woodland_west_open")
+	for i in 900:
+		if w4.scene_dialogue.is_open:
+			w4.scene_dialogue.advance()
+		if world.get("woodland_west_open", false) and not w4.scripted:
+			break
+		await create_timer(0.02).timeout
+	check(_step() == "Open the trail cache", "the trunk is through: the objective is the cache (%s)" % _step())
 	await _close(w4)
 
 	print("The cache: the puzzle is requested, wrong input is harmless")
 	w5 = await _open("W05")
 	node5 = _signs(w5)
+	check(node5.use_cache() == "found" and puzzle_requests.is_empty(), "first the leaves come off")
+	_dismiss(w5)
 	check(node5.use_cache() == "puzzle" and puzzle_requests == ["EV-PZ-001"], "with all three marks the cache asks for EV-PZ-001")
 	var id := "EV-PZ-001"
 	var inv_before: Dictionary = save.state.inventory.duplicate()

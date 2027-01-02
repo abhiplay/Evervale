@@ -91,6 +91,12 @@ const TEXT_WIDTH := 0.6
 const PLATE_GROW := Vector2(6, 3)
 ## The whole list is moved left by this many picture pixels, leaving clear space (about 7 % of the window width) right of the words.
 const LIST_SHIFT_X := -50.0
+## The list comes in with the picture, one entry after another: when the first starts, how long each takes, and how far apart they are (seconds).
+const LIST_STARTS := 0.9
+const LIST_TAKES := 0.7
+const LIST_STEP := 0.1
+## How far to the right an entry starts, in picture pixels.
+const LIST_SLIDE := 36.0
 ## Buttons that need a save. They are dimmed until there is one. (Load Game is always on: it shows the empty slot.)
 const NEEDS_SAVE := ["continue"]
 ## The entries that open a panel, and the panel's heading.
@@ -142,6 +148,7 @@ var _leaving := false
 ## The dust motes: each has a place (as a share of the picture), a drift, a size and a twinkle phase.
 var _motes: Array = []
 var _time := 0.0
+var _hurried := false
 var _rng := RandomNumberGenerator.new()
 ## The logo is drawn by this screen, between the video and the fog and dust, so the mist and the motes pass in front of it.
 var _logo_texture: Texture2D
@@ -168,7 +175,9 @@ func _ready() -> void:
 	_build_logo()
 	resized.connect(_layout)
 	_layout()
-	_buttons["new_game"].grab_focus.call_deferred()
+	# With a game to go on with, that is the choice that is lit.
+	_buttons["new_game" if _buttons["continue"].disabled else "continue"].grab_focus.call_deferred()
+	load("res://scripts/cast_pictures.gd").ready_in(get_tree()) # read while the title is up
 	# The ending asks for the Credits page (ending_sequence.gd).
 	if Engine.has_meta("evervale_open_panel"):
 		_open_panel.call_deferred(str(Engine.get_meta("evervale_open_panel")))
@@ -562,7 +571,34 @@ func _draw() -> void:
 		return
 	var keys := BUTTONS.keys()
 	for i in keys.size():
-		_draw_entry(keys[i], _plate(keys[i], art), k)
+		var share := list_share(i)
+		if share > 0.0:
+			var rect := _plate(keys[i], art)
+			rect.position.x += (1.0 - share) * LIST_SLIDE * k
+			_draw_entry(keys[i], rect, k, share)
+	_draw_version(k)
+
+
+## How far entry i has come in, from 0 to 1. Any key or click brings them all in at once.
+func list_share(i: int) -> float:
+	return 1.0 if _hurried else _ease_in_out((_time - LIST_STARTS - i * LIST_STEP) / LIST_TAKES)
+
+
+## The version, small, in the bottom right corner.
+func _draw_version(k: float) -> void:
+	var text := "Version " + str(ProjectSettings.get_setting("application/config/version", ""))
+	var font_size := maxi(13, roundi(22 * k))
+	_font.spacing_glyph = 1
+	var wide := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var at := size - Vector2(wide + 14.0, 12.0)
+	var share := list_share(BUTTONS.size())
+	draw_string(_font, at + Vector2.ONE, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(0, 0, 0, 0.7 * share))
+	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(CREAM, 0.6 * share))
+
+
+func _input(event: InputEvent) -> void:
+	if event.is_pressed() and not event.is_echo():
+		_hurried = true
 
 
 ## The small diamond between two entries, in the middle of the words' column.
@@ -575,13 +611,14 @@ func _draw_diamond(upper: String, lower: String, art: Rect2, k: float) -> void:
 
 
 ## One entry: its icon in the left column, its words centred in the right, gold and glowing when it is the chosen one.
-func _draw_entry(key: String, rect: Rect2, k: float) -> void:
+func _draw_entry(key: String, rect: Rect2, k: float, share := 1.0) -> void:
 	var button: Button = _buttons[key]
 	var enabled := not button.disabled
 	var lit := enabled and button.has_focus()
 	var ink := LIT if lit else CREAM
 	if not enabled:
 		ink = Color(CREAM, 0.36)
+	ink.a *= share
 	var icon_size := rect.size.y * 0.74
 	var icon_centre := Vector2(rect.position.x + rect.size.x * ICON_CENTRE, rect.get_center().y)
 	var text := str(LABELS[key]).to_upper()
@@ -597,15 +634,15 @@ func _draw_entry(key: String, rect: Rect2, k: float) -> void:
 	if lit:
 		# A soft warm glow behind the icon and the words.
 		var halo := Vector2(rect.size.x * 0.62, rect.size.y * 1.25)
-		draw_texture_rect(_fog_texture, Rect2(Vector2(rect.position.x + rect.size.x * 0.28, rect.get_center().y - halo.y / 2.0), halo), false, Color(LIT_GLOW, 0.3))
+		draw_texture_rect(_fog_texture, Rect2(Vector2(rect.position.x + rect.size.x * 0.28, rect.get_center().y - halo.y / 2.0), halo), false, Color(LIT_GLOW, 0.3 * share))
 		for step in 8:
 			var around := Vector2.from_angle(TAU * step / 8.0) * maxf(2.0, 4.0 * k)
-			draw_string(_font, baseline + around, text, HORIZONTAL_ALIGNMENT_LEFT, column_width, font_size, Color(LIT_GLOW, 0.2))
+			draw_string(_font, baseline + around, text, HORIZONTAL_ALIGNMENT_LEFT, column_width, font_size, Color(LIT_GLOW, 0.2 * share))
 		if SHOW_ICONS:
 			_draw_icon(key, icon_centre, icon_size * 1.12, Color(LIT_GLOW, 0.3), k)
 	# With no box behind the list, a soft dark shadow keeps the words and icon readable on the forest.
 	var drop := Vector2(1.0, 1.5) * maxf(1.0, k * 1.6)
-	var shadow := Color(0, 0, 0, 0.7 if enabled else 0.4)
+	var shadow := Color(0, 0, 0, (0.7 if enabled else 0.4) * share)
 	if SHOW_ICONS:
 		_draw_icon(key, icon_centre + drop, icon_size, shadow, k)
 	draw_string(_font, baseline + drop, text, HORIZONTAL_ALIGNMENT_LEFT, column_width, font_size, shadow)
@@ -801,16 +838,20 @@ func _on_pressed(key: String) -> void:
 func _start_new_game() -> void:
 	if _leaving:
 		return
-	_leaving = true
 	SaveSystem.start_new_game()
-	# The list is dead from here on; the curtain takes the clicks.
+	_leave()
+	get_node("/root/Music").begin_story()
+	get_tree().root.add_child(load("res://scripts/ui/story_curtain.gd").new(GAME_SCENE))
+
+
+## The list is dead from here on (what comes over the title takes the clicks), and its sound goes.
+func _leave() -> void:
+	_leaving = true
 	_set_menu_live(false)
 	set_process_input(false)
 	set_process_unhandled_input(false)
 	if _ambient != null:
-		create_tween().tween_property(_ambient, "volume_linear", 0.0, AMBIENT_LEAVES)
-	get_node("/root/Music").begin_story()
-	get_tree().root.add_child(load("res://scripts/ui/story_curtain.gd").new(GAME_SCENE))
+		create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).tween_property(_ambient, "volume_linear", 0.0, AMBIENT_LEAVES)
 
 
 ## The Continue card's Continue: goes into the game with the save that was loaded when the game started.
@@ -818,7 +859,7 @@ func _continue_game() -> void:
 	if continue_action.is_valid():
 		continue_action.call()
 	else:
-		get_tree().change_scene_to_file(GAME_SCENE)
+		_open_saved_game()
 
 
 ## A Load button of the Load Game panel. A slot becomes the main save, so it asks first when the autosave holds something else.
@@ -833,9 +874,18 @@ func _load_pressed(slot: int) -> void:
 
 
 func _load_saved_game(slot: int) -> void:
-	if SaveSystem.load_slot(slot):
-		SaveSystem.state.pending_spawn = ""
-		get_tree().change_scene_to_file(GAME_SCENE)
+	if not _leaving and SaveSystem.load_slot(slot):
+		_open_saved_game()
+
+
+## Into the game that is loaded, where he left it, behind the loading screen.
+func _open_saved_game() -> void:
+	if _leaving:
+		return
+	_leave()
+	if _ambient != null:
+		_ambient.process_mode = Node.PROCESS_MODE_ALWAYS # the loading screen stops everything else here
+	get_tree().root.add_child(load("res://scripts/ui/loading_screen.gd").new(SaveSystem.resume_scene()))
 
 
 # --- The cards (New Game over a save, Continue, Quit) -----------------------------------------------------------------------

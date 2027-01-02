@@ -6,7 +6,7 @@
   "default_spawn": "from_W05",
   "spawns": {
     "from_W05": [1585, 868],
-    "from_W10": [1505, 75],
+    "from_W10": [1470, 125],
     "from_cabin": [715, 675]
   },
   "walkable": [
@@ -22,7 +22,7 @@
       "blocked_message": "The trail north is overgrown. The way on is not clear yet." }
   ],
   "blockers": [
-    { "id": "W06_W10_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w06_bramble_small_blocked.png", "pos": [1460,225.7], "width": 322.6}, "exit": "W06_to_W10", "polygon": [[1380,100],[1540,100],[1540,170],[1380,170]],
+    { "id": "W06_W10_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/w06_overgrowth.png", "pos": [1470,204], "width": 280}, "exit": "W06_to_W10", "polygon": [[1360,0],[1610,0],[1610,205],[1360,205]],
       "requires": "woodland_deep_open",
       "message": "The trail north is overgrown. The way on is not clear yet." }
   ],

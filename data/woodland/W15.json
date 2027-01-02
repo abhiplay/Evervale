@@ -5,7 +5,7 @@
   "scripts": ["res://scripts/living_garden.gd"],
   "default_spawn": "from_W14",
   "spawns": {
-    "from_W12": [835, 70],
+    "from_W12": [820, 125],
     "from_W14": [60, 468],
     "from_W16": [1610, 465],
     "from_W05": [905, 840]

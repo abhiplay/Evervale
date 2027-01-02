@@ -5,7 +5,7 @@ extends SceneTree
 ## Run: Godot --headless --path . -s res://tests/name_mission_test.gd
 
 const ID := "EV-MQ-004"
-const CONDITIONS := ["elder_spoken", "hale_path_done", "memories_heard", "memory_lapse_seen", "board_read", "cabin_lead_known"]
+const CONDITIONS := ["elder_spoken", "hale_path_done", "memories_heard", "memory_lapse_seen", "silas_asked", "board_read", "cabin_lead_known"]
 
 var failures: Array[String] = []
 var save
@@ -37,12 +37,12 @@ func _initialize() -> void:
 	var wanted: Array = []
 	for c in CONDITIONS:
 		wanted.append("flag:" + c)
-	check(mission.completion_conditions == wanted, "its completion conditions are the six flags")
+	check(mission.completion_conditions == wanted, "its completion conditions are the seven flags")
 	var untils: Array = []
 	for step in mission.objective_steps:
 		untils.append(str(step.until))
-	check(untils.size() == 6 and untils[0] == "flag:elder_spoken" and untils[1] == "flag:hale_path_done" and untils[2] == "flag:memories_heard" \
-		and untils[3] == "flag:memory_lapse_seen" and untils[4] == "flag:board_read" and untils[5] == "flag:cabin_lead_known", "objective steps run in the contract order")
+	check(untils.size() == 7 and untils[0] == "flag:elder_spoken" and untils[1] == "flag:hale_path_done" and untils[2] == "flag:memories_heard" \
+		and untils[3] == "flag:memory_lapse_seen" and untils[4] == "flag:silas_asked" and untils[5] == "flag:board_read" and untils[6] == "flag:cabin_lead_known", "objective steps run in the contract order")
 	check(data.missions.keys().find(ID) > data.missions.keys().find("EV-MQ-003"), "it is listed after EV-MQ-003")
 
 	print("Not on before EV-MQ-003 is complete")
@@ -57,7 +57,7 @@ func _initialize() -> void:
 	_state(["M01", "M02", "M03", "EV-MQ-002", "EV-MQ-003"])
 	tracker.update()
 	check(tracker.active_mission() == ID, "A Name from the Past is on")
-	check(tracker.current_step().title == "Speak to the elder", "the first objective is the elder")
+	check(tracker.current_step().title == "Ask the elder about the Hales", "the first objective is the elder")
 	var world: Dictionary = save.state.world_state
 
 	print("Steps in order, counters filled")
@@ -79,8 +79,11 @@ func _initialize() -> void:
 	check("(2 of 2" in tracker._fill(tracker.current_step().description), "two memories: 2 of 2")
 	world["memories_heard"] = true
 	tracker.update()
-	check(tracker.current_step().title == "Hear what the residents remember" and "Townsman" in tracker.current_step().description, "the Townsman is still to be heard")
+	check(tracker.current_step().title == "Hear what the residents remember" and "Barnaby" in tracker.current_step().description, "the Townsman is still to be heard")
 	world["memory_lapse_seen"] = true
+	tracker.update()
+	check(tracker.current_step().title == "Ask at the College", "then the professor")
+	world["silas_asked"] = true
 	tracker.update()
 	check(tracker.current_step().title == "Look at the village noticeboard", "then the noticeboard")
 	world["board_read"] = true
@@ -91,7 +94,7 @@ func _initialize() -> void:
 	print("Completion")
 	world["cabin_lead_known"] = true
 	tracker.update()
-	check(save.state.completed_missions.has(ID) and save.state.completed_missions.count(ID) == 1, "all six flags complete it once")
+	check(save.state.completed_missions.has(ID) and save.state.completed_missions.count(ID) == 1, "all seven flags complete it once")
 	check(notes.count("Completed: A Name from the Past") == 1, "one completion notice")
 	check(tracker.active_mission() == "", "no main mission is on after it")
 	tracker.update()
@@ -109,7 +112,7 @@ func _initialize() -> void:
 		tracker.update()
 		check(save.state.completed_missions.has(ID), "with %s too it is complete" % missing)
 	_state(["M01", "M02", "M03", "EV-MQ-002", "EV-MQ-003"])
-	for c in ["cabin_lead_known", "board_read", "memory_lapse_seen", "memories_heard", "hale_path_done", "elder_spoken"]:
+	for c in ["cabin_lead_known", "board_read", "silas_asked", "memory_lapse_seen", "memories_heard", "hale_path_done", "elder_spoken"]:
 		save.state.world_state[c] = true
 	tracker.update()
 	check(save.state.completed_missions.has(ID), "the flags in reverse order complete it too")

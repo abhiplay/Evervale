@@ -10,7 +10,8 @@ extends Node
 ## A step may first ask for a puzzle ("puzzle": an id of data/puzzles.json) or a screen ("screen"): it is done when that is solved, and can be
 ## tried again when it is left. "seat" draws a picture of people sitting in place of Oliver and Amelia while they talk. "nights" says where it is
 ## night, while its conditions hold (evening.gd asks night_in).
-## The scene changes when the words begin, or at the line "refresh_at" of them (the heron leaves when the shutter closes).
+## The scene changes when the words begin, or at the line "refresh_at" of them (the heron leaves when the shutter closes),
+## with the sound "change_sound" of scene_sounds.gd.
 ## What a step changes is saved before its words are shown, so nothing is lost or given twice when the game is closed in between.
 
 const DATA := "res://data/side_quests.json"
@@ -234,6 +235,8 @@ func _do(step: Dictionary) -> void:
 	for i in talk.size():
 		if i > 0 and i == change_at:
 			refresh()
+			if step.has("change_sound"): # heard as it changes (the match that lights the lantern)
+				SceneSounds.play(step.change_sound)
 		var part: Array = talk[i]
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	if step.has("show"):

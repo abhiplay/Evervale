@@ -1,43 +1,41 @@
 extends Node2D
-## Arrows on the floor at every way in and out of a scene: its exits, its gate to the town map and its door. A child of the scene
-## (exterior_home.gd and room.gd add it; no class_name, load it by path). The world map has none.
+## Arrows on the floor where a way is easy to miss: the paths of the forest, the trail and the cave, and anywhere else a way that was hidden or
+## locked and has opened. Doors, gates, stairs and streets that show what they are have none, except the one the objective is behind now
+## (talk_marks.gd, doors_wanted). A child of the scene (exterior_home.gd and
+## room.gd add it; no class_name, load it by path).
 ##
 ## Each arrow lies in front of its way, on ground Oliver can stand on, and points where he goes. A way that is still shut ("requires")
 ## gets its arrow when it opens, so a locked or secret way is not given away. They lie under people and furniture.
 
 const Woodland = preload("res://scripts/woodland.gd")
+const TalkMarks = preload("res://scripts/talk_marks.gd")
 
 const GOLD := Color("#ffdf8e")
 const INK := Color(0.12, 0.07, 0.03)
 ## An arrow's width against Oliver's height, and how much the floor's slant flattens it.
 const WIDTH := 0.42
 const FLAT := 0.62
-const ON_STAIRS := 0.66
 const CHEVRONS := 2
 ## Two ways out along the same path (closer than this, against his height) share one arrow.
 const SHARED := 0.7
 const DRIFT_SECONDS := 1.5
 const REFRESH := 0.4
+## The scenes whose paths are easy to miss; every scene of the woodland network counts too.
+const WILD := ["forest", "campground", "mountain_trail", "cave_entrance", "cave_interior"]
 ## Doors that are used with E and are not in a scene's list of exits: where the arrow lies, which way it points, and the flag
 ## (or the woodland route) that opens them.
 const ACTION_DOORS := {
-	"woodland_W06": {"pos": Vector2(714, 632), "dir": Vector2.UP, "requires": "cabin_door_opened"},
 	"woodland_W21": {"pos": Vector2(845, 372), "dir": Vector2.DOWN, "requires": "woodland_hollow_open"},
 }
 ## Places where the rule below puts an arrow badly: "<scene file> <number of the exit in its list>".
 const PLACED := {
-	"HomeFloor1 1": {"pos": Vector2(1098, 392), "dir": Vector2(0.8, -0.6), "on_stairs": true}, # on the steps, up along the railing
+	"TownSquare 1": {"pos": Vector2(671, 503), "dir": Vector2.UP}, # the café: out from behind the noticeboard
 	"CaveInterior 1": {"pos": Vector2(518, 212), "dir": Vector2.UP}, # up to the round door
-	"SchoolGarden 0": {"pos": Vector2(150, 520), "dir": Vector2.LEFT}, # this side of the hedge
 	# Clear of the bushes, posts and door frames that would cover them:
-	"LakeSE 2": {"pos": Vector2(1450, 495), "dir": Vector2.RIGHT},
-	"W02 1": {"pos": Vector2(102, 75), "dir": Vector2.UP},
 	"W04 1": {"pos": Vector2(1605, 150), "dir": Vector2.RIGHT},
 	"W08 0": {"pos": Vector2(105, 397), "dir": Vector2.LEFT},
 	"W12 2": {"pos": Vector2(1590, 422), "dir": Vector2.RIGHT},
 	"W19 2": {"pos": Vector2(1255, 490), "dir": Vector2.UP},
-	"Riverbank 1": {"pos": Vector2(38, 268), "dir": Vector2.LEFT},
-	"HaleCabinInterior 0": {"pos": Vector2(755, 660), "dir": Vector2.DOWN},
 }
 
 var _host: Node2D
@@ -59,7 +57,12 @@ func _init(host: Node2D) -> void:
 func _ready() -> void:
 	var player_scale = _host.get("PLAYER_SCALE")
 	_tall = PlayerCharacter.HEIGHT * float(player_scale if player_scale != null else _host.sprite.scale.y)
-	_ways = _find_ways()
+	var all := _find_ways()
+	for i in all.size():
+		all[i]["number"] = i
+	for way in all:
+		way["always"] = _is_easy_to_miss(way)
+	_ways = all
 
 
 func _physics_process(delta: float) -> void:
@@ -73,6 +76,11 @@ func _physics_process(delta: float) -> void:
 		_wait = REFRESH
 		_open_ways()
 	queue_redraw()
+
+
+func _is_easy_to_miss(way: Dictionary) -> bool:
+	var scene := String(_host.get("SCENE_ID") if _host.get("SCENE_ID") != null else "")
+	return scene in WILD or scene.begins_with("woodland_") or way.requires != ""
 
 
 ## Every way of the scene: {rect, to, requires} or, for a door, {pos, dir, to, requires}.
@@ -101,8 +109,9 @@ static func _is_open(flag: String) -> bool:
 ## Lays the arrow of each way that is open and has none yet, and takes up that of a way that has shut.
 func _open_ways() -> void:
 	arrows.clear()
+	var wanted: Array = TalkMarks.doors_wanted(_host).map(func(door): return String(door.scene).get_file().get_basename())
 	for way in _ways:
-		if not _is_open(way.requires):
+		if not _is_open(way.requires) or not (way.always or way.to in wanted):
 			way.erase("arrow")
 			continue
 		if not way.has("arrow"):
@@ -120,7 +129,7 @@ func _shares(arrow: Dictionary) -> bool:
 
 
 func _lay(way: Dictionary) -> Dictionary:
-	var key := "%s %d" % [_host.scene_file_path.get_file().get_basename(), _ways.find(way)]
+	var key := "%s %d" % [_host.scene_file_path.get_file().get_basename(), way.number]
 	if PLACED.has(key):
 		return PLACED[key].merged({"to": way.to})
 	if way.has("pos"):
@@ -183,10 +192,7 @@ func _draw() -> void:
 	for arrow in arrows:
 		# Turned the way it points first, then flattened as the floor is.
 		var turn := Transform2D(arrow.dir.angle() + PI / 2.0, Vector2.ZERO)
-		var on_stairs: bool = arrow.get("on_stairs", false) # they rise towards the viewer: not flattened, and narrow enough for the steps
-		var floor_plane := Transform2D(Vector2(1, 0), Vector2(0, 1.0 if on_stairs else FLAT), arrow.pos) * turn
-		if on_stairs:
-			floor_plane = floor_plane.scaled_local(Vector2.ONE * ON_STAIRS)
+		var floor_plane := Transform2D(Vector2(1, 0), Vector2(0, FLAT), arrow.pos) * turn
 		for i in CHEVRONS:
 			var along := (i + phase) / CHEVRONS # 0 at the back, 1 at the front
 			var strength := sqrt(sin(along * PI))

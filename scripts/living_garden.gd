@@ -270,7 +270,7 @@ func _use_recess() -> String:
 		_say(BEATS.recess_done)
 		return "done"
 	_open_recess()
-	_say([["Oliver", RECESS_FOUND] + letter(), ["Amelia", RECESS_AFTER]])
+	_say([["Oliver", {"text": RECESS_FOUND, "tense": "unease"}] + letter(), ["Amelia", RECESS_AFTER]])
 	return "opened"
 
 

@@ -61,18 +61,21 @@
       "kind": "photo",
       "title": "Two men and a rare plant",
       "facts": [
-        "Two men at a table in the forest, one holding a leafy sprig, the other writing.",
-        "Books and a jar with leaves stand on the table."
+        "Two men at a table in the forest. One turns a leafy sprig in his fingers, the other has looked up from his notebook.",
+        "A woman and a little girl stand behind them, under the trees.",
+        "On the back: \"Arthur, and\". The second name is scratched out."
       ],
-      "text_alternative": "A faded photograph taken in a forest. A younger bearded man holds up a leafy sprig. Beside him an older man with glasses and a white beard writes in an open notebook. Books and a jar with leaves are on the table in front of them.",
+      "text_alternative": "A faded photograph taken in a forest. At a table with books and a jar of leaves, a bearded man studies a leafy sprig. Beside him a younger man with wavy brown hair, round glasses and a tweed jacket holds a pen over an open notebook, and looks straight at the camera without a smile. Behind them stand a woman and a little girl, hand in hand. The woman is watching the man with the glasses.",
       "front": "res://assets/items/photos/ph03_front.png",
       "back": "res://assets/items/photos/ph03_back.png",
       "back_symbol": "LENS",
-      "back_note": "The back of the photograph: a camera drawn in ink above three ruled lines, left blank.",
+      "back_note": "The back of the photograph: a camera drawn in ink. On the first ruled line, by hand: Arthur, and. The name after it is scratched out.",
       "placeholder": true,
       "zoom_points": [
-        {"id": "plant", "rect": [0.36, 0.49, 0.18, 0.25], "text": "The younger man turns a leafy sprig in his fingers."},
-        {"id": "notebook", "rect": [0.55, 0.68, 0.42, 0.19], "text": "The older man writes in an open notebook."}
+        {"id": "plant", "rect": [0.29, 0.46, 0.17, 0.19], "text": "The bearded man turns a leafy sprig in his fingers."},
+        {"id": "writer", "rect": [0.63, 0.16, 0.22, 0.27], "text": "Round glasses, a tweed jacket. He has looked up from his writing, and he is not smiling."},
+        {"id": "family", "rect": [0.47, 0.22, 0.155, 0.43], "text": "A woman and a little girl. The woman is not looking at the camera. She is watching the man with the glasses."},
+        {"id": "notebook", "rect": [0.50, 0.665, 0.43, 0.17], "text": "An open notebook, half a page written in a small, even hand."}
       ]
     },
     {
@@ -117,14 +120,14 @@
     {
       "id": "EV-CL-005",
       "kind": "clue",
-      "title": "Silas's notebook",
+      "title": "Notebook signed S.",
       "facts": [
-        "Silas and Arthur studied a plant whose roots curl in the mark cut on the trail trees.",
+        "S. and Arthur studied a plant whose roots curl in the mark cut on the trail trees.",
         "On the night of the first autumn storm the child went missing, and her cloak with her.",
         "Someone was still tending the cabin garden afterwards.",
         "Something is hidden where the hours are kept."
       ],
-      "text_alternative": "A field notebook in a small, even hand. It holds notes about a plant and its roots, an entry about a storm, and on the last page a small sketch of a clock.",
+      "text_alternative": "A field notebook in a small, even hand, signed only with an S. It holds notes about a plant and its roots, an entry about a storm, and on the last page a small sketch of a clock.",
       "front": "res://assets/items/silas_notebook.png",
       "placeholder": true,
       "zoom_points": []

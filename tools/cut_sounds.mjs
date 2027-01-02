@@ -26,12 +26,26 @@ const ONES = {
 	gull: { takes: [["gull", 0.05]], long: 3.6, peak: 0.12, fade: 0.8 },
 	hens: { takes: [["hens", 8.6], ["hens", 1.8]], long: 1.9, peak: 0.14, fade: 0.4 },
 	sheep: { takes: [["sheep", 0.5], ["sheep", 6.75]], long: 1.35, peak: 0.13, fade: 0.3 },
+	cow: { takes: [["cow1", 0.85], ["cow2", 1.1]], long: 1.75, peak: 0.14, fade: 0.25 },
+	woodpecker: { takes: [["woodpecker", 0.48]], long: 1.0, peak: 0.1, fade: 0.3 },
+	frog: { takes: [["frog", 0.28]], long: 0.65, peak: 0.1 },
+	duck: { takes: [["duck", 0.28]], long: 1.5, peak: 0.1 },
+	foghorn: { takes: [["foghorn", 0.02]], long: 2.3, peak: 0.1, fade: 1.2, bottom: 30, top: 1200 },
+	drip: { takes: [["drip", 0.1]], long: 1.3, peak: 0.14, fade: 0.5 },
+	match: { takes: [["match", 0.12]], long: 1.1, peak: 0.26, fade: 0.3 },
+	slash: { takes: [["slash", 0.44]], long: 1.6, peak: 0.34, fade: 0.4 },
+	pick: { takes: [["pick", 0.38]], long: 1.6, peak: 0.38, fade: 0.4 },
+	ladder: { takes: [["ladder", 0.42]], long: 1.85, peak: 0.3, fade: 0.3 },
+	page: { takes: [["page", 0.9]], long: 0.95, peak: 0.24, fade: 0.2 },
+	letterbox: { takes: [["letterbox", 1.25]], long: 0.8, peak: 0.32, fade: 0.25 },
 	rooster: { takes: [["rooster", 0.33]], long: 1.95, peak: 0.1 },
 	bell: { takes: [["bell", 55.0]], long: 8, peak: 0.12, fade: 4, top: 2500 },
 	meow: { takes: [["meow2", 0.15]], long: 1.0, peak: 0.24 },
 	purr: { takes: [["purr", 1]], long: 3, peak: 0.3, fade: 1, bottom: 120 },
 	bark: { takes: [["talk", 6.87]], long: 0.42, peak: 0.3 },
 	door: { takes: [["door", 5.9], ["door2", 0.05]], long: 1.35, peak: 0.24, fade: 0.3 },
+	door_open: { takes: [["door2", 0.05]], long: 1.25, peak: 0.24, fade: 0.3 },
+	door_close: { takes: [["door", 6.3]], long: 1.5, peak: 0.3, fade: 0.3 },
 	lock: { takes: [["lock", 3.55]], long: 1.2, peak: 0.34 },
 	shutter: { takes: [["shutter", 0.3]], long: 0.75, peak: 0.36 },
 	hammer: { takes: [["wood", 1.24]], long: 2.4, peak: 0.34 },
@@ -59,7 +73,21 @@ function shopBell() {
 	const strokes = [0, 0.09, 0.21, 0.36, 0.56].map((t, i) => [t, 0.9 ** i * (i % 2 ? 0.6 : 1) * 0.8 ** i]);
 	return make(1.5, (t) => strokes.reduce((sum, [at, loud]) => { const u = t - at; return u < 0 ? sum : sum + loud * Math.min(u / 0.001, 1) * (Math.sin(6.2832 * 2093 * u) * Math.exp(-u * 5) + 0.5 * Math.sin(6.2832 * 3322 * u) * Math.exp(-u * 8) + 0.25 * Math.sin(6.2832 * 5480 * u) * Math.exp(-u * 16)); }, 0));
 }
-const MADE = { chime: { takes: [shopBell()], peak: 0.13 }, step_stone: { takes: [0, 1, 2, 3, 4, 5].map(stoneStep), peak: 0.09 } };
+/** A box pushed over the ground (cardboard over grass and stone), and one set down. */
+function boxPush() {
+	let a = 0, b = 0;
+	return make(0.42, (t) => { a += (random() - a) * 0.22; b += (a - b) * 0.03; return (a - b) * Math.sin(Math.PI * Math.min(1, t / 0.42)) ** 1.4 * (0.75 + 0.25 * Math.sin(6.2832 * 23 * t + 3 * b)); });
+}
+function boxDown() {
+	let a = 0;
+	return make(0.5, (t) => { a += (random() - a) * 0.14; return Math.sin(6.2832 * (88 - 40 * t) * t) * Math.exp(-t * 17) * Math.min(t / 0.002, 1) + a * 1.1 * Math.exp(-t * 32) + 0.25 * a * Math.exp(-Math.max(0, t - 0.09) * 40) * (t > 0.09 ? 1 : 0); });
+}
+/** A spoon against a bowl: a few thin rings, quickly gone. */
+function cutlery(pitch) {
+	return make(0.5, (t) => [1, 2.76, 5.4].reduce((s, f, i) => s + Math.sin(6.2832 * pitch * f * t) * Math.exp(-t * (16 + 9 * i)) / (i + 1), 0) * Math.min(t / 0.001, 1) + 0.35 * (random()) * Math.exp(-t * 160)
+		+ (t > 0.17 ? 0.5 * Math.sin(6.2832 * pitch * 1.12 * (t - 0.17)) * Math.exp(-(t - 0.17) * 22) : 0));
+}
+const MADE = { cutlery: { takes: [1480, 1690, 1320].map(cutlery), peak: 0.06, fade: 0.1 }, box_push: { takes: [1, 2, 3].map(boxPush), peak: 0.08, fade: 0.1 }, box_down: { takes: [boxDown()], peak: 0.3 }, chime: { takes: [shopBell()], peak: 0.13 }, step_stone: { takes: [0, 1, 2, 3, 4, 5].map(stoneStep), peak: 0.09 } };
 
 const read = (name) => { const f = `${IN}/${name}.f32`; if (!fs.existsSync(f)) return null; const b = fs.readFileSync(f); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3))); };
 function write(name, s) {

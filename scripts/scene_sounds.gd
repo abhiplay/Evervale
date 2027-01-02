@@ -14,6 +14,8 @@ const DUCK := 0.8
 ## Seconds between two steps at the usual pace.
 const STEP := 0.4
 const VOICES := 6
+## How loud the birds are on a new morning, heard in the house.
+const MORNING := 0.5
 
 ## The loops that are on or on their way in: name -> how loud.
 var loops := {}
@@ -34,6 +36,9 @@ var _talking := false
 var _duck := 1.0
 var _flags := {}
 var _missions := 0
+var _night := false
+## The birds of a new day: heard in the house from the moment he wakes until he goes out (morning()).
+var _morning := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -53,6 +58,8 @@ func _process(delta: float) -> void:
 	var scene := get_tree().current_scene
 	if scene != null and scene.get_instance_id() != _scene_id: # null for the moment between two scenes: the sounds go on
 		_enter(scene)
+	if scene != null and scene.has_node("NightTint") != _night: # it has got dark, or light, while he is here
+		_set_loops(scene)
 	for id in loops:
 		if not _players.has(id):
 			_begin(id)
@@ -79,11 +86,9 @@ func _enter(scene: Node) -> void:
 	_scene = scene.scene_file_path.get_file().get_basename()
 	_talking = false
 	_step = 0.0
-	loops = {}
-	var night: bool = scene.has_node("NightTint") and _data.night.has(_scene)
-	var wanted: Dictionary = _data.night[_scene] if night else _data.loops.get(_scene, {})
-	for id in wanted:
-		loops[id] = float(wanted[id])
+	if _data.buildings.get(_scene, "") != "home":
+		_morning = false
+	_set_loops(scene)
 	_next = {}
 	for id in _data.calls.get(_scene, []):
 		_next[id] = _wait_for(id) * _rng.randf_range(0.2, 0.7)
@@ -91,6 +96,23 @@ func _enter(scene: Node) -> void:
 	var to: String = _data.buildings.get(_scene, "")
 	if before != "" and from != to:
 		play("chime" if from in _data.chimes or to in _data.chimes else "door", 0.8)
+
+
+## The loops of the scene, by day or by night.
+func _set_loops(scene: Node) -> void:
+	_night = scene.has_node("NightTint")
+	loops = {}
+	var wanted: Dictionary = _data.night[_scene] if _night and _data.night.has(_scene) else _data.loops.get(_scene, {})
+	for id in wanted:
+		loops[id] = float(wanted[id]) * float(_data.soften.get(id, 1.0))
+	if _morning:
+		loops["forest"] = MORNING
+
+
+## He wakes up: birds outside the window.
+func morning() -> void:
+	_morning = true
+	loops["forest"] = MORNING
 
 
 func _begin(id: String) -> void:

@@ -132,7 +132,7 @@ func _initialize() -> void:
 	await _frames(4)
 	check(title._panel.visible and title._panel_key == "credits", "the title screen opens on the Credits page")
 	check(not Engine.has_meta("evervale_open_panel"), "once only")
-	check(title._body.find_children("*", "Label", true, false).any(func(l): return l.text == "Act II placeholder art and text"), "the Act II line is there")
+	check(title._body.find_children("*", "Label", true, false).any(func(l): return l.text == "abhiplay"), "the maker's name is there")
 	title._close_panel()
 	check(title._buttons["continue"].visible and not title._buttons["continue"].disabled, "Continue can be chosen")
 	await _close(title)

@@ -1,7 +1,7 @@
 extends Node
 ## Amelia, beside Oliver wherever the story has them together (no class_name; load it by path). exterior_home.gd, the base of every walkable
 ## scene, adds one to each: on the trail and in the cabin while a mission they share is on, in the old garden at the end, and in the community
-## garden while she raises the plants there. Otherwise he is alone, and she is at home with things of her own to do (amelia_at_home.gd).
+## garden while they look through the shed and while she raises the plants there. Otherwise he is alone, and she is at home with things of her own to do (amelia_at_home.gd).
 ## Whatever the scene, she is also there as soon as she speaks, and stays until he leaves it: her words never come from nobody.
 ##
 ## She walks along Oliver's own steps, LAG behind him, so she only stands where he could; she has no collision and never blocks him, a door
@@ -47,7 +47,9 @@ static func together(scene_id: String) -> bool:
 		"town_hall": # the evening of the names (S13)
 			return load("res://scripts/side_quests.gd").night_in(scene_id)
 		"community_garden":
-			return load("res://scripts/memory_tray.gd").is_on()
+			return load("res://scripts/memory_tray.gd").is_on() or load("res://scripts/shed_stranger.gd").together()
+		"college", "silas_study": # the professor, the photograph, and what he keeps upstairs
+			return mission in SHARED and (mission == "EV-MQ-008" or load("res://scripts/silas.gd").hides())
 		"temple_courtyard":
 			return mission == "EV-MQ-011"
 		"town_square":

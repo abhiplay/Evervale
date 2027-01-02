@@ -1,0 +1,24 @@
+{
+  "_note": "Moving in (scripts/moving_boxes.gd): what the movers leave in the front courtyard (ExteriorHome), there only once she has asked, and Amelia asking Oliver to bring it in, once the house has been looked round and both pets are met, just before CS-003 and the furnished house. pos is the middle of the base on the picture; wide and deep are the ground it covers; scale is for its picture (tools/draw_moving_boxes.mjs). door is the ground at the front door where a thing is carried in, and carried_to where it goes from there. ask is played by CoupleTalk; its oliver_* keys describe Amelia.",
+  "items": [
+    {"id": "kitchen", "picture": "box_kitchen", "pos": [520, 612], "wide": 66, "deep": 26},
+    {"id": "books", "picture": "box_books", "pos": [962, 545], "wide": 56, "deep": 26},
+    {"id": "glasses", "picture": "box_tall", "pos": [596, 528], "wide": 53, "deep": 26},
+    {"id": "keepsakes", "picture": "box_small", "pos": [858, 716], "wide": 47, "deep": 24},
+    {"id": "oliver_case", "picture": "suitcase_brown", "pos": [1062, 640], "wide": 60, "deep": 20},
+    {"id": "amelia_case", "picture": "suitcase_green", "pos": [634, 722], "wide": 50, "deep": 20}
+  ],
+  "scale": 0.27,
+  "door": [697, 330, 102, 102],
+  "carried_to": [748, 352],
+  "done_lines": [{"text": "That's the last one. Time to tell Amelia.", "emotion": "happy"}],
+  "oliver_enters_at": [725, 1010],
+  "oliver_route": [[725, 760]],
+  "oliver_beside_amelia": [[-50, 0], [50, 0], [0, -40], [0, 40]],
+  "steps": [
+    {"say": "Amelia", "lines": [{"text": "Oliver, the movers have just left our things in the courtyard. Could you bring the boxes inside, please?", "emotion": "smile", "voice": "amelia_movers"}]},
+    {"say": "Oliver", "lines": [{"text": "All of them?", "emotion": "surprised"}]},
+    {"say": "Amelia", "lines": [{"text": "Four boxes and our two suitcases. Just push them up to the front door.", "emotion": "happy"}]},
+    {"say": "Oliver", "lines": [{"text": "All right. I'm on it.", "emotion": "determined"}]}
+  ]
+}

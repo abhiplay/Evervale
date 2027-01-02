@@ -16,7 +16,7 @@ func _init() -> void:
 		"from_trail": Vector2(590, 215),
 	}
 	EXITS = [
-		{"rect": Rect2(545, 100, 90, 50), "scene": "res://scenes/MountainTrail.tscn", "spawn": "from_viewpoint"}, # the gap in the trees
+		{"rect": Rect2(545, 100, 90, 50), "scene": "res://scenes/MountainTrail.tscn", "spawn": "from_viewpoint"}, # up the dirt path, between the trees
 	]
 	GATE_RECT = Rect2(-20, 600, 44, 140)
 	TALL = [

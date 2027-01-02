@@ -28,6 +28,9 @@ const MORNING_FADE_SECONDS := 1.5
 const BED_COOLDOWN_SECONDS := 1.0
 var _bed_ready_at := 0
 
+const FirstEvening := preload("res://scripts/first_evening.gd")
+const ShedStranger := preload("res://scripts/shed_stranger.gd")
+
 
 func _init() -> void:
 	PICTURE_PATH = "res://assets/environments/bedroom_upstairs.webp"
@@ -70,6 +73,12 @@ func _ready() -> void:
 func _do_action(action: String) -> void:
 	if action == "sleep" and not scripted and not transitioning and not scene_dialogue.is_open \
 			and Time.get_ticks_msec() >= _bed_ready_at:
+		if FirstEvening.is_cooking():
+			scene_dialogue.say(PlayerCharacter.NAME, [{"text": "Something smells good downstairs. Supper first, then bed.", "emotion": "smile"}])
+			return
+		if ShedStranger.tell_due():
+			scene_dialogue.say(PlayerCharacter.NAME, ShedStranger.NOT_YET)
+			return
 		sleep()
 
 
@@ -88,6 +97,7 @@ func sleep() -> void:
 	await _show_asleep()
 	SaveSystem.state.day = int(SaveSystem.state.day) + 1
 	SaveSystem.save_game()
+	SceneSounds.morning() # the birds are up before the light is
 	await get_tree().create_timer(NIGHT_SECONDS).timeout
 	MissionTracker.update()
 	var back := create_tween().set_parallel(true)
@@ -152,16 +162,33 @@ func _overlay(path: String) -> TextureRect:
 ## not asked yet. The flag is written before the words, so the request cannot repeat. Anything else is a plain good morning.
 func _morning() -> void:
 	var world: Dictionary = SaveSystem.state.world_state
-	if MissionTracker.active_mission() == "EV-MQ-002" and world.get("garden_plot_watered", false) == true \
+	if FirstEvening.is_on():
+		world[FirstEvening.SLEPT] = true
+		SaveSystem.save_game()
+		await scene_dialogue.say("Amelia", [
+			{"text": "Good morning, Oliver! Listen to those birds. I slept like a stone.", "emotion": "happy"},
+			{"text": "You said Henry is keeping a seat for you at his café. Go and have that coffee.", "emotion": "smile"},
+			{"text": "And come home afterwards. I have an idea for the front garden, and I want to show you.", "emotion": "happy"},
+		])
+		await scene_dialogue.say("Oliver", [{"text": "Now I'm curious. I won't be long.", "emotion": "smile"}])
+		MissionTracker.update()
+	elif ShedStranger.is_night():
+		world[ShedStranger.SLEPT] = true
+		SaveSystem.save_game()
+		scene_dialogue.conversation(ShedStranger.MORNING)
+		for part in ShedStranger.MORNING:
+			await scene_dialogue.say(part[0], part.slice(1))
+		MissionTracker.update()
+	elif MissionTracker.active_mission() == "EV-MQ-002" and world.get("garden_plot_watered", false) == true \
 			and not world.get("garden_quest_given", false):
 		world["garden_quest_given"] = true
 		SaveSystem.save_game()
 		await scene_dialogue.say("Amelia", [
 			{"text": "Good morning, Oliver! I've been thinking about the front garden since you watered the plot.", "emotion": "happy"},
 			{"text": "I'd love it to feel like ours. Could you find three kinds of wildflowers, and the old watering can?", "emotion": "smile"},
-			{"text": "Henry in the Town Square might know where the old community garden shed is.", "emotion": "thinking"},
+			{"text": "There might be someone in town who knows where to find these.", "emotion": "thinking"},
 		])
-		await scene_dialogue.say("Oliver", [{"text": "Wildflowers and a watering can. I'll go and ask him.", "emotion": "smile"}])
+		await scene_dialogue.say("Oliver", [{"text": "Wildflowers and a watering can. I'll ask around.", "emotion": "smile"}])
 		MissionTracker.update()
 	else:
 		await scene_dialogue.say("Amelia", [{"text": "Good morning, Oliver. Did you sleep well?", "emotion": "smile"}])

@@ -80,7 +80,7 @@ static func paint(canvas: CanvasItem, section: Dictionary, space: Rect2, font_si
 	# Room for the ways out and their words at the edges.
 	var margin := Vector2(font_size * 1.6, font_size * 2.4)
 	for link in section.links:
-		if link.get("side", "") in ["left", "right"]:
+		if link.shown and link.get("side", "") in ["left", "right"]:
 			margin.x = font_size * 6.5
 	var k := minf(minf((space.size.x - margin.x * 2.0) / bounds.size.x, (space.size.y - margin.y * 2.0) / bounds.size.y), 2.1)
 	_paint_at(canvas, section, space.get_center() - bounds.get_center() * k, k, font_size, time, names)
@@ -124,7 +124,12 @@ static func _paint_at(canvas: CanvasItem, section: Dictionary, origin: Vector2, 
 	for link in section.links:
 		if link.shown:
 			_paint_link(canvas, link, rects, origin, k, font_size, names)
-	_paint_pin(canvas, _pin_tip(rects[section.here], font_size), font_size / 13.0, time)
+	var here: Rect2 = rects[section.here]
+	if names and here.size.y < font_size * 5.0:
+		# A very small room: a smaller pin over its name.
+		_paint_pin(canvas, here.position + here.size * Vector2(0.56, 0.36), font_size / 13.0 * 0.8, time)
+	else:
+		_paint_pin(canvas, _pin_tip(here, font_size), font_size / 13.0, time)
 
 
 static func _box(room: Dictionary) -> Rect2:
@@ -166,13 +171,11 @@ static func _picture(scene_id: String) -> Texture2D:
 ## A name at the foot of its room, broken into lines that fit, on a dark band; or in the middle of it.
 static func _words(canvas: CanvasItem, text: String, rect: Rect2, font_size: int, colour: Color, middle: bool) -> void:
 	var font := UiKit.bold_font()
-	var lines := PackedStringArray([""])
-	for word in text.split(" "):
-		var longer := (lines[-1] + " " + word).strip_edges()
-		if lines[-1] != "" and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x - 10.0:
-			lines.append(word)
-		else:
-			lines[-1] = longer
+	var lines := _lines(font, text, rect.size.x - 10.0, font_size)
+	# In a small room the letters are smaller, so that the name leaves some of the picture free.
+	while font_size > 10 and (lines.size() * font_size * 1.15 > rect.size.y * 0.52 or _widest(font, lines, font_size) > rect.size.x - 8.0):
+		font_size -= 1
+		lines = _lines(font, text, rect.size.x - 10.0, font_size)
 	var step := font_size * 1.15
 	var high := step * lines.size()
 	var top := rect.get_center().y - high / 2.0 if middle else rect.end.y - high - font_size * 0.75
@@ -183,6 +186,24 @@ static func _words(canvas: CanvasItem, text: String, rect: Rect2, font_size: int
 		var at := Vector2(rect.get_center().x - wide / 2.0, top + step * i + font_size * 0.88)
 		canvas.draw_string_outline(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 4, Color(INK, 0.9))
 		canvas.draw_string(font, at, lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
+
+
+static func _lines(font: Font, text: String, wide: float, font_size: int) -> PackedStringArray:
+	var lines := PackedStringArray([""])
+	for word in text.split(" "):
+		var longer := (lines[-1] + " " + word).strip_edges()
+		if lines[-1] != "" and font.get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > wide:
+			lines.append(word)
+		else:
+			lines[-1] = longer
+	return lines
+
+
+static func _widest(font: Font, lines: PackedStringArray, font_size: int) -> float:
+	var wide := 0.0
+	for line in lines:
+		wide = maxf(wide, font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+	return wide
 
 
 ## A way between rooms that do not touch: a lane from one to the other.
@@ -221,14 +242,15 @@ static func _paint_link(canvas: CanvasItem, link: Dictionary, rects: Dictionary,
 			words = tip + Vector2(5.0, font_size * 0.35)
 		canvas.draw_string(font, words, link.label, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TEXT)
 		return
-	var b: Rect2 = rects[link.to]
 	if link.has("path"):
-		# A door at each end of the lane.
-		var first: Array = link.path[0]
-		var last: Array = link.path[-1]
-		_paint_door(canvas, Vector2(origin.x + first[0] * CELL.x * k, a.end.y), Vector2(long, thick), colour, link.open)
-		_paint_door(canvas, Vector2(b.position.x, origin.y + last[1] * CELL.y * k), Vector2(thick, long), colour, link.open)
+		# A door at each end of the lane, lying along the wall it goes through. Smaller on a small plan, where two share a wall.
+		var fit := clampf(k / 0.8, 0.65, 1.0) if names else 1.0
+		for end in [[link.path[0], link.path[1]], [link.path[-1], link.path[-2]]]:
+			var at := origin + Vector2(end[0][0], end[0][1]) * CELL * k
+			var upright := is_equal_approx(end[0][1], end[1][1])
+			_paint_door(canvas, at, (Vector2(thick, long) if upright else Vector2(long, thick)) * fit, colour, link.open)
 		return
+	var b: Rect2 = rects[link.to]
 	var left := maxf(a.position.x, b.position.x)
 	var right := minf(a.end.x, b.end.x)
 	if right > left:

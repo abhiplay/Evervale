@@ -37,7 +37,7 @@ func _initialize() -> void:
 	early_room = await _open("res://scenes/BedroomUpstairs.tscn")
 	early_room.sleep()
 	await _pump(early_room, func(): return save.state.world_state.get("garden_quest_given", false) == true and not early_room.scripted, 1500)
-	check(save.state.world_state.get("garden_quest_given", false) == true and _step() == "Ask Henry about the old shed", "the next night Amelia makes the request and the objective moves on (%s)" % _step())
+	check(save.state.world_state.get("garden_quest_given", false) == true and _step() == "Ask around in town", "the next night Amelia makes the request and the objective moves on (%s)" % _step())
 	_close(early_room)
 	print("The start: the house is settled and M01 to M03 are done")
 	_settled()
@@ -62,7 +62,7 @@ func _initialize() -> void:
 	await _pump(room, func(): return world.get("garden_quest_given", false) == true and not room.scripted, 1500)
 	check(int(save.state.day) == 2, "the day is 2")
 	check(world.get("garden_quest_given", false) == true, "Amelia has asked for the wildflowers and the watering can")
-	check(_step() == "Ask Henry about the old shed", "the objective is now Henry (%s)" % _step())
+	check(_step() == "Ask around in town", "the objective is now Henry (%s)" % _step())
 	_close(room)
 
 	print("Henry's tip")
@@ -173,6 +173,9 @@ func _settled() -> void:
 	world["talked_to"] = ["coco", "charlie", "henry_collins"]
 	world["visited_scenes"] = ["cafe"]
 	world["cafe_welcome_done"] = true
+	world["boxes_moved"] = true
+	world["garden_asked"] = true
+	world["first_night_done"] = true
 	save.state.cutscenes_viewed = ["CS-003"]
 	tracker.update()
 

@@ -18,7 +18,7 @@ const HUD_FILE := "res://data/hud.json"
 const FAMILY := {"amelia_bennett": "Amelia", "oliver_bennett": "Oliver", "coco": "Coco", "charlie": "Charlie"}
 ## The conversations the Notes remember, by the world flag the conversation sets, and which of its lines is kept.
 const MEMORY_LINES := {
-	"elder_spoken": 1, "memory_henry_heard": 0, "memory_rose_heard": 0, "memory_townsman_heard": 0, "rose_hale_told": 1,
+	"elder_spoken": 3, "memory_henry_heard": 1, "memory_rose_heard": 1, "memory_townsman_heard": 1, "rose_hale_told": 2,
 }
 ## The trail marks of Signs on the Trail, by the flag set when each is found (scripts/trail_signs.gd).
 const TRAIL_MARKS := {"leaf": "trail_symbol_leaf_seen", "fence": "trail_symbol_fence_seen", "lens": "trail_symbol_lens_seen"}
@@ -425,7 +425,7 @@ static func chapter_name(number: int) -> String:
 const STORY_LINES := {
 	"M01": {"done": "Oliver and Amelia have moved into their new house in Evervale, hoping to build a quiet life, and Coco and Charlie have made themselves at home.",
 		"now": "Oliver and Amelia have just arrived in Evervale, hoping to build a quiet life. The new house is waiting to be explored."},
-	"M02": {"done": "In the Town Square, Henry was the first of the neighbours to say hello.",
+	"M02": {"done": "In the Town Square, everyone had a story to tell, and it was dark before Oliver got home. Amelia had supper waiting.",
 		"now": "The town is only a short walk away. It is time to meet the neighbours."},
 	"M03": {"done": "Henry saved a seat at his café and gave a warm welcome to Evervale.",
 		"now": "Henry has asked them to his café in the Town Square."},
@@ -481,6 +481,7 @@ const PLACE_PICTURES := {
 	"town_hall": ["res://assets/environments/town_hall.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"mountain_trail": ["res://assets/environments/mountain_trail.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"school_garden": ["res://assets/environments/school_garden.png", Rect2(0.1, 0.05, 0.8, 0.75)],
+	"silas_study": ["res://assets/environments/silas_study.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 	"campground": ["res://assets/environments/campground.png", Rect2(0.1, 0.05, 0.8, 0.75)],
 }
 

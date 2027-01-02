@@ -53,7 +53,7 @@ W05 to W15 is a shortcut the guide lists only in its blocked-routes table. W15's
 
 | Flag | Opens | By the game | Tool |
 |---|---|---|---|
-| `woodland_west_open` | W02 <-> W04 | `cabin_lead_known` | `clearing_tool` at the W04 trunk |
+| `woodland_west_open` | W02 <-> W04 | `EV-MQ-005` completed | `clearing_tool` (the old saw) at the W04 trunk |
 | `woodland_boulders_cleared` | W10 <-> W11 | nothing yet | `miners_tool` at the W10 east trail |
 | `woodland_deep_open` | W02-W12, W05-W07, W06-W10 (start range); also required by W05-W15 | nothing yet (P4+) | none |
 | `woodland_passage_open` | W05 <-> W15 | EV-MQ-008 completed | none |

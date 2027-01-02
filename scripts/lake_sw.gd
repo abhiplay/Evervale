@@ -11,7 +11,7 @@ func _init() -> void:
 	SPAWN_DEFAULT = Vector2(172, 100)
 	SPAWN_FROM_MAP = Vector2(172, 100)
 	SPAWNS = {
-		"from_nw": Vector2(172, 100),
+		"from_nw": Vector2(190, 118),
 		"from_se": Vector2(1525, 712),
 	}
 	GATE_RECT = Rect2(0, 0, 0, 0) # no way to the map from here

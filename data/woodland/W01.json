@@ -5,7 +5,7 @@
   "default_spawn": "from_village",
   "spawns": {
     "from_village": [815, 860],
-    "from_W02": [910, 80],
+    "from_W02": [925, 125],
     "from_W03": [440, 440]
   },
   "walkable": [

@@ -27,7 +27,7 @@ func check(condition: bool, message: String) -> void:
 
 func _open(place: String, spawn: String, done: Array, settled: bool) -> Node:
 	save.state = save.new_game_state()
-	save.state.world_state.merge({"opening_stage": "done", "house_task": "done", "our_new_home_done": settled}, true)
+	save.state.world_state.merge({"opening_stage": "done", "house_task": "done", "our_new_home_done": settled, "garden_asked": true}, true)
 	save.state.completed_missions = done.duplicate()
 	save.state.collected_clues = ["EV-CL-001", "EV-CL-002", "EV-CL-003"] if done.has("EV-MQ-004") else []
 	save.state.cutscenes_viewed = ["CS-001", "CS-002", "CS-003"]

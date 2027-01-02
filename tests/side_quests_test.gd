@@ -109,6 +109,8 @@ func _do(scene: Node, step: Dictionary) -> bool:
 		check(false, "%s comes to an end" % step.id)
 	if save.state.world_state.get(step.flag, false) != true:
 		check(false, "pressing E does %s" % step.id)
+	if step.has("change_sound"):
+		check(root.get_node("/root/SceneSounds").last == step.change_sound, "%s is heard with its line (%s)" % [step.id, step.change_sound])
 	return true
 
 

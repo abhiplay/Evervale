@@ -53,6 +53,13 @@ func _initialize() -> void:
 	tracker.note_talked_to("coco")
 	check(_title() == "Say hello to Charlie", "then Charlie")
 	tracker.note_talked_to("charlie")
+	check(_title() == "Talk to Amelia", "then Amelia")
+	save.state.world_state["moving_asked"] = true
+	save.state.world_state["boxes_in"] = ["books", "kitchen"]
+	tracker.update()
+	check(_title() == "Bring the boxes in" and _description().begins_with("2 of 6"), "then the boxes, with how many are in")
+	save.state.world_state["boxes_moved"] = true
+	tracker.update()
 	check(_title() == "Our new home", "then the talk with Oliver")
 	check(not save.state.completed_missions.has("M01"), "M01 waits for the Our New Home talk")
 	save.state.cutscenes_viewed.append("CS-003")
@@ -69,7 +76,18 @@ func _initialize() -> void:
 	tracker.note_talked_to("rose_west")
 	check(not save.state.completed_missions.has("M02"), "meeting Rose alone does not finish First Steps")
 	tracker.note_talked_to("henry_collins")
-	check(save.state.completed_missions.has("M02"), "meeting Henry completes M02")
+	check(_title() == "Meet the neighbours" and not save.state.completed_missions.has("M02"), "Henry and Rose are not all of them")
+	save.state.world_state["met_townsman"] = true
+	save.state.world_state["met_townswoman"] = true
+	save.state.world_state["first_evening"] = true
+	tracker.update()
+	check(_title() == "Head home for supper", "the last neighbour sends him home for supper")
+	save.state.world_state["supper_done"] = true
+	tracker.update()
+	check(_title() == "Get some sleep", "then to bed")
+	save.state.world_state["first_night_done"] = true
+	tracker.update()
+	check(save.state.completed_missions.has("M02"), "the first night completes M02")
 	check(_title() == "A warm welcome", "the objective moves on to the café")
 	tracker.note_visit("cafe")
 	tracker.update()
@@ -78,7 +96,10 @@ func _initialize() -> void:
 	save.state.world_state["cafe_welcome_done"] = true
 	tracker.update()
 	check(save.state.completed_missions.has("M03"), "Henry's welcome in the café completes M03")
-	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "Water the garden plot", "with M03 done A Garden of Our Own is on, starting with the garden plot")
+	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "See what Amelia has planned", "with M03 done A Garden of Our Own is on, starting with Amelia")
+	save.state.world_state["garden_asked"] = true
+	tracker.update()
+	check(tracker.current_step().title == "Water the garden plot", "once she has asked, the garden plot")
 
 	print("Progress made early")
 	_new_state()
@@ -87,6 +108,7 @@ func _initialize() -> void:
 	_moved_in()
 	tracker.note_talked_to("henry_collins")
 	tracker.note_visit("cafe")
+	save.state.world_state["first_night_done"] = true
 	save.state.world_state["cafe_welcome_done"] = true
 	tracker.update()
 	check(save.state.completed_missions == ["M01", "M02", "M03"], "the town and the café count as soon as the missions before them are done")
@@ -101,6 +123,7 @@ func _initialize() -> void:
 	_close(house)
 	save.state.world_state["talked_to"] = ["coco", "charlie", "henry_collins"]
 	save.state.world_state["visited_scenes"] = ["cafe"]
+	save.state.world_state["first_night_done"] = true
 	save.state.world_state["cafe_welcome_done"] = true
 	house = await _open("res://scenes/HomeFloor1.tscn")
 	check(save.state.completed_missions.has("M03"), "walking into the house completes what was already done")
@@ -127,7 +150,9 @@ func _initialize() -> void:
 	talk.action = "interact"
 	talk.pressed = true
 	town._unhandled_input(talk)
-	check(save.state.completed_missions.has("M02"), "talking to Henry completes M02")
+	check(save.state.world_state.get("talked_to", []).has("henry_collins") and _title() == "Meet the neighbours", "talking to Henry counts him, and the others are still to meet")
+	save.state.world_state["first_night_done"] = true
+	tracker.update()
 	check(_title() == "A warm welcome", "and the objective moves on to the café")
 	_close(town)
 
@@ -141,7 +166,10 @@ func _initialize() -> void:
 	cafe._unhandled_input(_interact_event())
 	check(cafe.scene_dialogue.is_open, "Henry says his welcome")
 	check(save.state.completed_missions.has("M03"), "Henry's welcome completes M03")
-	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "Water the garden plot", "with M03 done A Garden of Our Own is on, starting with the garden plot")
+	check(tracker.active_mission() == "EV-MQ-002" and tracker.current_step().title == "See what Amelia has planned", "with M03 done A Garden of Our Own is on, starting with Amelia")
+	save.state.world_state["garden_asked"] = true
+	tracker.update()
+	check(tracker.current_step().title == "Water the garden plot", "once she has asked, the garden plot")
 	_close(cafe)
 
 	print("")

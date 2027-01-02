@@ -71,6 +71,7 @@ func _ready() -> void:
 	add_child(DestinationMarker.new(self, true))
 	add_child(load("res://scripts/evening.gd").new(self)) # night, while he is asked to go home and rest
 	player.position = _start_position()
+	SaveSystem.note_scene(scene_file_path, "", "world_map")
 	MissionTracker.update()
 	refresh_markers()
 	_check_triggers()

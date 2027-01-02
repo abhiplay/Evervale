@@ -27,24 +27,30 @@ const SPOTS := {
 }
 const WINDOW_TRIGGER := Vector2(835, 360)
 const WINDOW_REACH := 120.0
+## The four panes of the window, and where the two behind him are in the glass: the hooded woman, and something much taller behind her.
+const PANES := [Rect2(820.7, 165.2, 25.3, 23.2), Rect2(860.3, 165.2, 24.7, 23.2), Rect2(816.5, 201.0, 29.5, 22.8), Rect2(860.3, 201.0, 24.7, 22.8)]
+## (Held here for good: a picture that is let go after _draw() shows as a flat box.)
+const IN_GLASS := [[preload("res://assets/characters/forest_spirit/standing.png"), Rect2(861, 166, 23, 61), Color(0.1, 0.09, 0.2, 0.95)],
+	[preload("res://assets/portraits/hooded_woman/neutral.png"), Rect2(817, 201, 29, 39), Color(0.55, 0.55, 0.45, 1.0)]]
+const GLASS_CLOSER := 2.8
 const WINDOW_RING := Vector2(853, 198)
 
 ## The prompt frame holds about 20 letters (InteractionPrompt).
 const LABELS := {
-	"table": "Table by the hearth", "notebook": "Silas's notebook",
+	"table": "Table by the hearth", "notebook": "The notebook",
 	"clock": "Wall clock", "clock_set": "Set the clock", "clock_take": "Open the clock",
 	"chest": "Cabinet", "chest_open": "Open the cabinet",
 	"mantel": "Photographs", "mantel_order": "Lay out the photos", "lantern": "Old lantern",
 }
 ## What is said, by beat: a list of [speaker, line, line, ..].
 const BEATS := {
-	"study": [["Oliver", "Books, a mug, a candle still burning. Someone sits here."], ["Amelia", "Then it isn't abandoned at all."]],
+	"study": [["Oliver", "Books, a mug, a candle still burning. Someone sits here."], ["Amelia", {"text": "Then it isn't abandoned at all.", "tense": "unease"}]],
 	"study_again": [["Oliver", "Old books on plants, and the candle still burning."]],
 	"clock": [["Oliver", "Stopped. Someone took the pendulum weight."]],
 	"clock_done": [["Oliver", "A quarter past nine. The case behind the face is empty now."]],
-	"letter": [["Oliver", "\"Meet me at the old bridge after the third bell.\" He never sent it."]],
+	"letter": [["Oliver", {"text": "\"Meet me at the old bridge after the third bell.\" He never sent it.", "tense": "unease"}]],
 	"chest": [["Oliver", "Locked. A small brass keyhole."]],
-	"chest_open": [["Oliver", "The small key fits. There is a notebook inside, wrapped in cloth."], ["Amelia", "It's Silas's. Look at the handwriting."]],
+	"chest_open": [["Oliver", "The small key fits. There is a notebook inside, wrapped in cloth."], ["Amelia", "No name in it. Only an S at the foot of the last page."]],
 	"chest_empty": [["Oliver", "Only the cloth is left inside."]],
 	"photos": [["Oliver", "Four photographs and one empty frame. Our shed photograph would fit it."]],
 	"mantel": [["Oliver", "The photographs stand along the mantel, beside the old lantern."]],
@@ -53,11 +59,24 @@ const BEATS := {
 			"And last, a woman in a hood, outside this very cabin. That date can't be right."],
 		["Oliver", "Behind the last frame, taped to the card: a small brass key."],
 	],
+	# Said between the order of the photographs and the key. The second is for a save in which Oliver has never spoken to him.
+	"professor": [
+		["Amelia", {"text": "Wait. The man with the notebook, in the third one. Oliver, that's the professor.", "emotion": "surprised", "tense": "shock"},
+			{"text": "He told you he never knew them.", "emotion": "worried"}],
+		["Oliver", {"text": "\"Before my time.\" And here he sits at Arthur's table, with the family right behind him.", "emotion": "thinking"},
+			{"text": "There is writing on the back. \"Arthur, and\". The other name is scratched out.", "emotion": "neutral"}],
+	],
+	"professor_new": [
+		["Amelia", {"text": "Wait. The man with the notebook, in the third one. I know that face.", "emotion": "surprised", "tense": "shock"},
+			{"text": "That's the professor from the College. He has never said a word about the Hales.", "emotion": "worried"}],
+		["Oliver", {"text": "There is writing on the back. \"Arthur, and\". The other name is scratched out.", "emotion": "thinking"}],
+	],
 	"notebook": [["Amelia", "\"Where the hours are kept.\" The clock, Oliver."]],
 	"reflection": [
 		["Amelia", "Oliver. Behind you, in the glass."],
 		["Oliver", "There is no one here."],
-		["Amelia", "There was. A woman in a hood. She was looking at the photographs."],
+		["Amelia", "There was. A woman in a hood. She was looking at the photographs.",
+			{"text": "And something stood behind her. Taller than the door.", "emotion": "worried", "tense": "dread"}],
 	],
 	"lantern": [["Oliver", "There is still oil in it. We'll want a light."]],
 }
@@ -91,6 +110,11 @@ var last_go_to := {}
 var _timer := 0.0
 var _rings: Array[Vector2] = []
 var _drawn := ""
+## How much of the two in the window glass is to be seen.
+var in_glass := 0.0:
+	set(value):
+		in_glass = value
+		queue_redraw()
 var _solved_seen := ""
 ## The notebook has just been opened for the first time: Amelia speaks once it is closed.
 var _notebook_open := false
@@ -338,11 +362,18 @@ func _reward() -> void:
 		world["cabin_hub_rewarded"] = true
 		world["cabin_hub_open"] = true
 		SaveSystem.save_game()
-	if done.has("EV-MQ-008") and not _flag("silas_hid_rewarded"):
-		for flag in ["silas_hid_rewarded", "woodland_deep_open", "bridge_route_known", "storm_date_known"]:
-			world[flag] = true
-		SaveSystem.save_game()
-		HudEvents.notification_requested.emit(NOTICE_TRAILS)
+	reward_hid()
+
+
+## What Silas Hid opens the old trails, once. It may end at the College as well as here (silas.gd).
+static func reward_hid() -> void:
+	var world: Dictionary = SaveSystem.state.world_state
+	if not SaveSystem.state.completed_missions.has("EV-MQ-008") or world.get("silas_hid_rewarded", false) == true:
+		return
+	for flag in ["silas_hid_rewarded", "woodland_deep_open", "bridge_route_known", "storm_date_known"]:
+		world[flag] = true
+	SaveSystem.save_game()
+	HudEvents.notification_requested.emit(NOTICE_TRAILS)
 
 
 func _note_cutscene(id: String) -> void:
@@ -353,14 +384,49 @@ func _note_cutscene(id: String) -> void:
 # ---------------------------------------------------------------- what is said
 
 ## Plays a beat, speaker after speaker. The scene is scripted meanwhile, so nothing else can start talking over it.
+func _look_in_glass() -> void:
+	scripted = true
+	click_walker.cancel()
+	sprite.update_movement(Vector2.ZERO)
+	var eye := Node2D.new()
+	eye.position = player.position
+	add_child(eye)
+	camera.follow = eye
+	var far: float = camera.closer
+	var closer := func(k: float) -> void:
+		camera.closer = k
+		camera.fit()
+	var there := create_tween().set_trans(Tween.TRANS_SINE).set_parallel(true)
+	there.tween_property(eye, "position", WINDOW_RING - camera.follow_offset, 0.9)
+	there.tween_method(closer, far, maxf(far, 1.0) * GLASS_CLOSER, 0.9)
+	there.tween_callback(Music.tense.bind("shock")).set_delay(0.45) # its blow falls as they are seen
+	there.tween_property(self, "in_glass", 1.0, 0.5).set_delay(0.7)
+	there.chain().tween_interval(1.3)
+	there.chain().tween_property(self, "in_glass", 0.0, 0.5)
+	there.chain().tween_property(eye, "position", player.position, 0.7)
+	there.tween_method(closer, maxf(far, 1.0) * GLASS_CLOSER, far, 0.7)
+	await there.finished
+	camera.follow = player
+	eye.queue_free()
+	_play("reflection")
+
+
 func _play(beat: String) -> void:
 	scripted = true
-	scene_dialogue.conversation(BEATS[beat])
+	var parts := parts_of(beat)
+	scene_dialogue.conversation(parts)
 	if beat in STORY_BEATS:
 		scene_dialogue.story_moment()
-	for part in BEATS[beat]:
+	for part in parts:
 		await scene_dialogue.say(part[0], part.slice(1))
 	scripted = false
+
+
+## The words of a beat. Over the photographs in their order they find the professor in the third one.
+func parts_of(beat: String) -> Array:
+	if beat != "ordered":
+		return BEATS[beat]
+	return [BEATS.ordered[0]] + BEATS["professor" if _flag("silas_asked") else "professor_new"] + BEATS.ordered.slice(1)
 
 
 ## True when nothing is on: no talk, no screen, no beat, no change of scene.
@@ -406,7 +472,7 @@ func _auto_beats() -> void:
 	elif _flag("cabin_photos_taken") and not _flag("cabin_reflection_seen") and player.position.distance_to(WINDOW_TRIGGER) <= WINDOW_REACH:
 		_note_cutscene("CS-011")
 		_grant("cabin_reflection_seen")
-		_play("reflection")
+		_look_in_glass()
 
 
 ## A click on the thing itself (the clock on the wall, the photographs) counts as a click on its place.
@@ -446,11 +512,26 @@ func _draw() -> void:
 	if _flag("cabin_lantern_taken"):
 		draw_texture_rect_region(load(PICTURE_PATH), LANTERN_GONE, Rect2(CHIMNEY_BESIDE, LANTERN_GONE.size))
 	_draw_clock()
+	if in_glass > 0.0:
+		_draw_glass()
 	for i in SMALL_FRAMES.size():
 		_draw_frame(SMALL_FRAMES[i], PHOTOS[i], 2.5, SMALL_FRAME_ART)
 	_draw_frame(SHED_FRAME, "EV-PH-01" if Puzzle.solved(PUZZLE_PHOTOS) else "", 6.5, SHED_FRAME_ART)
 	for centre in _rings:
 		draw_arc(centre, 30.0, 0.0, TAU, 48, RING_COLOUR, 2.0, true)
+
+
+## The parts of the two that fall on the panes, so the bars and the curtains stay in front.
+func _draw_glass() -> void:
+	for who in IN_GLASS:
+		var picture: Texture2D = who[0]
+		var shade: Color = who[2]
+		shade.a *= in_glass
+		for pane: Rect2 in PANES:
+			var part := pane.intersection(who[1])
+			if part.has_area():
+				var k: Vector2 = picture.get_size() / who[1].size
+				draw_texture_rect_region(picture, part, Rect2((part.position - who[1].position) * k, part.size * k), shade)
 
 
 func _draw_clock() -> void:

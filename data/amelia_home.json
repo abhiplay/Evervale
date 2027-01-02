@@ -1,7 +1,11 @@
 {
-  "_note": "What Amelia does at home while Oliver is out and about without her (scripts/amelia_at_home.gd). She does one thing for a whole visit; each time he comes home from somewhere else she has moved on to the next one in 'order'. pos is where her feet are, in the picture's pixels; art is a strip of two pictures in assets/characters/amelia/home/, wait the seconds each picture stays. She says one of 'lines' in turn. 'planting' is also where she waits while A Garden of Our Own is being planted. 'bedtime' is how she is upstairs on an evening when the story asks Oliver to go home and rest (scripts/evening.gd).",
+  "_note": "What Amelia does at home while Oliver is out and about without her (scripts/amelia_at_home.gd). She does one thing for a whole visit; each time he comes home from somewhere else she has moved on to the next one in 'order'. pos is where her feet are, in the picture's pixels; art is a strip of two pictures in assets/characters/amelia/home/, wait the seconds each picture stays. She says one of 'lines' in turn. 'planting' is also where she waits while A Garden of Our Own is being planted. 'cooking' is supper on the first evening (scripts/first_evening.gd). 'bedtime' is how she is upstairs on an evening when the story asks Oliver to go home and rest (scripts/evening.gd).",
   "order": ["mixing", "planting", "sketching", "watering", "sweeping", "flowers"],
   "activities": {
+    "cooking": {"scene": "home_floor1", "pos": [1075, 862], "art": "mixing", "wait": 0.45, "action": "supper", "lines": [
+      {"text": "Supper's ready.", "emotion": "smile"}]},
+    "waiting": {"scene": "home_floor1", "pos": [440, 648], "art": "sketching", "wait": 0.9, "action": "shed_tell", "lines": [
+      {"text": "There you are. I was starting to worry.", "emotion": "surprised"}]},
     "mixing": {"scene": "home_floor1", "pos": [1110, 800], "art": "mixing", "wait": 0.45, "lines": [
       {"text": "Bread, if the oven behaves. Give it an hour, and don't let Charlie near the bowl.", "emotion": "smile"},
       {"text": "Rose told me to put rosemary in the dough. I think she was right.", "emotion": "happy"}]},

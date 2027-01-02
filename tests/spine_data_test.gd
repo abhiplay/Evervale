@@ -157,7 +157,7 @@ func _initialize() -> void:
 	for id in ["EV-PH-02", "EV-PH-03", "EV-PH-04", "EV-PH-05"]:
 		var photo: Dictionary = data.evidence.get(id, {})
 		check(photo.get("kind", "") == "photo" and ResourceLoader.exists(str(photo.get("front", ""))) and ResourceLoader.exists(str(photo.get("back", ""))), "%s has both faces" % id)
-		check(photo.get("zoom_points", []).size() == 2 and str(photo.get("back_note", "")) != "" and photo.get("facts", []).size() > 0, "%s has facts, a back note and two zoom points" % id)
+		check(photo.get("zoom_points", []).size() == (4 if id == "EV-PH-03" else 2) and str(photo.get("back_note", "")) != "" and photo.get("facts", []).size() > 0, "%s has facts, a back note and its zoom points" % id)
 	check(str(data.evidence.get("EV-PH-04", {}).get("back_note", "")).contains("moon, leaf, wave"), "EV-PH-04's back carries the clue to the river stones")
 	for id in ["EV-CL-005", "EV-CL-006", "EV-CL-007", "EV-CL-008"]:
 		check(data.clues.has(id) and data.evidence.get(id, {}).get("kind", "") == "clue" and data.clues[id].title == data.evidence[id].title, "%s has a card and a record with the same title" % id)

@@ -111,6 +111,14 @@ func _listen(scene) -> void:
 		scene.scene_dialogue.advance()
 
 
+## Hears a scene out that looks away between its lines (the tall figure, forest_spirit.gd), until Oliver is free again.
+func _hear_out(scene) -> void:
+	var until := Time.get_ticks_msec() + 25000
+	while (scene.scripted or scene.scene_dialogue.is_open) and Time.get_ticks_msec() < until:
+		_listen(scene)
+		await process_frame
+
+
 ## Stands at a spot and uses what is nearest there, by the scene's own _do_action, as E does.
 func _use(scene, id: String) -> bool:
 	var there := _items(scene, id)
@@ -223,7 +231,14 @@ func _initialize() -> void:
 	w20.scripted = false
 	_node(w20, "finale")._tick()
 	check(_flag("finale_voices_heard") and w20.scene_dialogue.is_open, "near the beds a voice calls")
+	check(_node(w20, "finale").spirit == null, "nobody is to be seen yet")
+	await _hear_out(w20)
+	var tall = _node(w20, "finale").spirit
+	check(tall != null and tall.position == Finale.SPIRIT_AT and tall.modulate.a > 0.5, "then something tall stands on the east path")
+	check(said.any(func(text): return text.contains("That isn't me")) and said.any(func(text): return text.contains("no nearer")), "Amelia answers, and the hooded woman holds it back")
+	check(w20.camera.follow == w20.player and not w20.transitioning, "the view is back with Oliver")
 	w20 = await _reload(w20, W20)
+	check(_node(w20, "finale").spirit != null and not w20.scripted, "after a reload it is still there")
 	check(_node(w20, "finale").woman.position == Finale.BY_BEDS and _items(w20, "finale_path").size() == 1, "after a reload in the middle he can still go on")
 	check(_use(w20, "finale_path") and _flag("finale_voices_passed"), "they keep to the path")
 	_listen(w20)
@@ -232,7 +247,7 @@ func _initialize() -> void:
 	w20 = await _open(W20)
 	said.clear()
 	check(_use(w20, "finale_path") and _flag("finale_voices_passed"), "and he can go straight there")
-	_listen(w20)
+	await _hear_out(w20)
 	check(said.any(func(text): return text.contains("Leave the flowers")), "the voices are heard then too")
 
 	print("The five beds")
@@ -254,7 +269,8 @@ func _initialize() -> void:
 	w20 = await _reload(w20, W20)
 	notes.clear()
 	check(_use(w20, "finale_promise") and _flag("evflag_094_new_pact") and _flag("evflag_093_garden_restored"), "it is made")
-	_listen(w20)
+	await _hear_out(w20)
+	check(_node(w20, "finale").spirit == null, "with the promise the tall figure is gone")
 	check(notes.has("The village gathers in the square"), "and the square is next")
 	check(_step() == "Join the lantern evening", "the objective says so")
 	_node(w20, "finale")._tick()

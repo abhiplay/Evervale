@@ -111,6 +111,14 @@ func _listen(scene) -> void:
 		scene.scene_dialogue.advance()
 
 
+## Hears a scene out that looks away between its lines (the tall figure, forest_spirit.gd), until Oliver is free again.
+func _hear_out(scene) -> void:
+	var until := Time.get_ticks_msec() + 25000
+	while (scene.scripted or scene.scene_dialogue.is_open) and Time.get_ticks_msec() < until:
+		_listen(scene)
+		await process_frame
+
+
 ## Stands at a spot and uses what is nearest there, by the scene's own _do_action, as E does.
 func _use(scene, id: String) -> bool:
 	var there := _items(scene, id)
@@ -211,7 +219,7 @@ func _initialize() -> void:
 	_node(scene, "finale")._tick()
 	_walk(_items(scene, "finale_path")[0].pos)
 	check(scene.scene_dialogue.is_open and _flag("finale_voices_heard"), "a voice calls on the way to the beds")
-	_listen(scene)
+	await _hear_out(scene)
 	await process_frame
 	await _do("finale_path")
 	check(_step() == "Restore the five beds", "they did not follow it")
@@ -223,6 +231,7 @@ func _initialize() -> void:
 	check(_step() == "Make the promise", "the five beds are planted")
 	_node(scene, "finale")._tick()
 	await _do("finale_promise")
+	await _hear_out(scene)
 	check(_step() == "Join the lantern evening", "the promise is made, and the village is next")
 	check(tracker.active_mission() == "EV-MQ-011" and save.state.completed_missions == BEFORE, "the mission goes on")
 	var kept := RegEx.create_from_string(KEPT_BACK)

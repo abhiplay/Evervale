@@ -5,6 +5,8 @@ extends Node
 ## When a set scene has its own Amelia (the opening, the ending), this one is not there. amelia_companion.gd knows her figure by "figure".
 
 const Evening = preload("res://scripts/evening.gd")
+const FirstEvening = preload("res://scripts/first_evening.gd")
+const ShedStranger = preload("res://scripts/shed_stranger.gd")
 const DATA := "res://data/amelia_home.json"
 const ART := "res://assets/characters/amelia/home/%s.png"
 const NIGHT_DRESS := "res://assets/characters/amelia_night/idle/idle_%s.png"
@@ -38,8 +40,15 @@ func _init(host: Node2D = null) -> void:
 ## What she is doing at home now (not only in this scene).
 static func activity(data: Dictionary) -> String:
 	var world: Dictionary = SaveSystem.state.world_state
-	if world.get("our_new_home_done", false) != true or load("res://scripts/ending_sequence.gd").is_due():
+	if world.get("our_new_home_done", false) != true or load("res://scripts/ending_sequence.gd").is_due() \
+			or ShedStranger.together(): # she has gone ahead to the Community Garden
 		return ""
+	if FirstEvening.is_cooking():
+		return "cooking"
+	if FirstEvening.ask_due():
+		return "planting"
+	if ShedStranger.tell_due():
+		return "waiting"
 	if Evening.is_night():
 		return "bedtime"
 	if MissionTracker.active_mission() == "EV-MQ-002" and world.get("garden_flowers_done", false) == true:
@@ -85,6 +94,16 @@ func _process(delta: float) -> void:
 	_open = open
 
 
+## She leaves what she is doing to come to him (CoupleTalk, which walks a figure of her from here). Where she stood, or INF when she is not here.
+func come() -> Vector2:
+	if figure == null or not figure.visible or doing == "bedtime":
+		return Vector2.INF
+	doing = ""
+	_place({})
+	_wait = 1.0
+	return figure.position
+
+
 func _look() -> void:
 	var now := activity(_data)
 	var part: Dictionary = _data.get(now, _data.activities.get(now, {}))
@@ -118,6 +137,8 @@ func _place(part: Dictionary) -> void:
 	_sprite.texture = load(NIGHT_DRESS % "south_west" if doing == "bedtime" else ART % part.art)
 	_sprite.offset = Vector2(0, _sprite.texture.get_height() / 2.0 - FEET)
 	_item = {"id": TALK_ID, "pos": figure.position, "label": "Talk", "speaker": PlayerCharacter.COMPANION_NAME, "character": TALK_ID, "lines": [_line()]}
+	if part.has("action"):
+		_item["action"] = part.action
 	_body = StaticBody2D.new()
 	_body.name = "Feet_amelia_home"
 	_body.position = figure.position

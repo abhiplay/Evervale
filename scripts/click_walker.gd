@@ -55,6 +55,21 @@ func invalidate() -> void:
 	_grid = null
 
 
+## Something solid moved within this part of the scene (a pushed box): only the cells round it are looked at again.
+func refresh(part: Rect2) -> void:
+	if _grid == null:
+		return
+	var feet := _feet()
+	var query := _feet_query()
+	var space := _body.get_world_2d().direct_space_state
+	var from := _cell_of(part.position - Vector2(40, 40))
+	var to := _cell_of(part.end + Vector2(40, 40))
+	for row in range(from.y, to.y + 1):
+		for col in range(from.x, to.x + 1):
+			query.transform = Transform2D(feet.rotation, _centre(Vector2i(col, row)) + feet.position)
+			_grid.set_point_solid(Vector2i(col, row), not space.intersect_shape(query, 1).is_empty())
+
+
 ## Sets off for the target. via, when given, is passed through first (the road in front of a place on the map).
 ## Returns false when there is no way there.
 func go_to(target: Vector2, interact_on_arrival: bool = false, via: Vector2 = Vector2.INF) -> bool:

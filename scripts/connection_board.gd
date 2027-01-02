@@ -15,7 +15,7 @@ const LABEL := "Lay out the evidence"
 const PUZZLES := ["EV-PZ-006-A", "EV-PZ-006-B", "EV-PZ-006-C"]
 const CONNECTED := ["EV-PH-05", "EV-CL-002", "EV-CL-007", "EV-PH-04", "EV-CL-005", "EV-CL-006", "EV-CL-008"]
 const TRUTH_SPEAKER := "Amelia"
-const TRUTH_LINES := ["The girl in the photographs, the woman in the hood. Oliver, it's the same person.", "The daughter. Silas knew she was alive."]
+const TRUTH_LINES := [{"text": "The girl in the photographs, the woman in the hood. Oliver, it's the same person.", "tense": "shock"}, "The daughter. Silas knew she was alive."]
 const RING := Color(0.95, 0.88, 0.65, 0.55)
 
 var scene

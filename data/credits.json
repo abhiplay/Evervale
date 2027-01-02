@@ -1,10 +1,79 @@
 {
-  "_note": "The title screen's Credits page (scripts/ui/title_panels.gd). Each section has a heading and lines. '(add names)' marks where the owner still has to put real names in.",
+  "_note": "The title screen's Credits page (scripts/ui/title_panels.gd). Each section has a heading and lines. Where each recording comes from, with its link: docs/SOUND_SOURCES.md.",
   "title": "Evervale",
   "sections": [
-    {"heading": "Game design and story", "lines": ["(add names)"]},
-    {"heading": "Art", "lines": ["(add names)", "Act II placeholder art and text"]},
-    {"heading": "Code", "lines": ["(add names)"]},
-    {"heading": "Engine", "lines": ["Godot 4.7"]}
+    {
+      "heading": "Created by",
+      "lines": [
+        "abhiplay"
+      ]
+    },
+    {
+      "heading": "Story and game design",
+      "lines": [
+        "abhiplay"
+      ]
+    },
+    {
+      "heading": "Code",
+      "lines": [
+        "abhiplay",
+        "with Claude by Anthropic"
+      ]
+    },
+    {
+      "heading": "Characters, places and items",
+      "lines": [
+        "Painted with ChatGPT image generation",
+        "Directed, cut and placed for Evervale"
+      ]
+    },
+    {
+      "heading": "Music",
+      "lines": [
+        "Composed in code for Evervale"
+      ]
+    },
+    {
+      "heading": "Sound",
+      "lines": [
+        "Story sounds, menus, puzzles and garden sounds",
+        "made in code for Evervale",
+        "Animal and tool sounds made with ElevenLabs",
+        "Item pickup sound from Pixabay"
+      ]
+    },
+    {
+      "heading": "Voices",
+      "lines": [
+        "Made with ElevenLabs"
+      ]
+    },
+    {
+      "heading": "Field recordings",
+      "lines": [
+        "Public domain and CC0, from Wikimedia Commons",
+        "Joseph Sardin  ·  Denis Chardonnet",
+        "stephan  ·  Hastdutoene  ·  hc  ·  aldor",
+        "ezwa  ·  natalie  ·  avphillips  ·  alys",
+        "earthcalling  ·  lezer  ·  freemaster2",
+        "Insanejeff  ·  Jono0221  ·  leonmire",
+        "Doitashimashite  ·  stilgar  ·  Marble Toast"
+      ]
+    },
+    {
+      "heading": "Engine",
+      "lines": [
+        "Made with Godot 4.7",
+        "godotengine.org/license"
+      ]
+    },
+    {
+      "heading": "Thank you",
+      "lines": [
+        "To everyone who walked the old paths",
+        "and remembered."
+      ]
+    }
   ]
 }

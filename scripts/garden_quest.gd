@@ -48,6 +48,8 @@ var _key := ""
 var _plot_node: Sprite2D
 var _socket_ground := {}
 var _flower_nodes := {}
+## The marks over the spots where something is to be done now: interactable id -> Mark.
+var marks := {}
 var _border_nodes: Array = []
 ## The plot stays dry in the picture until the water is on it.
 var _still_dry := false
@@ -85,6 +87,41 @@ class Mound extends Node2D:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, 26.0, Color("#8a6a4a"))
 		draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 24, Color(0, 0, 0, 0.3), 2.0)
+
+
+## Shows where to plant or water: a gold ring that breathes round the spot, over the grass and the flowers, the flower that belongs there
+## seen faintly, and an arrow pointing down at it until Oliver is close.
+class Mark extends Node2D:
+	const GOLD := Color("#ffd76a")
+	const INK := Color(0.16, 0.09, 0.03)
+	const CLOSE := 75.0
+	var half := Vector2(38, 19)
+	var host: Node2D
+	var _time := 0.0
+
+	func _process(delta: float) -> void:
+		_time += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var breath := 0.5 + 0.5 * sin(_time * 3.4)
+		draw_colored_polygon(_ring(0.0).slice(0, 40), Color(GOLD, 0.28 + 0.22 * breath))
+		draw_polyline(_ring(0.0), Color(INK, 0.7), 8.0, true)
+		draw_polyline(_ring(0.0), GOLD.lightened(0.25 * breath), 4.5, true)
+		draw_polyline(_ring(5.0 + 10.0 * breath), Color(GOLD, 0.8 * (1.0 - breath)), 3.0, true)
+		if host.player.position.distance_to(position) < CLOSE:
+			return
+		var tip := Vector2(0, -half.y - 42.0 - 7.0 * breath)
+		var shape := PackedVector2Array([tip, tip + Vector2(-17, -19), tip + Vector2(-7, -19), tip + Vector2(-7, -38), tip + Vector2(7, -38), tip + Vector2(7, -19), tip + Vector2(17, -19)])
+		draw_colored_polygon(shape, GOLD)
+		shape.append(shape[0])
+		draw_polyline(shape, INK, 2.5, true)
+
+	func _ring(wider: float) -> PackedVector2Array:
+		var points := PackedVector2Array()
+		for i in 41:
+			points.append(Vector2.from_angle(TAU * i / 40.0) * (half + Vector2(wider, wider * 0.6)))
+		return points
 
 
 func _init(host: Node2D) -> void:
@@ -165,12 +202,13 @@ func _done_sockets() -> Array:
 ## Rebuilds what is shown when the saved state it depends on has changed.
 func _sync() -> void:
 	var world := _world()
-	var key := "%s|%s|%s|%s|%s|%s|%s" % [_still_dry, _plot_available(), world.get("garden_plot_watered", false), _sockets_shown(), str(_done_sockets()), world.get("garden_decorated", false), _active()]
+	var key := "%s|%s|%s|%s|%s|%s|%s|%s" % [_ready_to_plant(), _still_dry, _plot_available(), world.get("garden_plot_watered", false), _sockets_shown(), str(_done_sockets()), world.get("garden_decorated", false), _active()]
 	if key == _key:
 		return
 	_key = key
 	_rebuild_interactables()
 	_rebuild_sprites()
+	_rebuild_marks()
 
 
 func _rebuild_interactables() -> void:
@@ -185,6 +223,43 @@ func _rebuild_interactables() -> void:
 			if not _done_sockets().has(socket.id):
 				kept.append({"id": "garden_socket_" + socket.id, "pos": socket.pos, "label": "Plant %s here" % socket.name})
 	_host.interactables = kept
+
+
+## The sockets he can plant now: with the can, and the flower that belongs there.
+func _ready_to_plant() -> Array:
+	var bag: Dictionary = SaveSystem.state.inventory
+	if not _sockets_shown() or int(bag.get("watering_can", 0)) <= 0:
+		return []
+	return SOCKETS.filter(func(s): return not _done_sockets().has(s.id) and int(bag.get(s.item, 0)) > 0).map(func(s): return s.id)
+
+
+func _rebuild_marks() -> void:
+	for id in marks:
+		marks[id].queue_free()
+	marks = {}
+	if _plot_available() and _world().get("garden_asked", false) == true and _world().get("garden_plot_watered", false) != true:
+		marks["garden_plot"] = _mark(PLOT_RECT.get_center(), Vector2(72, 44))
+	for id in _ready_to_plant():
+		var socket := _socket(id)
+		var mark := _mark(socket.pos, Vector2(38, 19))
+		var ghost := Sprite2D.new()
+		ghost.texture = load(ART_DIR + socket.art + ".png")
+		ghost.scale = Vector2.ONE * PLANTED_SCALE
+		ghost.offset = Vector2(0, -ghost.texture.get_height() * 0.4)
+		ghost.modulate = Color(1, 1, 1, 0.65)
+		mark.add_child(ghost)
+		marks["garden_socket_" + id] = mark
+
+
+func _mark(at: Vector2, half: Vector2) -> Mark:
+	var mark := Mark.new()
+	mark.host = _host
+	mark.half = half
+	mark.position = at
+	# On the ground, over the grass, the bare soil and the plot, under everybody's feet.
+	mark.z_index = -1
+	_host.add_child(mark)
+	return mark
 
 
 func _rebuild_sprites() -> void:
@@ -281,6 +356,7 @@ func interact_plot() -> void:
 	_host.scripted = false
 	await _host.scene_dialogue.say("Oliver", [
 		{"text": "There. It already looks darker, and I think I see a little green coming through.", "emotion": "smile"},
+		{"text": "And the day is gone again. That's enough for today. Time for bed.", "emotion": "neutral"},
 	])
 	MissionTracker.update()
 	_busy = false

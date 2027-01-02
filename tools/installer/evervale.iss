@@ -1,5 +1,5 @@
 ; The Windows installer of Evervale. Build the game into build/windows first (see docs/TECHNICAL_BASELINE.md), then compile this with Inno Setup.
-#define Version "0.1.0"
+#define Version "0.1.6"
 
 [Setup]
 AppId={{6E0E6B1C-3D5B-4F0C-9A57-5C1B8E7D2A41}

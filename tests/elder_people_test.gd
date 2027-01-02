@@ -82,6 +82,7 @@ func _initialize() -> void:
 	check(world.get("elder_spoken", false) == true, "the first talk sets elder_spoken")
 	var text := JSON.stringify(first).to_lower()
 	check(text.contains("favours") and text.contains("journal") and text.contains("rose"), "she points at both roads: favours, and the journal with Rose")
+	check(text.contains("we found an old journal") and text.find("we found an old journal") < text.find("the hales.") and not text.contains("you have been asking"), "Oliver asks about the Hales before the elder speaks of them")
 	check(text.contains("names matter"), "names matter in Evervale")
 	check(not world.get("hale_path_done", false), "she does not refuse, and she does not hand it over either")
 	var again := await _talk(town, "elder_ashby")

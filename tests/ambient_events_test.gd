@@ -229,7 +229,17 @@ func _initialize() -> void:
 	await process_frame
 	check(scene.scene_dialogue.is_open and _flag("ambient_voice_heard"), "it calls on the path that leads nowhere")
 	await _listen()
-	check(_heard("not me") and not scene.scripted, "and he can go again")
+	var called := _heard("not me")
+	var tall := 0.0
+	var until := Time.get_ticks_msec() + 20000
+	while not scene.scene_dialogue.is_open and Time.get_ticks_msec() < until:
+		var spirit = scene.find_child("ForestSpirit", true, false)
+		if spirit != null:
+			tall = maxf(tall, spirit.modulate.a)
+		await process_frame
+	check(tall > 0.9 and scene.find_child("ForestSpirit", true, false) == null and scene.camera.follow == scene.player, "something tall stands by the stream for a moment")
+	await _listen()
+	check(called and _heard("Look at Coco") and not scene.scripted, "and he can go again")
 	await _walk(Vector2(745, 100))
 	check(scene.player.position.distance_to(Vector2(745, 100)) < 20.0, "back up the path")
 	_reload()

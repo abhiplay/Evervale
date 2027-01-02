@@ -88,6 +88,8 @@ func _ready() -> void:
 	prompt.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	bottom_centre.add_child(prompt)
 
+	add_child(load("res://scripts/ui/chapter_card.gd").new()) # the title of each chapter as it begins
+
 	# The inventory and the item viewer sit above the corners, and stay usable on the title screen.
 	var screens := CanvasLayer.new()
 	screens.layer = 21

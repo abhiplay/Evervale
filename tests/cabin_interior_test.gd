@@ -177,8 +177,15 @@ func _initialize() -> void:
 	check(not _flag("cabin_reflection_seen"), "away from the window nothing shows")
 	s.player.position = s.WINDOW_TRIGGER
 	s._tick()
-	check(_flag("cabin_reflection_seen") and s.scene_dialogue.is_open, "near the window the glass shows her")
+	check(_flag("cabin_reflection_seen") and s.scripted, "near the window the glass shows her")
 	check(save.state.cutscenes_viewed.has("CS-011"), "and the scene is recorded")
+	var clearest := 0.0
+	var until := Time.get_ticks_msec() + 15000
+	while not s.scene_dialogue.is_open and Time.get_ticks_msec() < until:
+		clearest = maxf(clearest, s.in_glass)
+		await process_frame
+	check(clearest > 0.95 and s.in_glass < 0.01 and s.camera.follow == s.player, "the two are seen in the glass, then gone, and the view is back")
+	check(s.scene_dialogue.is_open, "Amelia has seen them too")
 	_dismiss(s)
 	s._tick()
 	check(not s.scene_dialogue.is_open, "only once")
@@ -215,8 +222,9 @@ func _initialize() -> void:
 
 	print("What Silas Hid")
 	check(tracker.active_mission() == "EV-MQ-008", "it is on")
+	save.state.world_state["silas_confronted"] = true # the talk at the College: tests/silas_test.gd
 	s._tick()
-	check(_item(s, "cabin_table").label == "Silas's notebook", "the table offers the notebook")
+	check(_item(s, "cabin_table").label == "The notebook", "the table offers the notebook")
 	s._do_action(_item(s, "cabin_table").action)
 	check(views == ["silas_notebook"] and save.state.opened_items.get("silas_notebook", false) == true, "it opens, and counts as read")
 	await _close_screens()
@@ -268,7 +276,7 @@ func _initialize() -> void:
 	await _close(s)
 
 	print("What Silas Hid, the clock first and the notebook from the inventory")
-	_state(BEFORE + ["EV-MQ-006", "EV-MQ-007"], ["cabin_key_found", "cabinet_opened"], ["cabinet_key", "silas_notebook"])
+	_state(BEFORE + ["EV-MQ-006", "EV-MQ-007"], ["cabin_key_found", "cabinet_opened", "silas_confronted"], ["cabinet_key", "silas_notebook"])
 	save.state.collected_clues.append("EV-CL-005")
 	s = await _open()
 	P.attempt("EV-PZ-003", ["h9", "m15"])
@@ -305,7 +313,7 @@ func _initialize() -> void:
 	check(stub.used == ["board:lay"], "its action goes to the board")
 	_item(s, "cabin_table")["action"] = "cabin:study"
 	s._tick()
-	check(_item(s, "cabin_table").label == "Silas's notebook", "and the table is its own again afterwards")
+	check(_item(s, "cabin_table").label == "The notebook", "and the table is its own again afterwards")
 	save.state.world_state["evflag_090_truth_understood"] = true
 	check(s.act("cabin:mantel") == "lantern" and int(save.state.inventory.get("lantern", 0)) == 1, "then the lantern can be taken")
 	_dismiss(s)

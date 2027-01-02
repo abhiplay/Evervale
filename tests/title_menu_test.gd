@@ -3,7 +3,7 @@ extends SceneTree
 ## shows the one real slot (thumbnail, chapter, place, day, date and time) or an empty-slot message, and Back and Esc close it;
 ## Settings has Audio, Graphics, Controls and Gameplay with the real options and walk speed works; Gallery shows an inviting empty
 ## state on a new game (nothing locked named or counted) and the pictures found after seeding, opens one larger and steps back;
-## Credits reads data/credits.json (with the (add names) placeholders); Quit asks first and does not quit without a yes; the
+## Credits reads data/credits.json (the people and the tools, and who recorded the sounds); Quit asks first and does not quit without a yes; the
 ## panels fit the window at 960x540, 1600x900 and a phone shape.
 ## Run: Godot --headless --path . -s res://tests/title_menu_test.gd
 
@@ -310,14 +310,14 @@ func _initialize() -> void:
 
 	print("Credits")
 	var data: Dictionary = load("res://scripts/ui/title_panels.gd").credits_data()
-	check(str(data.title) == "Evervale" and data.sections.size() == 4, "data/credits.json has Evervale and four sections")
+	check(str(data.title) == "Evervale" and data.sections.size() == 10, "data/credits.json has Evervale and ten sections")
 	var headings: Array = data.sections.map(func(s): return str(s.heading))
-	check(headings == ["Game design and story", "Art", "Code", "Engine"], "the sections are those asked for")
+	check(headings == ["Created by", "Story and game design", "Code", "Characters, places and items", "Music", "Sound", "Voices", "Field recordings", "Engine", "Thank you"], "the sections are those asked for")
 	screen._on_pressed("credits")
 	await _frames()
 	var text := _all_text(screen._body)
 	check("EVERVALE" in text and "Godot 4.7" in text and not "Licensed sprites" in text, "the page shows what the file says")
-	check(text.count("(add names)") == 3, "three (add names) placeholders wait for the owner")
+	check(not "(add names)" in text and "Joseph Sardin" in text, "nothing is left to fill in, and the recordists are named")
 	check(not _has_spoiler(text), "no spoilers in the credits")
 	_esc(screen)
 	await _frames()

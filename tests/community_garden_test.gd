@@ -151,10 +151,10 @@ func _initialize() -> void:
 	check(not garden.GATE_RECT.has_point(garden.player.position) and garden.player.position.y < garden.GATE_RECT.position.y - 40, "the spawn is well above the gate")
 	check(save.state.current_location == "greenhouse", "the saved place is the Community Garden")
 	check(garden.get_children().any(func(n): return n is StaticBody2D), "the garden has solid collisions (the shed among them)")
-	check(garden.find_child("Shed", true, false) == null, "no code-drawn shed: the closed shed is part of the painted backdrop")
+	check(garden.find_child("Shed", true, false) == null, "no code-drawn shed")
 	check(garden.PICTURE_PATH.ends_with("garden/community_garden.webp") and garden.get_children().any(func(n): return n is Sprite2D and n.texture != null and n.texture.resource_path == garden.PICTURE_PATH), "the painted garden backdrop is the ground")
 	var shed_open = garden.find_child("ShedOpen", true, false)
-	check(shed_open != null and shed_open.texture.resource_path.ends_with("garden/shed_open.png") and not shed_open.visible, "the open shed picture is there but hidden until the shed is opened")
+	check(shed_open != null and shed_open.texture.resource_path.ends_with("garden/shed_front_open.png") and not shed_open.visible and garden.find_child("ShedClosed", true, false).visible, "the closed shed stands there, and the open one is hidden until it is opened")
 	for i in 60:
 		garden.move_player(Vector2(0, -1), 0.0)
 		await physics_frame
@@ -192,7 +192,7 @@ func _initialize() -> void:
 	garden._update_nearby()
 	check(_shed_label(garden) == "Shed (empty)", "after opening the prompt is Shed (empty)")
 	check(notes.any(func(n): return n.contains("watering can")), "opening the shed gives a notification")
-	check(garden.find_child("ShedOpen", true, false).visible, "the open shed picture shows once the shed is opened")
+	check(garden.find_child("ShedOpen", true, false).visible and not garden.find_child("ShedClosed", true, false).visible, "the open shed picture shows once the shed is opened")
 	garden._do_action("shed")
 	await _pump(garden, func(): return not garden._shed_busy)
 	check(int(save.state.inventory.get("watering_can", 0)) == 1, "the can is not given twice")

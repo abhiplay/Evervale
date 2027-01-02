@@ -1,6 +1,6 @@
 extends SceneTree
-## Arrows on the floor (exit_arrows.gd): every open way in and out of every scene has one, on ground he can stand on; a shut way has
-## none until it opens; the world map has none.
+## Arrows on the floor (exit_arrows.gd): in the forest, on the trail and in the cave every open way has one, on ground he can stand on; a shut
+## way has none until it opens; elsewhere only a way that was hidden or locked has one, and doors, gates and stairs have none.
 ## Run: godot --headless --path . -s tests/exit_arrows_test.gd   (all, 100 s; or half of the scenes each with -- 1 and -- 2, at the same time)
 
 const NO_ARROWS := ["WorldMap", "StartScreen", "Home"]
@@ -59,10 +59,13 @@ func _check_scene(path: String) -> void:
 		check("%s has no arrows" % id, node == null)
 	else:
 		var problems: Array[String] = []
-		if node == null or node.arrows.is_empty():
+		var wild: bool = scene.get("SCENE_ID") != null and (scene.SCENE_ID in node.WILD or scene.SCENE_ID.begins_with("woodland_"))
+		if wild and node.arrows.is_empty():
 			problems.append("no arrows")
+		elif not wild and node._ways.any(func(way): return way.always and way.requires == ""):
+			problems.append("an arrow at a way that shows what it is")
 		else:
-			for way in node._ways:
+			for way in node._ways.filter(func(w): return w.always):
 				var near := false
 				for arrow in node.arrows:
 					near = near or (way.has("arrow") and arrow.dir == way.arrow.dir and arrow.pos.distance_to(way.arrow.pos) < node._tall * node.SHARED)
@@ -73,9 +76,9 @@ func _check_scene(path: String) -> void:
 					if gap > node._tall * (3.0 if node.PLACED.values().any(func(p): return p.pos == way.arrow.pos) else 1.5):
 						problems.append("the arrow to %s is %d px from its way" % [way.to, gap])
 			for arrow in node.arrows:
-				if not node._fits(arrow.pos) and not arrow.get("on_stairs", false):
+				if not node._fits(arrow.pos):
 					problems.append("the arrow to %s is on something solid" % arrow.to)
-		check("%s: every way has its arrow%s" % [id, "" if problems.is_empty() else " - " + ", ".join(problems)], problems.is_empty())
+		check("%s: %s%s" % [id, "%d arrows, where they should be" % node.arrows.size() if node != null else "", "" if problems.is_empty() else " - " + ", ".join(problems)], problems.is_empty())
 	scene.free()
 
 

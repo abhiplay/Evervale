@@ -7,7 +7,7 @@
   "spawns": {
     "from_W03": [110, 858],
     "from_W05": [1590, 175],
-    "from_W02": [570, 75]
+    "from_W02": [578, 125]
   },
   "walkable": [
     [[0,941],[12,941],[131,900],[247,826],[329,755],[415,688],[494,638],[581,620],[692,639],[794,665],[922,670],[1048,649],[1144,627],[1247,576],[1323,507],[1412,439],[1483,378],[1565,305],[1641,219],[1672,126],[1672,68],[1648,12],[1607,74],[1559,161],[1495,235],[1417,302],[1348,361],[1257,433],[1193,504],[1116,553],[1032,571],[918,590],[806,585],[708,561],[579,540],[466,562],[365,612],[271,685],[193,754],[89,820],[0,867],[0,871]],
@@ -21,17 +21,17 @@
       "blocked_message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand." }
   ],
   "blockers": [
-    { "id": "W04_W02_trunk", "exit": "W04_to_W02", "polygon": [[520,215],[670,215],[670,330],[520,330]],
+    { "id": "W04_W02_trunk", "exit": "W04_to_W02", "polygon": [[505,200],[670,200],[670,345],[640,358],[580,382],[505,412]],
       "requires": "woodland_west_open",
       "message": "The fallen trunk lies right across the old track. It is too big to climb or shift by hand.",
       "art": { "cleared": "res://assets/environments/woodland/blockers/w04_trunk_cleared.png", "pos": [630, 640], "width": 1040 },
-      "open": { "looks": { "W04_trail_fence": { "lines_again": ["Three posts and a rail, on the piece of the trunk beside the track. Whoever sawed through it went round the carving."] } } } }
+      "open": { "looks": { "W04_trail_fence": { "lines_again": ["Three posts and a rail, on the piece of the trunk beside the track. I sawed well clear of the carving."] } } } }
   ],
   "interactables": [
     { "id": "W04_worn_path", "pos": [800, 625], "label": "Worn path",
       "lines": ["The path is worn smooth here. Plenty of people have walked it, though not lately."] },
-    { "id": "W04_trail_fence", "pos": [516, 322], "label": "Carved mark", "flag": "trail_symbol_fence_seen",
-      "lines": ["On the great fallen trunk, where it crosses the old track, someone has cut a fence: three short posts and a rail.", "The same hand again, cut into the trunk beside the old track."],
-      "lines_again": ["Three posts and a rail, cut into the fallen trunk. The middle mark of the three along the trail."] }
+    { "id": "W04_trail_fence", "pos": [522, 378], "label": "Carved mark", "flag": "trail_symbol_fence_seen",
+      "lines": ["On the great fallen trunk, where it crosses the old track, someone has cut a fence: three short posts and a rail.", "The same hand again. And there is a split in the wood below it, with something pushed deep inside. I cannot reach it.", "If I had a saw, I could cut the trunk through. That would open the old track as well."],
+      "lines_again": ["Three posts and a rail, cut into the fallen trunk. The middle mark of the three along the trail.", "Something is pushed into the split below it. It would take a saw to get at it."] }
   ]
 }

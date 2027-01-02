@@ -14,7 +14,7 @@ extends RefCounted
 ## begin_side() until its completion conditions hold, and never changes the story's own objective. One without completion
 ## conditions is not built yet and never runs.
 ## A mission's objective_steps are shown in order: the first step whose "until" condition does not hold yet is the
-## objective. A step with an empty title hides the objective (the opening, while it plays). GameData.CONDITION_KINDS lists
+## objective; an "or" condition that holds passes the step as well. A step with an empty title hides the objective (the opening, while it plays). GameData.CONDITION_KINDS lists
 ## the kinds, and GameData checks the mission data against it when the game starts.
 
 
@@ -99,7 +99,7 @@ static func current_step() -> Dictionary:
 		return {}
 	var mission: Dictionary = GameData.missions[id]
 	for step in mission.get("objective_steps", []):
-		if not condition_met(str(step.get("until", ""))):
+		if not condition_met(str(step.get("until", ""))) and not (step.has("or") and condition_met(str(step.or))):
 			return step
 	return {"title": mission.get("title", id), "description": mission.get("short_description", "")}
 
@@ -179,7 +179,7 @@ static func condition_met(condition: String) -> bool:
 
 ## Fills the counts an objective's description can name: {house_seen} and {house_areas}, the places of the house looked at
 ## so far and in all (data/home_events.json); {flowers_picked} (of 3) and {sockets_done} (of 3) for A Garden of Our Own;
-## {favours_done} (of 2) and {memories_heard} (of 2) for A Name from the Past;
+## {boxes_in} (of 6) for the moving in; {neighbours_met} (of 4) for First Steps; {favours_done} (of 2) and {memories_heard} (of 2) for A Name from the Past;
 ## {symbols_seen} (of 3) for Signs on the Trail; {plants_found} (of 5) for The Living Garden.
 static func _fill(text: String) -> String:
 	if not text.contains("{"):
@@ -188,6 +188,8 @@ static func _fill(text: String) -> String:
 	return text.format({
 		"house_seen": SaveSystem.state.world_state.get("house_seen", []).size(),
 		"house_areas": events.get("areas", []).size(),
+		"boxes_in": SaveSystem.state.world_state.get("boxes_in", []).size(),
+		"neighbours_met": load("res://scripts/first_evening.gd").met(),
 		"flowers_picked": SaveSystem.state.world_state.get("garden_flowers", []).size(),
 		"sockets_done": SaveSystem.state.world_state.get("garden_sockets", []).size(),
 		"favours_done": _count_flags(["favour_fav_message_done", "favour_fav_poster_done", "favour_fav_lamp_done"]),

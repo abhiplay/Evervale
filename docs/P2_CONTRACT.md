@@ -12,7 +12,7 @@ existed, residents disagree, someone has been near the woods"). No combat, no vi
 
 ## Mission `EV-MQ-004` "A Name from the Past" (data/missions.json, main, appended after EV-MQ-003)
 availability: `mission_complete:EV-MQ-003`. Steps (title / until):
-1. "Speak to the elder" `flag:elder_spoken` (dest `town_square`). The elder, **Elder Ashby** (id `elder_ashby`), sits on the bench by the fountain area of the
+1. "Ask the elder about the Hales" `flag:elder_spoken` (dest `town_square`). The elder, **Elder Ashby** (id `elder_ashby`), sits on the bench by the fountain area of the
    Town Square (pos chosen on open floor, y-sorted figure like other people). Her talk (first time) ends with: names matter in Evervale; before she says more
    about the Hales she asks for proof Oliver is a neighbour: *either* do two small favours for residents *or* show he has already read Arthur's wife's
    journal and ask Rose about the Hale garden. She never refuses; she points at both paths.

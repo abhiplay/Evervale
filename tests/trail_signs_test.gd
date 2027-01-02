@@ -191,7 +191,9 @@ func _marks() -> void:
 	_look(w3, "W03_trail_leaf")
 	check(world.get("trail_symbol_leaf_seen", false) == true, "the leaf mark sets its flag")
 	_signs(w3)._tick()
-	check(tracker.current_step().get("title", "") == "Open the trail cache", "all three seen: the objective is the cache (%s)" % tracker.current_step().get("title", ""))
+	world["old_saw_found"] = true # the saw and the trunk: tests/fallen_trunk_test.gd
+	world["woodland_west_open"] = true
+	check(tracker.current_step().get("title", "") == "Open the trail cache", "all three seen and the trunk cut: the objective is the cache (%s)" % tracker.current_step().get("title", ""))
 	check(tracker.current_step().get("description", "") != "", "the step has a description")
 	await _close(w3)
 
@@ -204,6 +206,9 @@ func _cache_and_reward() -> void:
 	for flag in ["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen"]:
 		keep[flag] = world.get(flag, false)
 	world["trail_symbol_fence_seen"] = false
+	world["woodland_west_open"] = true
+	world["old_saw_found"] = true
+	world["trail_hollow_found"] = true
 	var scene = await _open("W05")
 	var node = _signs(scene)
 	var cache_item: Dictionary = scene._item_by_id("W05_trail_cache")
@@ -286,7 +291,7 @@ func _reload() -> void:
 	print("=== Drawing ===")
 	var script = load("res://scripts/trail_signs.gd")
 	for symbol in ["leaf", "fence", "lens"]:
-		check(script.CARVED.has(symbol), "the %s carving has its place in the picture" % symbol)
+		check(script.SIGNS.keys().any(func(id): return script.SIGNS[id] == symbol and script.CARVED.has(id)), "the %s carving has its place in the picture" % symbol)
 
 
 func _texts() -> void:

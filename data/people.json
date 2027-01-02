@@ -37,7 +37,7 @@
         {"text": "The shed is beyond the south road, it is on your map now. Mind the mud on the path.", "emotion": "smile"}
       ],
       "lines": [
-        {"text": "Wildflowers and an old watering can? Then you want the community garden shed, beyond the south road.", "emotion": "thinking"},
+        {"text": "Wildflowers grow all along the forest path. For the watering can, you want the community garden shed, beyond the south road.", "emotion": "thinking"},
         {"text": "It has stood empty for years, but a key was left in the lock for the neighbours. It is unlocked for you two.", "emotion": "neutral"},
         {"text": "I have put it on your map. Mind the mud on the path, it never quite dries.", "emotion": "smile"}
       ],
@@ -58,6 +58,7 @@
       ],
       "speaker": "Rose",
       "lines_when": [
+        {"if": ["flag:garden_quest_given", "!flag:henry_shed_told"], "lines": ["Wildflowers are the one thing I don't sell. They won't grow in a shop.", "Try Henry. He hears about everything that's been left lying around."]},
         {
           "if": ["flag:evflag_094_new_pact", "flag:ending_seen"],
           "flag": "festival_rose_heard",
@@ -88,7 +89,8 @@
           "flag": "rose_hale_told",
           "also": ["hale_path_done"],
           "lines": [
-            "You found the old journal in the shed? Then you have seen the Hale garden's pages.",
+            {"speaker": "Oliver", "emotion": "neutral", "text": "We found an old gardening journal in the shed. Elder Ashby says you might know about the Hale garden."},
+            "The old journal? Then you have seen the Hale garden's pages.",
             "Arthur's wife kept that garden behind the community plots. Every bed labelled in her small, neat hand. I used to carry water for her when I was little.",
             "It was the loveliest corner of the village. Then the family was gone, and the beds went wild. Nobody can say quite when it happened.",
             "If you want the old names, Ashby by the bench knows them best. Tell him I said you are good neighbours."
@@ -99,6 +101,7 @@
           "flag": "memory_rose_heard",
           "also": ["fav_poster_given"],
           "lines": [
+            {"speaker": "Oliver", "emotion": "neutral", "text": "Rose, do you remember the Hale family?"},
             "The Hales? Arthur, the botanist, with his notebooks and his muddy boots. And his wife's garden. And the little girl with the bow in her hair, always at his heels.",
             "Henry says there were no children at all, can you believe it? I know what I remember.",
             "While you are asking about, could you do me a kindness?",
@@ -154,6 +157,7 @@
           "flag": "memory_henry_heard",
           "also": ["fav_message_given"],
           "lines": [
+            {"speaker": "Oliver", "emotion": "neutral", "text": "Henry, did you ever know a family called Hale?"},
             {"text": "The Hales? Before my time, I am afraid. Left in a hurry, the story goes.", "emotion": "thinking"},
             {"text": "No children, I think. Just Arthur and his wife, and a great deal of mud on the garden path.", "emotion": "neutral"},
             {"text": "Since you are asking around, would you take this note over to Rose in the square? It is about Friday's flowers. I cannot leave the counter.", "emotion": "smile"}
@@ -192,8 +196,8 @@
     },
     {
       "scene": "town_square",
-      "id": "townsman_business", "chatter": [["The man tips his hat and goes on with his errands."],["Busy, busy. I have three things to do today, and I have remembered two of them."],["Fine morning for it! Whatever it is that you are doing."],["If you see my umbrella, it is the black one. They are all the black one."],["Have you tried the bench by the fountain? Best seat in the village, and it does not cost a penny."],["I set my watch by the square clock, and the clock is set by me. It has worked so far."],["George has a sale on. George always has a sale on. I have bought two buckets."]],
-      "name": "Townsman",
+      "id": "townsman_business", "chatter": [["Barnaby tips his hat and goes on with his errands."],["Busy, busy. I have three things to do today, and I have remembered two of them."],["Fine morning for it! Whatever it is that you are doing."],["If you see my umbrella, it is the black one. They are all the black one."],["Have you tried the bench by the fountain? Best seat in the village, and it does not cost a penny."],["I set my watch by the square clock, and the clock is set by me. It has worked so far."],["George has a sale on. George always has a sale on. I have bought two buckets."]],
+      "name": "Barnaby",
       "pos": [
         1190,
         610
@@ -201,18 +205,21 @@
       "label": "Talk",
       "ambient": true,
       "talkable": true,
-      "speaker": "Townsman",
+      "speaker": "Barnaby",
       "lines": [
-        "The man tips his hat and goes on with his errands."
+        "Barnaby tips his hat and goes on with his errands."
       ],
       "lines_when": [
+        {"if": ["mission_complete:M01", "!mission_complete:M02"], "flag": "met_townsman", "lines": ["New faces! You must be from the old house on the hill. Barnaby Pell. About time somebody lit those windows again.", "I would stay and talk, but I have been saying that since noon."]},
+        {"if": ["flag:garden_quest_given", "!flag:henry_shed_told"], "lines": ["A watering can? I had one. I lent it to somebody. Ask Henry, he remembers who has what."]},
         {
           "if": ["flag:elder_spoken"],
           "flag": "memory_townsman_heard",
           "also": ["memory_lapse_seen", "fav_lamp_given"],
           "lines": [
+            {"speaker": "Oliver", "emotion": "neutral", "text": "Excuse me. Do you remember a family called Hale?"},
             "The Hales? Quiet folk. Arthur and his wife, and that was all of them. There was never a daughter, I would stake my hat on it.",
-            "I knew every child on this street by name. Every one. There was the Miller boy, and the little... the little...",
+            {"text": "I knew every child on this street by name. Every one. There was the Miller boy, and the little... the little...", "emotion": "neutral", "tense": "unease"},
             "Now what was I saying? Strange. It was right here a moment ago. Old age, that is all.",
             "Say, would you do me a turn? The lamp over there has been flickering since the week before last. Have a look at it for me?"
           ]
@@ -230,8 +237,8 @@
     },
     {
       "scene": "town_square",
-      "id": "townswoman_shorts", "chatter": [["The woman gives you a friendly nod and carries on with her walk."],["Twice round the square before lunch. It is good for the legs, and for the gossip."],["You are walking the wrong way round. Everybody goes this way. No, I do not know why."],["Lovely to see lights on at the old cottage. It looked so sad with its eyes shut."],["Marmalade is asleep on somebody's washing. Not mine, thank goodness."],["The lake is warm enough for feet, if your feet are brave."],["I wave at everyone. If I do not know them, I soon will."]],
-      "name": "Townswoman",
+      "id": "townswoman_shorts", "chatter": [["Hattie gives you a friendly nod and carries on with her walk."],["Twice round the square before lunch. It is good for the legs, and for the gossip."],["You are walking the wrong way round. Everybody goes this way. No, I do not know why."],["Lovely to see lights on at the old cottage. It looked so sad with its eyes shut."],["Marmalade is asleep on somebody's washing. Not mine, thank goodness."],["The lake is warm enough for feet, if your feet are brave."],["I wave at everyone. If I do not know them, I soon will."]],
+      "name": "Hattie",
       "pos": [
         420,
         610
@@ -239,11 +246,13 @@
       "label": "Talk",
       "ambient": true,
       "talkable": true,
-      "speaker": "Townswoman",
+      "speaker": "Hattie",
       "lines": [
-        "The woman gives you a friendly nod and carries on with her walk."
+        "Hattie gives you a friendly nod and carries on with her walk."
       ],
       "lines_when": [
+        {"if": ["mission_complete:M01", "!mission_complete:M02"], "flag": "met_townswoman", "lines": ["Hello! I'm Hattie. You're one of the two in the old cottage, aren't you?", "Everyone is glad of it. Come and walk round the square with me some time."]},
+        {"if": ["flag:garden_quest_given", "!flag:henry_shed_told"], "lines": ["Wildflowers? I see them on my long walks, out past the houses.", "Henry would know about a can. He's standing right over there."]},
         {
           "if": ["flag:fav_poster_given", "!flag:favour_fav_poster_done"],
           "flag": "favour_fav_poster_done",
@@ -305,10 +314,11 @@
           "flag": "elder_spoken",
           "lines": [
             "So you are the ones in the old house on the hill. Come, sit a moment. They call me Ashby, or just the Elder.",
-            "Names matter in Evervale. We keep them, and they keep us.",
-            "You have been asking about the Hales. I will tell you more, gladly. But a name is a trust.",
+            {"speaker": "Oliver", "emotion": "neutral", "text": "We found an old journal and a photograph in the garden shed. They belonged to a family called Hale. Did you know them?"},
+            "The Hales. Now there is a name I have not heard asked after in a long while.",
+            "Names matter in Evervale. We keep them, and they keep us. I will tell you more, gladly. But a name is a trust.",
             "I should like to know you are neighbours, and not only visitors. Do two small favours for the folk here, and I shall take that as proof.",
-            "Or read the journal Arthur's wife left in the shed, and ask Rose about the Hale garden.",
+            "Or, since you have the journal Arthur's wife left behind, ask Rose about the Hale garden.",
             "Either road will do. I will be here by the bench."
           ]
         },
@@ -332,9 +342,17 @@
           ]
         },
         {
+          "if": ["flag:elder_spoken", "flag:silas_asked", "!flag:silas_confronted"],
+          "flag": "elder_professor_heard",
+          "lines": [
+            "You have been up to the College. And the professor told you they were before his time.",
+            "Ask him again one day. Then ask yourself why he looked at the door."
+          ]
+        },
+        {
           "if": ["flag:elder_spoken", "!flag:hale_path_done"],
           "lines": [
-            "Two small favours for the neighbours, or the journal and a word with Rose. Either road will do. There is no hurry."
+            "Two small favours for the neighbours, or a word with Rose about the Hale garden. Either road will do. There is no hurry."
           ]
         }
       ]
@@ -566,6 +584,7 @@
       "lines": [
         {"text": "Oh! Sorry, I was miles away. I am Nora. I study here. River plants, mostly.", "emotion": "neutral"},
         {"text": "Nobody borrows the old garden books any more, so I borrow them twice.", "emotion": "smile"},
+        {"text": "The last name on every card is the same, years ago. S. W., again and again. And then it stops.", "emotion": "thinking"},
         {"text": "If you like quiet, try the bench under the oak. If you like answers, I am still looking too.", "emotion": "thinking"}
       ],
       "reminder_lines": [
@@ -625,6 +644,144 @@
       ],
       "lines_when": [{"if":["flag:met_george_miller","mission_complete:M03","!flag:ladder_begun"],"lines":[{"text":"If you are ever up by the Town Hall, do look at the board. I have a note there about a ladder.","emotion":"thinking"},{"text":"Nobody has ever answered it. You would think somebody would notice a ladder.","emotion":"neutral"}]}], "reminder_lines": [
         {"text": "Bread is from Henry, cabbages are from Samuel, and the gossip is from everybody.", "emotion": "smile"}
+      ]
+    },
+    {
+      "scene": "college",
+      "id": "silas_wren",
+      "name": "Professor Wren",
+      "pos": [1000,478],
+      "label": "Talk",
+      "look": "sprite",
+      "sprite": "res://assets/characters/npcs/silas_wren",
+      "height": 1,
+      "speaker": "Silas",
+      "show_if": ["mission_complete:EV-MQ-003"],
+      "hide_if_any": [["flag:silas_confronted","!clue:EV-CL-008"],["flag:evflag_094_new_pact","!flag:ending_seen"]],
+      "wander": 70,
+      "pause": [5,11],
+      "speed": 42,
+      "lines": [{"text":"Good day to you. I have papers to mark.","emotion":"neutral"}],
+      "lines_when": [
+        {
+          "if": ["flag:ending_seen","flag:silas_confessed"],
+          "flag": "silas_after_heard",
+          "lines": [
+            {"text":"She walked into this courtyard yesterday and asked me the name of the climber on the wall.","emotion":"smile"},
+            {"text":"All those years of keeping quiet, and what she wanted from me was a botany lesson.","emotion":"laughing"},
+            {"text":"I have put Arthur's name back on the photograph. And mine.","emotion":"smile"}
+          ]
+        },
+        {
+          "if": ["flag:ending_seen","flag:silas_confessed"],
+          "lines": [
+            {"text":"The door is open, if you ever want to read the rest of it. No more hiding places.","emotion":"smile"}
+          ]
+        },
+        {
+          "if": ["clue:EV-CL-008","flag:silas_notebook_shown"],
+          "flag": "silas_confessed",
+          "lines": [
+            {"speaker":"Oliver","emotion":"neutral","text":"We found your last letter. It was behind the rose arch."},
+            {"text":"Then you have been all the way in.","emotion":"sad"},
+            {"text":"I should have known you would, when you showed me the notebook. You could have hidden it. I would have.","emotion":"sad"},
+            {"text":"She was alive. I found her after the storm, and she made me promise to tell no one. Not until it was safe.","emotion":"worried","tense":"unease","voice":"silas_she_was_alive"},
+            {"text":"So I came back down the hill, and I looked Arthur in the face, and I said nothing.","emotion":"sad","voice":"silas_said_nothing"},
+            {"speaker":"Oliver","emotion":"worried","text":"And he went on searching."},
+            {"text":"He went up there every evening. I could have stopped him with one sentence.","emotion":"sad"},
+            {"text":"Then came an evening when he didn't come home. I never learned what became of him.","emotion":"sad","tense":"dread","voice":"silas_never_learned"},
+            {"text":"I told the village I had hardly known him. I scratched my own name off that photograph. It was easier than the truth.","emotion":"worried"},
+            {"speaker":"Oliver","emotion":"neutral","text":"I'm not the one you should be telling."},
+            {"text":"No. I know who is. I have never had the courage.","emotion":"sad","voice":"silas_no_courage"}
+          ]
+        },
+        {
+          "if": ["clue:EV-CL-008"],
+          "flag": "silas_confessed",
+          "lines": [
+            {"speaker":"Oliver","emotion":"neutral","text":"We found your last letter. It was behind the rose arch."},
+            {"text":"Then you have been all the way in.","emotion":"sad"},
+            {"text":"And you had the notebook all along. I knew. In your place I would have said the same.","emotion":"sad"},
+            {"text":"She was alive. I found her after the storm, and she made me promise to tell no one. Not until it was safe.","emotion":"worried","tense":"unease","voice":"silas_she_was_alive"},
+            {"text":"So I came back down the hill, and I looked Arthur in the face, and I said nothing.","emotion":"sad","voice":"silas_said_nothing"},
+            {"speaker":"Oliver","emotion":"worried","text":"And he went on searching."},
+            {"text":"He went up there every evening. I could have stopped him with one sentence.","emotion":"sad"},
+            {"text":"Then came an evening when he didn't come home. I never learned what became of him.","emotion":"sad","tense":"dread","voice":"silas_never_learned"},
+            {"text":"I told the village I had hardly known him. I scratched my own name off that photograph. It was easier than the truth.","emotion":"worried"},
+            {"speaker":"Oliver","emotion":"neutral","text":"I'm not the one you should be telling."},
+            {"text":"No. I know who is. I have never had the courage.","emotion":"sad","voice":"silas_no_courage"}
+          ]
+        },
+        {
+          "if": ["flag:silas_confessed","flag:study_searched"],
+          "flag": "silas_study_told",
+          "lines": [
+            {"speaker":"Oliver","emotion":"neutral","text":"That day in your study. You stood outside the door, and you let us go on."},
+            {"text":"I had been hoping for years that somebody would open that trunk.","emotion":"sad"},
+            {"text":"The bread, the candles, the blanket. They were for her. Every week, as far as the garden wall.","emotion":"sad"},
+            {"text":"The door is not locked any more. Come up when you like.","emotion":"smile"}
+          ]
+        },
+        {
+          "if": ["flag:silas_confessed"],
+          "lines": [
+            {"text":"Go and finish it. Do it better than I did.","emotion":"sad"}
+          ]
+        },
+        {
+          "if": ["mission_complete:EV-MQ-007","flag:silas_asked"],
+          "flag": "silas_confronted",
+          "lines": [
+            {"speaker":"Oliver","emotion":"determined","text":"Professor. This photograph stood on the mantel of Arthur Hale's cabin. That is you, sitting beside him."},
+            {"text":"Where did you... Who else has seen this?","emotion":"surprised","tense":"dread"},
+            {"speaker":"Oliver","emotion":"neutral","text":"You told me the Hales were before your time."},
+            {"text":"A colleague. We named plants together. It was a long time ago.","emotion":"worried"},
+            {"text":"That river took a great deal that night.","emotion":"sad"},
+            {"speaker":"Oliver","emotion":"thinking","text":"I never said anything about a river. Or a night.","tense":"unease"},
+            {"text":"It is a small village. One hears things.","emotion":"neutral"},
+            {"text":"There was a notebook. It belongs to the College. If you have it, I would like it back.","emotion":"thinking"}
+          ]
+        },
+        {
+          "if": ["mission_complete:EV-MQ-007"],
+          "flag": "silas_confronted",
+          "also": ["silas_asked"],
+          "lines": [
+            {"speaker":"Oliver","emotion":"determined","text":"Professor. This photograph stood on the mantel of Arthur Hale's cabin. That is you, sitting beside him."},
+            {"text":"Where did you... Who else has seen this?","emotion":"surprised","tense":"dread"},
+            {"speaker":"Oliver","emotion":"neutral","text":"Nobody yet. You knew the Hales."},
+            {"text":"A colleague. We named plants together. It was a long time ago.","emotion":"worried"},
+            {"text":"That river took a great deal that night.","emotion":"sad"},
+            {"speaker":"Oliver","emotion":"thinking","text":"I never said anything about a river. Or a night.","tense":"unease"},
+            {"text":"It is a small village. One hears things.","emotion":"neutral"},
+            {"text":"There was a notebook. It belongs to the College. If you have it, I would like it back.","emotion":"thinking"}
+          ]
+        },
+        {
+          "if": ["flag:silas_confronted","flag:silas_notebook_shown"],
+          "lines": [
+            {"text":"Read it to the last page. That is all I will say here.","emotion":"worried"}
+          ]
+        },
+        {
+          "if": ["flag:silas_confronted"],
+          "lines": [
+            {"text":"If it turns up, you bring it to me. Good day.","emotion":"neutral"}
+          ]
+        },
+        {
+          "if": [],
+          "flag": "silas_asked",
+          "lines": [
+            {"text":"Good afternoon. Lessons are over for the day, I'm afraid. Silas Wren. I teach botany here.","emotion":"smile"},
+            {"speaker":"Oliver","emotion":"neutral","text":"Oliver. My wife and I have just moved in. We found a journal that belonged to a family called Hale. Did you know them?"},
+            {"text":"Hale?","emotion":"surprised"},
+            {"text":"Before my time, I'm afraid. An old name, and nothing in it.","emotion":"thinking"},
+            {"text":"You have the house with the red roof, don't you? I would keep the garden door shut at night.","emotion":"smile"},
+            {"speaker":"Oliver","emotion":"neutral","text":"We do. Good evening, Professor."},
+            {"speaker":"Oliver","emotion":"thinking","text":"Strange. I never told him which house was ours.","tense":"unease"}
+          ]
+        }
       ]
     },
     {"scene":"school_garden","id":"nora_ellis","name":"Nora","pos":[1010,540],"label":"Talk","look":"sprite","sprite":"res://assets/characters/npcs/nora_ellis","speaker":"Nora","lines":[{"text":"Any luck? The book says where each of them likes to live. It is a very bossy book.","emotion":"smile"}],"height":0.94,"show_if":["flag:book_begin","!flag:book_done"]},

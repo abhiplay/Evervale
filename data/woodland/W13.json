@@ -4,7 +4,7 @@
   "picture": "res://assets/environments/woodland/W13-fishermans-rest.png",
   "default_spawn": "from_W12",
   "spawns": {
-    "from_W09": [935, 60],
+    "from_W09": [912, 125],
     "from_W12": [60, 450]
   },
   "walkable": [

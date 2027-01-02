@@ -196,7 +196,7 @@ func _initialize() -> void:
 
 	print("The table is given back")
 	cabin._tick()
-	check(_items(cabin, "cabin_table")[0].action == "cabin:study" and _items(cabin, "cabin_table")[0].label == "Silas's notebook", "it holds the notebook again")
+	check(_items(cabin, "cabin_table")[0].action == "cabin:study" and _items(cabin, "cabin_table")[0].label == "The notebook", "it holds the notebook again")
 	check(_use(cabin, "cabin_mantel") and int(save.state.inventory.get("lantern", 0)) == 1, "the mantel gives the lantern")
 	_listen(cabin)
 	await _close(cabin)

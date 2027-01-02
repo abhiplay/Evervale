@@ -24,6 +24,7 @@
   "lake": {"name": "Lake", "reached_in": ["lake", "lake_nw", "lake_se", "lake_sw"], "world": "lake"},
   "old_mill": {"name":"Old Mill","reached_in":["old_mill"],"world":"riverbank","entrance_scene":"riverbank","exit_scene":"res://scenes/OldMill.tscn"},
   "school_garden": {"name":"School Garden","reached_in":["school_garden"],"world":"college","entrance_scene":"college","exit_scene":"res://scenes/SchoolGarden.tscn"},
+  "silas_study": {"name":"The Professor's Study","reached_in":["silas_study"],"world":"college","entrance_scene":"college","exit_scene":"res://scenes/SilasStudy.tscn"},
   "mountain_trail": {"name":"Mountain Trail","reached_in":["mountain_trail"],"world":"viewpoint","entrance_scene":"viewpoint","exit_scene":"res://scenes/MountainTrail.tscn"},
   "campground": {"name":"Campground","reached_in":["campground"],"world":"lake","entrance_scene":"lake_se","exit_scene":"res://scenes/Campground.tscn","via":{"lake":"res://scenes/LakeSE.tscn","lake_sw":"res://scenes/LakeSE.tscn","lake_nw":"res://scenes/Lake.tscn"}},
   "town_hall": {"map_place":"town_square","name":"Town Hall","reached_in":["town_hall"],"entrance_scene":"town_square","exit_scene":"res://scenes/TownHall.tscn"}

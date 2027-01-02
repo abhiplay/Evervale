@@ -50,18 +50,24 @@ const CARES := ["pet", "apple", "honey"]
 
 const VOICE_AT := Vector2(950, 745)
 const VOICE_REACH := 60.0
+## What calls, by the stream below the rocks (forest_spirit.gd), and Coco, who stays back where the path bends.
+const SPIRIT_AT := Vector2(455, 800)
+const COCO_WAITS := Vector2(672, 470)
 const NOTICE_ITEM := "Added: "
 
 ## What is said, by beat: a list of [speaker, line, line, ..].
 const BEATS := {
-	"light": [["Oliver", "A light, far up the trail. Somebody is holding a lantern."], ["Amelia", "Hello? Who is there?"], ["Oliver", "It has gone out. No footsteps, nothing."]],
+	"light": [["Oliver", "A light, far up the trail. Somebody is holding a lantern."], ["Amelia", "Hello? Who is there?"], ["Oliver", {"text": "It has gone out. No footsteps, nothing.", "tense": "unease"}]],
 	"shelter": [["Oliver", "The roof comes out far enough to keep the rain off. The ground is dry here."], ["Amelia", "Then we know where to wait if the weather turns."]],
 	"scent_first": [["Amelia", "Coco! Did you follow us all the way out here?"]],
 	"scent_boat": [["Oliver", "She keeps sniffing toward the river. Something about that old rowing boat, at the fisherman's dock."]],
 	"scent_machete": [["Oliver", "Now she keeps looking up the trail. The old camp, maybe. Somebody left things there."]],
 	"bottle": [["Oliver", "A bottle, with a note rolled up in it.", "\"The best fish are by the third post. Put the rod back when you are done, and leave a lamp lit for whoever comes next.\"",
 		"No name. I will put it back where it was."]],
-	"voice": [["A familiar voice", "Oliver? I found something. Down here."], ["Amelia", "I am right beside you. That was not me."], ["Oliver", "Then we leave it, and go back to the path."]],
+	"voice": [["A familiar voice", {"text": "Oliver? I found something. Down here.", "tense": "dread"}], ["Amelia", "I am right beside you. That was not me."]],
+	"voice_after": [["Oliver", {"text": "There, by the stream. Something was standing there. It called me with your voice.", "emotion": "worried"}],
+		["Amelia", {"text": "Look at Coco. She won't come one step nearer.", "emotion": "worried"}],
+		["Oliver", "Then we leave it, and go back to the path."]],
 	"house": [["Oliver", "One window above the café is boarded up. All the others have a light in them.",
 		"I asked who used to live there. Everyone was sure they knew, and nobody could say the name."]],
 	"token": [["Oliver", "A little disc of baked clay, pushed into the soil. There is a leaf pressed into one side.", "Someone marked this bed as theirs."]],
@@ -206,8 +212,10 @@ func _tick() -> void:
 		"woodland_W13":
 			now = "bottle"
 		"woodland_W18":
+			if offered("voice") and _coco == null:
+				_coco = _make_coco("south", COCO_WAITS)
 			if offered("voice") and _free() and scene.player.position.distance_to(VOICE_AT) <= VOICE_REACH:
-				_once("ambient_voice_heard", "voice")
+				_hear_voice()
 		"exterior_home":
 			if offered("bloom") and _free():
 				_once("bloom_noticed", "bloom")
@@ -236,17 +244,39 @@ func _borrow_trail(light: bool) -> void:
 
 func _show_coco(here: bool) -> void:
 	if here and _coco == null:
-		_coco = Sprite2D.new()
-		_coco.texture = load(COCO_ART % "east")
-		_coco.scale = Vector2.ONE * 0.26 * (scene.PLAYER_SCALE / 0.16)
-		_coco.offset = Vector2(0, -80)
-		_coco.position = SPOTS.scent.pos + Vector2(-34, 2)
-		scene.add_figure(_coco)
+		_coco = _make_coco("east", SPOTS.scent.pos + Vector2(-34, 2))
 		_coco.add_to_group(DialogueStage.PETS)
 		_coco.set_meta("talk_id", "ambient_scent")
 	elif not here and _coco != null:
 		_coco.queue_free()
 		_coco = null
+
+
+func _make_coco(way: String, at: Vector2) -> Sprite2D:
+	var cat := Sprite2D.new()
+	cat.texture = load(COCO_ART % way)
+	cat.scale = Vector2.ONE * 0.26 * (scene.PLAYER_SCALE / 0.16)
+	cat.offset = Vector2(0, -80)
+	cat.position = at
+	scene.add_figure(cat)
+	return cat
+
+
+## The voice, then a look at what has called, then what they make of it.
+func _hear_voice() -> void:
+	_mark("ambient_voice_heard")
+	await _say(BEATS.voice)
+	scene.scripted = true
+	var spirit = load("res://scripts/forest_spirit.gd").new(scene, SPIRIT_AT)
+	scene.add_figure(spirit)
+	await spirit.look()
+	Music.tense("shock")
+	await spirit.come()
+	await get_tree().create_timer(1.1).timeout
+	await spirit.go()
+	await spirit.look_away()
+	spirit.queue_free()
+	_say(BEATS.voice_after)
 
 
 ## True when nothing is on: no talk, no screen, no beat, no change of scene.

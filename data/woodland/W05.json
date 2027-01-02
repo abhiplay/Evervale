@@ -6,7 +6,7 @@
   "default_spawn": "from_W04",
   "spawns": {
     "from_W04": [110, 815],
-    "from_W06": [840, 75],
+    "from_W06": [838, 125],
     "from_W07": [1590, 430],
     "from_W15": [1135, 612]
   },
@@ -28,7 +28,7 @@
       "blocked_message": "The mossy stones form an unbroken ring. Whatever lies beyond is shut tight for now." }
   ],
   "blockers": [
-    { "id": "W05_W07_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/graded/w05_overgrowth_blocked.png", "pos": [1600,554.8], "width": 383.3}, "exit": "W05_to_W07", "polygon": [[1500,360],[1570,360],[1570,500],[1500,500]],
+    { "id": "W05_W07_overgrowth", "art": {"blocked": "res://assets/environments/woodland/blockers/w05_overgrowth.png", "pos": [1556,540], "width": 232}, "exit": "W05_to_W07", "polygon": [[1462,310],[1672,310],[1672,510],[1462,510]],
       "requires": "woodland_deep_open",
       "message": "The path east is overgrown. The way on is not clear yet." },
     { "id": "W05_W15_ring", "exit": "W05_to_W15", "polygon": [[985,525],[1200,525],[1200,695],[985,695]],
@@ -51,10 +51,13 @@
       "lines": ["Old stones set in a ring, moss grown thick over every gap. The grass inside is untrodden."] },
     { "id": "W05_crossing", "pos": [850, 440], "label": "Crossing of paths",
       "lines": ["Two paths cross in this clearing. One runs north between the oaks, the other along the moss."] },
-    { "id": "W05_trail_lens", "pos": [978, 58], "label": "Carved mark", "flag": "trail_symbol_lens_seen",
+    { "id": "W05_trail_lens", "pos": [915, 95], "label": "Carved mark", "flag": "trail_symbol_lens_seen",
       "lines": ["Low on the trunk of an oak beside the northern path: a lens, or an eye, cut in a ring of small strokes.", "The same hand again: three kinds of mark along this trail, and this is one of them."],
       "lines_again": ["A lens, or an eye, cut into the oak. The last mark along the trail."] },
-    { "id": "W05_trail_cache", "pos": [1196, 246], "label": "Hollow in the roots",
+    { "id": "W05_old_chest", "pos": [1092, 338], "label": "Old chest",
+      "lines": ["An old chest, left out here in all weathers. It is empty, but for dry leaves."] },
+    { "id": "W05_trail_cache", "pos": [1196, 246], "label": "Hollow in the roots", "label_leaves": "Leaves over the roots",
+      "lines_found": ["The oak beside the old chest, just as it is in the drawing. These leaves were put here by hand.", "There. A little wooden door, shut tight between the roots."],
       "lines": ["A hollow in the roots of an old oak, shut behind a little plate of weathered wood."],
       "lines_locked": ["A hollow in the roots, closed with a plate of weathered wood. Three slots are cut in it, each worn smooth.", "I have not found every mark along the trail yet. The slots want all three."],
       "lines_solved": ["The plate has swung aside. Inside the hollow, wrapped in oilcloth, something small and heavy."],

@@ -348,8 +348,8 @@
       "id": "hidden_stairs",
       "image": "res://assets/environments/temple_stairs_cover.webp",
       "pos": [
-        866,
-        816
+        858,
+        810
       ],
       "requires": "temple_stairs_open"
     }

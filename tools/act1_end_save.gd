@@ -90,14 +90,14 @@ static func before_trail(base: Dictionary) -> Dictionary:
 	var world: Dictionary = state.world_state
 	for flag in [
 			# A New Home, A Garden of Our Own, The Forgotten Shed
-			"cafe_welcome_done", "evt010_ready", "garden_decorated", "garden_flowers_done", "garden_plot_watered", "garden_quest_given",
+			"moving_asked", "boxes_moved", "met_townsman", "met_townswoman", "first_evening", "supper_done", "first_night_done", "garden_asked", "cafe_welcome_done", "evt010_ready", "garden_decorated", "garden_flowers_done", "garden_plot_watered", "garden_quest_given",
 			"henry_shed_told", "mud_event_done", "mud_started", "recipe_garden_tonic", "shed_can_returned", "shed_flower_seen",
 			"shed_journal_read", "shed_opened", "shed_photo_seen",
 			# A Name from the Past
 			"board_read", "cabin_lead_known", "elder_cabin_told", "elder_spoken", "fav_lamp_given", "fav_message_given",
 			"fav_poster_given", "favour_fav_lamp_done", "favour_fav_message_done", "hale_path_done", "memories_heard",
 			"memory_henry_heard", "memory_lapse_seen", "memory_rose_heard", "memory_townsman_heard", "name_from_past_rewarded",
-			"northern_trail_rumour"]:
+			"northern_trail_rumour", "silas_asked"]:
 		world[flag] = true
 	world.merge({
 		"opening_stage": "done", "house_task": "done",
@@ -121,8 +121,9 @@ static func at_end(base: Dictionary) -> Dictionary:
 	state.character_trust.amelia_bennett += 5
 	state.inventory["trail_cache_key"] = 1
 	state.inventory["cabin_map_partial"] = 1
+	state.inventory["clearing_tool"] = 1
 	for flag in ["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen", "puzzle_pz001_solved", "trail_cache_opened",
-			"trail_signs_rewarded", "north_trail_open", "cabin_route_known"]:
+			"trail_signs_rewarded", "old_saw_found", "woodland_west_open", "trail_hollow_found", "north_trail_open", "cabin_route_known"]:
 		state.world_state[flag] = true
 	state.world_state["puzzles"] = {"EV-PZ-001": {"solved": true, "attempts": 1, "hints": 0, "state": ["leaf", "fence", "lens"]}}
 	state.world_state.visited_scenes.append_array(["woodland_W03", "woodland_W04", "woodland_W05"])

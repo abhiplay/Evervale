@@ -141,7 +141,10 @@ func _initialize() -> void:
 
 	print("What Silas Hid")
 	check(tracker.active_mission() == "EV-MQ-008" and int(save.state.current_chapter) == 3, "it is on, in chapter 3")
-	check(_step() == "Read Silas's notebook", "the notebook is next")
+	check(_step() == "Show the professor the photograph", "the professor is first")
+	save.state.world_state["silas_confronted"] = true # the talk at the College: tests/silas_test.gd
+	tracker.update()
+	check(_step() == "Read the notebook", "the notebook is next")
 	_use(cabin, "cabin_table")
 	await _close_screens()
 	cabin._tick()

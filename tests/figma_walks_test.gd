@@ -73,16 +73,16 @@ func _initialize() -> void:
 		check(_corners_clear(pi), "%s portrait has a transparent background" % who)
 	var g: Texture2D = load("res://assets/portraits/townsman/gesture.png")
 	check(g != null and g.get_size() == (load("res://assets/portraits/townsman/neutral.png") as Texture2D).get_size(), "townsman gesture portrait is as big as the neutral one")
-	check(SceneDialogue.PORTRAITS.get("Townsman", "") == "res://assets/portraits/townsman/", "PORTRAITS maps Townsman")
-	check(SceneDialogue.PORTRAITS.get("Townswoman", "") == "res://assets/portraits/townswoman/", "PORTRAITS maps Townswoman")
-	for who in ["Townsman", "Townswoman"]:
+	check(SceneDialogue.PORTRAITS.get("Barnaby", "") == "res://assets/portraits/townsman/", "PORTRAITS maps Barnaby")
+	check(SceneDialogue.PORTRAITS.get("Hattie", "") == "res://assets/portraits/townswoman/", "PORTRAITS maps Hattie")
+	for who in ["Barnaby", "Hattie"]:
 		check(ResourceLoader.exists(SceneDialogue.PORTRAITS[who] + "neutral.png"), "%s portrait folder resolves a neutral image (every other emotion falls back to it)" % who)
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
 	var speakers := {}
 	for person in data.people:
 		if person.id in ["townsman_business", "townswoman_shorts"]:
 			speakers[person.id] = person.get("speaker", "")
-	check(speakers.get("townsman_business", "") == "Townsman" and speakers.get("townswoman_shorts", "") == "Townswoman", "people.json speakers are Townsman and Townswoman")
+	check(speakers.get("townsman_business", "") == "Barnaby" and speakers.get("townswoman_shorts", "") == "Hattie", "people.json speakers are Barnaby and Hattie")
 
 	var photo: Texture2D = load("res://assets/items/photo_placeholder_new.png")
 	check(photo != null and photo.get_width() > 800 and photo.get_height() > 700, "the new photograph loads (%s)" % (str(photo.get_size()) if photo else "missing"))

@@ -21,6 +21,7 @@
     {"id": "lighthouse", "name": "Lighthouse", "in_demo": false, "scene": "res://scenes/LighthouseFront.tscn", "zone": [1426, 386, 24, 24], "label": [1442, 436]},
     {"id": "college", "name": "Evervale College", "in_demo": false, "scene": "res://scenes/College.tscn", "zone": [781, 314, 24, 24], "label": [798, 262]},
     {"id": "school_garden", "name": "School Garden", "in_demo": false, "scene": "res://scenes/SchoolGarden.tscn"},
+    {"id": "silas_study", "name": "The Professor's Study", "in_demo": false, "scene": "res://scenes/SilasStudy.tscn"},
     {"id": "town_hall", "name": "Town Hall", "in_demo": false, "scene": "res://scenes/TownHall.tscn"},
     {"id": "hollow_cave", "name": "Old Cave", "in_demo": false, "scene": "res://scenes/CaveEntrance.tscn"},
     {"id": "forest_cabin", "name": "Hale Cabin", "in_demo": false, "scene": "res://scenes/woodland/W06.tscn", "spawn": "from_W05", "zone": [283, 122, 24, 24], "label": [247, 107], "hidden_until": ["visited:woodland_W06"], "hidden_in": "forest"},

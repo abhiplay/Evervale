@@ -15,7 +15,16 @@ const SHE_STANDS := Vector2(885, 668)
 const SAYS := [
 	["Elder Ashby", "Lanterns at every door this autumn, and the names said out loud. The way it used to be."],
 	["Rose", "I know your face. I can't think from where... I will, though."],
-	["Amelia", "She's home."],
+	["Amelia", {"text": "She's home.", "emotion": "smile", "voice": "amelia_shes_home"}],
+]
+## The professor comes too, if he has told them the truth: what is said then, before Amelia's last words, and where he stands.
+const SILAS := "res://assets/characters/npcs/silas_wren"
+const SILAS_STANDS := Vector2(800, 704)
+const SILAS_SAYS := [
+	["Silas", {"text": "I nearly didn't come. I kept my promise to you, and it was the wrong one to keep. I am sorry.", "emotion": "sad", "voice": "silas_i_am_sorry"}],
+	[SHE, "You were the only one who knew where I was. And you never came without a book."],
+	["Silas", {"text": "Arthur should have heard it from me.", "emotion": "worried"}],
+	[SHE, "Then say his name tonight, with all the others. Say it loudly."],
 ]
 ## A standing lantern: this high on the picture, its foot on the spot, its glass this far above it.
 const LANTERN_ART := preload("res://assets/environments/woodland/props/lantern_lit.png")
@@ -39,7 +48,15 @@ static func is_on() -> bool:
 
 ## Every line and name the player can read here (tests/reveal_rule_test.gd).
 static func all_text() -> Array:
-	return [SHE, SAYS]
+	return [SHE, SAYS, SILAS_SAYS]
+
+
+static func silas_comes() -> bool:
+	return SaveSystem.state.world_state.get("silas_confessed", false) == true
+
+
+static func says() -> Array:
+	return SAYS.slice(0, -1) + SILAS_SAYS + SAYS.slice(-1) if silas_comes() else SAYS
 
 
 func _init(owner_scene = null) -> void:
@@ -64,6 +81,14 @@ func _ready() -> void:
 	woman.scale = Vector2.ONE * scene.PLAYER_SCALE * PlayerCharacter.SIZE * 1.04
 	woman.position = SHE_STANDS
 	scene.add_figure(woman)
+	if silas_comes():
+		var silas := NpcSprite.new()
+		silas.name = "SilasAtTheLanterns"
+		silas.sheet_base = SILAS
+		silas.figure_height = scene.PLAYER_SCALE * PlayerCharacter.HEIGHT
+		silas.position = SILAS_STANDS
+		scene.add_figure(silas)
+		silas.face(SHE_STANDS - SILAS_STANDS)
 	for spot in LANTERNS:
 		var lantern := Node2D.new()
 		lantern.position = spot
@@ -98,8 +123,9 @@ func _play() -> void:
 	if not SaveSystem.state.cutscenes_viewed.has("CS-016"):
 		SaveSystem.state.cutscenes_viewed.append("CS-016")
 	SaveSystem.save_game()
-	scene.scene_dialogue.conversation(SAYS)
-	for part in SAYS:
+	var parts := says()
+	scene.scene_dialogue.conversation(parts)
+	for part in parts:
 		await scene.scene_dialogue.say(part[0], part.slice(1))
 	scene.scripted = false
 	# "Go home" is shown once the talk is over.

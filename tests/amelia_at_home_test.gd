@@ -20,7 +20,7 @@ func check(condition: bool, message: String) -> void:
 
 func _fresh(done: Array = EARLY, world: Dictionary = {}) -> void:
 	save.state = save.new_game_state()
-	save.state.world_state.merge({"opening_stage": "done", "house_task": "done", "our_new_home_done": true}, true)
+	save.state.world_state.merge({"opening_stage": "done", "house_task": "done", "our_new_home_done": true, "garden_asked": true}, true)
 	save.state.world_state.merge(world, true)
 	save.state.completed_missions = done.duplicate()
 	save.state.cutscenes_viewed = ["CS-001", "CS-002", "CS-003"]

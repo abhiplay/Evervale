@@ -26,7 +26,7 @@ func _initialize() -> void:
 	print("Town square")
 	check(town.player.position.is_equal_approx(Vector2(760, 640)), "arriving from the map appears by the kerb")
 	check(save.state.current_location == "town_square", "current location is the town square")
-	check(not save.state.completed_missions.has("M02"), "First Steps is not done until Henry is met")
+	check(not save.state.completed_missions.has("M02"), "First Steps is not done on arriving")
 
 	print("Meeting Henry")
 	town.player.position = Vector2(760, 560)
@@ -36,7 +36,8 @@ func _initialize() -> void:
 	talk.action = "interact"
 	talk.pressed = true
 	town._unhandled_input(talk)
-	check(save.state.completed_missions.has("M02"), "talking to Henry completes M02")
+	check(save.state.world_state.get("talked_to", []).has("henry_collins"), "talking to Henry counts him as met")
+	check(not save.state.completed_missions.has("M02"), "First Steps goes on: the others, supper and the night")
 	for i in 10:
 		town.scene_dialogue.advance()
 	check(not town.scene_dialogue.is_open, "dialogue closes after its last line")

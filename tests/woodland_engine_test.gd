@@ -78,7 +78,10 @@ func _initialize() -> void:
 	save.state = save.new_game_state()
 	check(not Woodland.is_open("woodland_west_open"), "west route shut at the start")
 	save.state.world_state["cabin_lead_known"] = true
-	check(Woodland.is_open("woodland_west_open"), "cabin_lead_known opens the west route")
+	check(not Woodland.is_open("woodland_west_open"), "knowing where the cabin is does not cut the trunk")
+	save.state.completed_missions.append("EV-MQ-005")
+	check(Woodland.is_open("woodland_west_open"), "a game that is past the trail has it open")
+	save.state.completed_missions.erase("EV-MQ-005")
 	save.state = save.new_game_state()
 	save.state.completed_missions.append("EV-MQ-008")
 	check(Woodland.is_open("woodland_deep_open"), "completing EV-MQ-008 opens the deep gate (plan decision D1)")
@@ -208,7 +211,7 @@ func _initialize() -> void:
 	for item in scene.interactables:
 		if item.get("action", "").begins_with("unlock:"):
 			unlock = item
-	check(not unlock.is_empty() and unlock.label == "Clear the trunk", "the blocked side offers 'Clear the trunk'")
+	check(not unlock.is_empty() and unlock.label == "Cut the trunk", "the blocked side offers 'Cut the trunk'")
 	check(scene.is_walkable(unlock.pos) and unlock.pos.x > 360.0, "the unlock spot is walkable and on the near side")
 	scene.player.position = unlock.pos
 	scene._update_nearby()

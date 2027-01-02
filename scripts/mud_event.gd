@@ -37,7 +37,7 @@ const SCENT := {"id": "scent", "pos": Vector2(1250, 340), "label": "Smell the ai
 	"line": "There is a scent on the air here, an earthy sweetness, like crushed flowers in cold air. Nothing in this garden smells like that.",
 	"coco_line": "Coco has her nose raised at the same spot, and she will not leave it alone."}
 const START_LINES := [
-	"Hold on. The mud here is churned up, and the path edge has been walked on, carefully.",
+	{"text": "Hold on. The mud here is churned up, and the path edge has been walked on, carefully.", "tense": "unease"},
 	"Something has been through here. Let me look around the shed.",
 ]
 const DONE_LINES := [

@@ -117,7 +117,17 @@ func _initialize() -> void:
 	check(hud.objective_panel.objective_title == "Say hello to Charlie", "the objective asks to meet Charlie")
 	save.state.world_state["talked_to"].append("charlie")
 	var started: bool = await _until(func(): return house.scripted, 300)
-	check(started, "once both pets are met, the talk starts")
+	check(started, "once both pets are met, Amelia asks for the boxes")
+	for i in MAX_FRAMES:
+		if not house.scripted:
+			break
+		if house.scene_dialogue.is_open and i % 4 == 0:
+			house.scene_dialogue.advance()
+		await process_frame
+	check(save.state.world_state.get("moving_asked", false) == true and not save.state.cutscenes_viewed.has("CS-003"), "the talk waits for them")
+	save.state.world_state["boxes_moved"] = true
+	started = await _until(func(): return house.scripted, 300)
+	check(started, "once they are in, the talk starts")
 	await _until(func(): return house.scene_dialogue.is_open, 300)
 	check(not house.scene_dialogue.stage.pet.visible, "which is Amelia and Oliver's, not a pet's")
 	var lines_seen := 0

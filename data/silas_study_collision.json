@@ -1,0 +1,14 @@
+{
+	"_note": "The walkable floor of assets/environments/silas_study.png, in image pixels (scripts/coast_scene.gd says how it is read): the boards and the carpet, and the doorway at the bottom.",
+	"walk": [[248,322],[1502,322],[1582,760],[1590,812],[900,812],[900,908],[700,908],[700,812],[14,812],[18,768],[188,764],[204,640],[242,440]],
+	"solids": [
+		{"id": "armchair", "rect": [728,290,150,46]},
+		{"id": "chair", "rect": [738,424,112,76]},
+		{"id": "desk", "rect": [552,498,465,157]},
+		{"id": "basket", "rect": [1017,584,70,40]},
+		{"id": "coat_stand", "rect": [1426,414,70,32]}
+	],
+	"shapes": [
+		{"id": "trunk", "points": [[1436,560],[1462,548],[1600,548],[1600,716],[1478,716]]}
+	]
+}

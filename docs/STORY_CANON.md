@@ -19,12 +19,27 @@ The meaning faded; the habit remained; the Hollow stirs.
 reaching the village; it changed her and bound her to its roots. She accepted the guardian role but wants to be remembered as a
 person. Arthur (a botanist) searched for her and did not return. Arthur's wife kept the garden alive and left the journal (fate
 **open**). Professor Silas (Arthur's research partner) learned Mara survived, hid the truth, sought a way to free her without
-releasing the Unremembered (fate **open**).
+releasing the Unremembered (his part today: settled below).
 
 ## Locked / open decisions
 - LOCKED: tone; Mara Hale is the Hollow Witch; the Hollow and the Unremembered are supernatural; Mara returns to the village after the
   finale (residents remember her at different speeds); the player controls Oliver; the canonical ending is a **collective new pact**.
-- OPEN (do not resolve): the Unremembered's origin and true form; the fate of Arthur's wife; the fate of Silas; the mechanics of
+- SETTLED by the owner (1 January 2027): Silas lives. He teaches botany at the College and hides his part. He harmed nobody, but he shares
+  the blame: he found the daughter alive, promised her silence, and let Arthur go on searching until Arthur did not come home. What became
+  of Arthur stays open, and Silas says he never learned it. Seven scenes: he denies knowing the Hales and knows too much (EV-MQ-004); the
+  third photograph shows him with the family, his name scratched out on the back (007); Oliver confronts him and the player shows or hides
+  the notebook (008); he is seen on the far bank (009); he confesses (010); he faces her on lantern evening. The choice never blocks anything.
+- His study (2 January 2027, optional): after the photograph the College door is open a crack. They find that he watches them, has pinned
+  their house on his map, walks by the river, and carries bread and candles to somebody every week. He comes to the door, lets them go on,
+  and leaves a note: "You should have asked me." It says nothing of who the food is for until he tells them himself, after EV-CL-008.
+- The two neighbours once called Townsman and Townswoman are Barnaby Pell and Hattie. Ids and asset folders keep the old words.
+- SETTLED by the owner (1 January 2027): how the Unremembered is SHOWN. A very tall, thin figure of dark roots and bark with a crown of bare
+  branches and two pale eyes (`scripts/forest_spirit.gd`). It is no companion of the hooded woman: she holds it back. Seen six times, a little
+  better each time: in the trees after she runs from the shed (003), behind her in the cabin window (006), on the far bank where Silas stood
+  (009), by the stream on the root path, where Coco will not go near it (010), on the east path of the old garden, calling as "Amelia?" while
+  she steps in between (011), and for a moment in the ending. The promise sends it back. Never named, explained, touched or fought.
+  Whether this is its true form is not said.
+- OPEN (do not resolve): the Unremembered's origin and true form; the fate of Arthur's wife; the mechanics of
   time in the Hollow and the full chronology; whether other guardians existed.
 - NOT IN CORE: combat.
 
@@ -44,21 +59,21 @@ connection (EV-PZ-006 / EV-FLAG-090).** Player-facing text before then says "the
 | EV-MQ-004 | A Name from the Past | speak to the elder; two resident favours OR read the journal and ask one designated resident; inspect the village noticeboard; contradictory resident memories, first memory-lapse flag, northern trail rumour and Arthur cabin lead (two acquisition paths) |
 | EV-MQ-005 | Signs on the Trail | needs EV-CL-001..003; inspect three tree symbols in any order, infer LEAF > FENCE > LENS (EV-PZ-001); trail cache; EV-IT-021 Trail Cache Key, partial cabin map; north trail and cabin route unlock |
 | EV-MQ-006 | The Cabin on the Map | reach the cabin; study, clock, cabinet, five-photo display; a window reflection shows a figure not in the room; cabin becomes a hub; all five photos; EV-AMB-010 eligible |
-| EV-MQ-007 | Five Moments | order the five photos (season, fence, Silas notebook dates, Mara's age) and decode the reverse symbols (EV-PZ-002); cabinet access EV-IT-031, EV-CL-005 Silas notebook |
-| EV-MQ-008 | What Silas Hid | read the notebook, set the clock (EV-PZ-003: "third bell after dusk" + 9:15 sketch), the unsent letter EV-CL-006; bridge route unlocked, storm date |
+| EV-MQ-007 | Five Moments | order the five photos (season, fence, Silas notebook dates, Mara's age) and decode the reverse symbols (EV-PZ-002); the professor is recognised in PH-03; cabinet access EV-IT-031, EV-CL-005 notebook signed "S." |
+| EV-MQ-008 | What Silas Hid | ask the professor about the photograph, read the notebook, set the clock (EV-PZ-003: "third bell after dusk" + 9:15 sketch), the unsent letter EV-CL-006; bridge route unlocked, storm date |
 | EV-MQ-009 | Across the River | bridge (fishing rod OR repair materials); river stones (EV-PZ-004: moon, leaf, wave); locket, child drawing, specimen list (EV-CL-007) |
-| EV-MQ-010 | The Living Garden | find or grow five memory plants (two acquisition methods each, no real-time wait), herbarium stand, bloom order (EV-PZ-005), hidden passage, EV-CL-008 Silas confession |
+| EV-MQ-010 | The Living Garden | find or grow five memory plants (two acquisition methods each, no real-time wait), herbarium stand, bloom order (EV-PZ-005), hidden passage, EV-CL-008 Silas confession, taken to him at the College |
 | EV-MQ-011 | The Hollow Truth | EV-PZ-006 (connect cloak to fabric, locket to child, Silas to survival), meet Mara, five memory flowers (EV-PZ-007), the Unremembered's imitations, choose to renew the pact collectively; flags EV-FLAG-090..095; lantern evening, postgame festival |
 
 ## Evidence (EV-CL) and photographs (EV-PH)
 EV-CL-001 strange footprints (**human-sized** prints that lead away from the maintained path and stop where no path is visible);
 EV-CL-002 torn fabric (branch beside the prints; its **stitched motif matches the cloak in EV-PH-05**); EV-CL-003 tree symbol
 (matches the folded paper; repeats at three route points); EV-CL-004 gardening journal (old shed; Arthur's wife's plant notes, the
-Hale surname, a pressed flower with an unusual root pattern); EV-CL-005 Silas notebook (cabinet); EV-CL-006 unsent letter (clock
+Hale surname, a pressed flower with an unusual root pattern); EV-CL-005 notebook signed "S." (cabinet); EV-CL-006 unsent letter (clock
 compartment); EV-CL-007 locket and drawing (river cache); EV-CL-008 Silas confession (hidden passage).
 Photos: PH-01 the Hale family at the original community garden (young beds, watering can, an unusual flower in the background; the
 daughter youngest) back LEAF; PH-02 Arthur and wife outside the cottage with the repaired fence (a window reflection shows a figure
-not present) back FENCE; PH-03 Arthur and Silas cataloguing a rare plant (notebook date predates the storm; root pattern like the
+not present) back FENCE; PH-03 Arthur and a younger Silas cataloguing a rare plant, Arthur's wife and daughter behind them (notebook date predates the storm; root pattern like the
 Hollow mark) back LENS; PH-04 Mara as a child at the river stones holding the locket (the reflection shows an entrance not visible
 from the bank) back WAVE; PH-05 an adult hooded woman beside an ancient tree near the cabin (face hidden; cloak motif; the date is
 impossible against the family timeline) back HOLLOW. Reverse symbols read LEAF > FENCE > LENS > WAVE > HOLLOW.

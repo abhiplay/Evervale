@@ -5,7 +5,7 @@
   "scripts": ["res://scripts/living_garden.gd", "res://scripts/ambient_events.gd"],
   "default_spawn": "from_W16",
   "spawns": {
-    "from_W16": [748, 70],
+    "from_W16": [745, 125],
     "from_W19": [1600, 410]
   },
   "walkable": [

@@ -12,6 +12,8 @@ const SAVE_VERSION := 3
 const SLOTS := 4
 
 var state: Dictionary = {}
+const HOME_SCENE := "res://scenes/ExteriorHome.tscn"
+
 ## The file this run saves to: SAVE_PATH, or TEST_SAVE_PATH while a test runs.
 var save_path := SAVE_PATH
 
@@ -52,6 +54,8 @@ func new_game_state() -> Dictionary:
 		"player_position": [0, 0],
 		"map_position": [],
 		"pending_spawn": "",
+		# The scene he is in and the way he came into it: {scene, spawn, id} (note_scene, resume_scene).
+		"resume": {},
 		"current_room": "living_room",
 		"previous_room": "",
 	}
@@ -178,6 +182,29 @@ func add_affinity(character_id: String, amount: int) -> int:
 
 func has_save() -> bool:
 	return FileAccess.file_exists(save_path)
+
+
+## Every scene says so when he comes into it.
+func note_scene(scene: String, spawn: String, id: String) -> void:
+	if scene != "":
+		state.resume = {"scene": scene, "spawn": spawn, "id": id}
+
+
+## The scene a loaded game goes on in, and the way in it takes (pending_spawn): where he was, by the way he had come in.
+## A save from before this was kept opens the place on the map that it names.
+func resume_scene() -> String:
+	state.pending_spawn = ""
+	if state.world_state.get("opening_stage", "") == "pending":
+		return HOME_SCENE
+	var kept = state.get("resume", {})
+	if typeof(kept) == TYPE_DICTIONARY and ResourceLoader.exists(str(kept.get("scene", ""))):
+		state.pending_spawn = str(kept.get("spawn", ""))
+		return kept.scene
+	var place: Dictionary = GameData.locations.get(str(state.current_location), {})
+	if state.current_location != "home" and ResourceLoader.exists(str(place.get("scene", ""))):
+		state.pending_spawn = str(place.get("spawn", "from_map"))
+		return place.scene
+	return HOME_SCENE
 
 
 func save_game() -> bool:

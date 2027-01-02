@@ -4,7 +4,7 @@ extends Node2D
 ##
 ## It plays by itself: the evening, the daughter under the tree, a tall shape that fades, the last line. Then the flags and
 ## the save, and the title screen opens on its Credits page. Left half-way, it plays again from the start on the next visit.
-## Everything is drawn in code (placeholder art), except Amelia, Coco and the daughter, who have theirs.
+## The tall shape is forest_spirit.gd.
 
 const TITLE := "res://scenes/StartScreen.tscn"
 ## The title screen opens the panel named here, once (start_screen.gd).
@@ -13,7 +13,7 @@ const PANEL_META := "evervale_open_panel"
 const SHE := "The daughter"
 const EVENING := ["Evening at the cottage. Amelia sets a flower beside Oliver.", "Under the old tree by the lane, the daughter sits with her hood down."]
 const SHAPE := ["Behind her, for a moment, something tall stands among the trunks. When Oliver looks again, there is only the tree."]
-const LAST := ["Some things are forgotten because they are gone. Others are forgotten because they are waiting."]
+const LAST := [{"text": "Some things are forgotten because they are gone. Others are forgotten because they are waiting.", "voice": "her_waiting"}]
 
 const NIGHT := Color(0.52, 0.5, 0.76)
 const SHE_SITS := Vector2(1342, 716)
@@ -31,7 +31,7 @@ static var requested := ""
 
 var scene
 var woman: Sprite2D
-var shape: Node2D
+var shape: Sprite2D
 
 
 ## True when the ending is to be played here.
@@ -65,10 +65,7 @@ func _ready() -> void:
 	night.name = "NightTint"
 	night.color = NIGHT
 	scene.add_child(night)
-	shape = Node2D.new()
-	shape.position = SHAPE_STANDS
-	shape.modulate.a = 0.0
-	shape.draw.connect(_draw_shape)
+	shape = load("res://scripts/forest_spirit.gd").new(scene, SHAPE_STANDS)
 	scene.add_figure(shape)
 	woman = Sprite2D.new()
 	woman.texture = load("res://assets/characters/hooded_woman/seated_unhooded.png")
@@ -104,6 +101,7 @@ func _play() -> void:
 	scene.transitioning = true
 	while scene.scene_dialogue.stage.visible:
 		await get_tree().process_frame
+	Music.tense("unease")
 	var sight := create_tween()
 	sight.tween_property(shape, "modulate:a", 1.0, 0.5)
 	sight.tween_interval(SHAPE_STAYS)
@@ -133,9 +131,3 @@ func _finish() -> void:
 	await dark.finished
 	if not dry_run:
 		get_tree().change_scene_to_file(TITLE)
-
-
-# ---------------------------------------------------------------- drawing (placeholders)
-
-func _draw_shape() -> void:
-	shape.draw_colored_polygon(PackedVector2Array([Vector2(-26, 0), Vector2(-20, -190), Vector2(-9, -236), Vector2(9, -236), Vector2(20, -190), Vector2(26, 0)]), Color(0.05, 0.04, 0.09, 0.85))

@@ -30,7 +30,6 @@ const More = preload("res://scripts/ui/pause_menu_more.gd")
 const FRAME_ART := "res://assets/ui/pause_frame.webp"
 const LOGO_ART := "res://assets/ui/evervale_logo.webp"
 const TITLE_SCENE := "res://scenes/StartScreen.tscn"
-const GAME_SCENE := "res://scenes/ExteriorHome.tscn"
 const WORLD_MAP_SCENE := "res://scenes/WorldMap.tscn"
 const SETTINGS_PATH := "user://evervale_settings.cfg"
 
@@ -96,6 +95,8 @@ var confirming := ""
 ## What the menu does for the things that end the game or leave the scene. Tests swap them.
 var quit_action: Callable
 var scene_action: Callable
+## How a loaded game opens: behind the loading screen.
+var load_action: Callable
 ## The root's buttons, and the open section's sub-item buttons (by id) and Back.
 var nav := {}
 var subs := {}
@@ -132,6 +133,7 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	quit_action = func(): get_tree().quit()
 	scene_action = func(path: String): get_tree().change_scene_to_file(path)
+	load_action = func(path: String): get_tree().root.add_child(load("res://scripts/ui/loading_screen.gd").new(path))
 
 
 func _ready() -> void:
@@ -638,10 +640,9 @@ func _confirmed() -> void:
 	match asked:
 		"load":
 			if SaveSystem.load_slot(asked_slot):
-				SaveSystem.state.pending_spawn = ""
 				HudEvents.inventory_changed.emit()
 				close()
-				scene_action.call(GAME_SCENE)
+				load_action.call(SaveSystem.resume_scene())
 			else:
 				_status = "There is no save to load."
 				_rebuild_right()

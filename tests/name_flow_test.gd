@@ -51,7 +51,7 @@ func _favours_road() -> void:
 	var world: Dictionary = save.state.world_state
 	var amelia_before := int(save.state.character_trust.get("amelia_bennett", 0))
 	check(tracker.active_mission() == "EV-MQ-004", "A Name from the Past is on")
-	check(_step() == "Speak to the elder", "the objective is the elder (%s)" % _step())
+	check(_step() == "Ask the elder about the Hales", "the objective is the elder (%s)" % _step())
 	check(not world.get("shed_journal_read", false), "the journal is not read on this road")
 
 	var town = await _open("res://scenes/TownSquare.tscn")
@@ -90,6 +90,15 @@ func _favours_road() -> void:
 	check(int(world.get("favours_done", 0)) == 2 and world.get("hale_path_done", false) == true, "two favours set hale_path_done")
 	check(int(save.state.character_trust.get("henry_collins", 0)) == 5, "Henry's trust is +5")
 	check(not world.get("rose_hale_told", false), "the journal talk was not used")
+	check(_step() == "Ask at the College", "the objective is now the professor (%s)" % _step())
+	_close(town)
+
+	print("The professor at the College")
+	var college = await _open("res://scenes/College.tscn")
+	await _talk(college, "silas_wren")
+	check(world.get("silas_asked", false) == true, "he says the Hales were before his time")
+	_close(college)
+	town = await _open("res://scenes/TownSquare.tscn")
 	check(_step() == "Look at the village noticeboard", "the objective is now the noticeboard (%s)" % _step())
 
 	print("The noticeboard")
@@ -116,7 +125,7 @@ func _journal_road() -> void:
 	var world: Dictionary = save.state.world_state
 	world["shed_journal_read"] = true
 	var amelia_before := int(save.state.character_trust.get("amelia_bennett", 0))
-	check(tracker.active_mission() == "EV-MQ-004" and _step() == "Speak to the elder", "the mission is on, at the elder (%s)" % _step())
+	check(tracker.active_mission() == "EV-MQ-004" and _step() == "Ask the elder about the Hales", "the mission is on, at the elder (%s)" % _step())
 
 	var town = await _open("res://scenes/TownSquare.tscn")
 	await _talk(town, "elder_ashby")
@@ -137,6 +146,15 @@ func _journal_road() -> void:
 	await _talk(town, "townsman_business")
 	check(world.get("memory_townsman_heard", false) == true and world.get("memory_lapse_seen", false) == true, "the Townsman's talk adds the memory lapse")
 	check(world.get("memories_heard", false) == true, "two voices set memories_heard")
+	check(_step() == "Ask at the College", "the objective is now the professor (%s)" % _step())
+	_close(town)
+
+	print("The professor at the College")
+	var college = await _open("res://scenes/College.tscn")
+	await _talk(college, "silas_wren")
+	check(world.get("silas_asked", false) == true, "he says the Hales were before his time")
+	_close(college)
+	town = await _open("res://scenes/TownSquare.tscn")
 	check(_step() == "Look at the village noticeboard", "the objective is now the noticeboard (%s)" % _step())
 
 	print("The noticeboard, with Rose's Hale talk heard: Oliver works out the cabin")
@@ -162,7 +180,7 @@ func _finish_checks(town, amelia_before: int, road: String) -> void:
 	check(notes.count(DONE_NOTICE) == 1, "[%s] 'Completed: A Name from the Past' is shown once (%d)" % [road, notes.count(DONE_NOTICE)])
 	var gained := int(save.state.character_trust.get("amelia_bennett", 0)) - amelia_before
 	check(gained == 10 and world.get("name_from_past_rewarded", false) == true, "[%s] Amelia's affinity is +10 exactly (%d)" % [road, gained])
-	for flag in ["elder_spoken", "hale_path_done", "memories_heard", "memory_lapse_seen", "board_read", "cabin_lead_known", "northern_trail_rumour"]:
+	for flag in ["elder_spoken", "hale_path_done", "memories_heard", "memory_lapse_seen", "silas_asked", "board_read", "cabin_lead_known", "northern_trail_rumour"]:
 		check(world.get(flag, false) == true, "[%s] %s is set" % [road, flag])
 
 	print("Going back in repeats nothing")

@@ -32,9 +32,9 @@ Closed routes are currently invisible polygons over the existing pictures (`data
 
 | Item | What | Size / format | Used in | Priority | Owner |
 |---|---|---|---|---|---|
-| Overgrowth blocker, W02 east | IN THE GAME (29 December 2026): `blockers/graded/w02_overgrowth_blocked.png` (this row was out of date) | PNG with alpha, about 260x220, drawn to match W02 lighting; add an "open" (cut back) state if it should animate | W02, blocker `W02_W12_overgrowth`, flag `woodland_deep_open` | DONE | Artist |
+| Overgrowth blocker, W02 east | IN THE GAME (29 December 2026): `blockers/w02_overgrowth.png`, made from the painting's own bushes by `tools/draw_overgrowth.gd` (1 January 2027; W05, W06 and W20 too) | PNG with alpha, about 260x220, drawn to match W02 lighting; add an "open" (cut back) state if it should animate | W02, blocker `W02_W12_overgrowth`, flag `woodland_deep_open` | DONE | Artist |
 | Overgrowth blocker, W05 east | IN THE GAME (29 December 2026): `blockers/graded/w05_overgrowth_blocked.png` (this row was out of date) | PNG with alpha, about 260x220 | W05, blocker `W05_W07_overgrowth`, flag `woodland_deep_open` | DONE | Artist |
-| Overgrowth blocker, W06 north | IN THE GAME (29 December 2026): `blockers/graded/w06_bramble_small_blocked.png` (this row was out of date) | PNG with alpha, about 260x220 | W06, blocker `W06_W10_overgrowth`, flag `woodland_deep_open` | DONE | Artist |
+| Overgrowth blocker, W06 north | IN THE GAME (29 December 2026): `blockers/w06_overgrowth.png` (`tools/draw_overgrowth.gd`, 1 January 2027) | PNG with alpha, about 260x220 | W06, blocker `W06_W10_overgrowth`, flag `woodland_deep_open` | DONE | Artist |
 | Thorn wall, W17 to W19 route | IN THE GAME (29 December 2026): `blockers/graded/w17_*` and `w19_*`, blocked and cleared (this row was out of date) | PNG with alpha, sized to the W17 blocker polygon | W17 / W19, flag `woodland_hidden_trail_open` | DONE | Artist |
 | Hollow-route barrier, W20 to W21 | Blocker for the route at W20 (the cave mouth side) | PNG with alpha, sized to the W20 blocker polygon | W20 / W21, flag `woodland_hollow_open` (EV-MQ-011) | DONE (30 December 2026) | Artist |
 | Boulder pile art, W10 east trail | Boulders that the miner's tool clears; blocker `W10_boulder_pile` at about (1560-1672, 330-420). Needs a cleared state | PNG with alpha, two states (blocked, cleared) | W10, flag `woodland_boulders_cleared` | DONE (30 December 2026) | Artist |
@@ -61,7 +61,7 @@ Closed routes are currently invisible polygons over the existing pictures (`data
 | Item | What | Size / format | Used in | Priority | Owner |
 |---|---|---|---|---|---|
 | Hale family designs | **PORTRAITS DELIVERED (29 December 2026):** Arthur (8 expressions), his wife (4) and their daughter as a child (4), in the style of the cast. No scene loads them yet: when one of them speaks, add the folder to `PORTRAITS` in `scripts/scene_dialogue.gd`. The daughter as an adult is the hooded woman. Sprites are still needed if Arthur, his wife or the child appear in person | `assets/portraits/arthur/`, `hale_mother/`, `hale_daughter/` | `scripts/scene_dialogue.gd` | LATER (sprites) | Artist |
-| Professor Silas Wren | **PORTRAITS DELIVERED (29 December 2026):** 8 expressions, not loaded by a scene yet. A sprite sheet is needed if he appears in person | `assets/portraits/silas/` | `scripts/scene_dialogue.gd` | LATER (sprite) | Artist |
+| Professor Silas Wren | **PORTRAITS DELIVERED (29 December 2026):** 8 expressions. **SPRITES IN THE GAME (1 January 2027):** `assets/characters/npcs/silas_wren_*.png` | `assets/portraits/silas/` | `scripts/scene_dialogue.gd` | DONE | Artist |
 | Villain/antagonist design brief (internal, owner only) | Design brief and reference sheet for the antagonist. Internal note only: nothing here is player facing. Reveal rule: never name Mara, never call the daughter the Witch, never state the Hollow or the Unremembered as fact | reference sheet | story arc, P4 onward | LATER | Artist (after a story decision) |
 | Elder Ashby walk art - **DELIVERED (29 December 2026)** | Four directions with his cane, `assets/characters/npcs/ashby_*.png`; see `docs/art_requests/REQUESTS.md` | sprite sheet | Elder Ashby | DONE | Artist |
 | Rose walk art - **DELIVERED (29 December 2026)** | Four directions, `assets/characters/npcs/rose_west_*.png`; see `docs/art_requests/REQUESTS.md` | sprite sheet | Rose | DONE | Artist |
@@ -75,7 +75,7 @@ Closed routes are currently invisible polygons over the existing pictures (`data
 
 | Item | What | Size / format | Used in | Priority | Owner |
 |---|---|---|---|---|---|
-| Clearing tool icon | IN THE GAME (29 December 2026): painted | 384x384 PNG | `data/items.json` `clearing_tool` | DONE | Artist |
+| Old saw (`clearing_tool`) | IN THE GAME (1 January 2027): `tools/draw_saw.gd`, from the painted billhook it replaces | 384x384 PNG | `data/items.json` `clearing_tool` | DONE | Artist |
 | Miner's tool icon | IN THE GAME (29 December 2026): painted | 384x384 PNG | `miners_tool` | DONE | Artist |
 | Machete icon | IN THE GAME (29 December 2026): painted | 384x384 PNG | `machete` | DONE | Artist |
 | Trail Cache Key icon | IN THE GAME (29 December 2026): painted | 384x384 PNG | `trail_cache_key` | DONE | Artist |
@@ -105,9 +105,9 @@ Closed routes are currently invisible polygons over the existing pictures (`data
 | ~~Cabin P4 scope~~ - **DECIDED** | W06 keeps its own picture; `hale_cabin_exterior.webp` is not used | `docs/P4_CONTRACT.md` | DONE | Eng/Design |
 | ~~W21 mouth destination~~ - **DECIDED** | After the ending it leads into the existing `CaveInterior.tscn`. Still open: the cave leaves by its own exit, not back to W21 | `scripts/cave_mouth.gd` | DONE | Eng/Design |
 | ~~Missions EV-MQ-006 to 011~~ - **DONE** | All are in `data/missions.json` and playable; their words are placeholders for the owner to replace | `docs/P4_CONTRACT.md` to `docs/P8_CONTRACT.md` | DONE | Owner (words) |
-| Tool pick-ups | `miners_tool` is found in W13 (EV-MQ-009) and `machete` in W14 (EV-MQ-010). Nothing gives `clearing_tool` yet; no story needs it | `data/items.json`, Woodland | LATER | Eng/Design |
+| Tool pick-ups | `miners_tool` is found in W13 (EV-MQ-009) and `machete` in W14 (EV-MQ-010). `clearing_tool`, the old saw, is found in W03 (EV-MQ-005) | `data/items.json`, Woodland | LATER | Eng/Design |
 | Walkable polygon review for W07 to W21 | 18 scenes were verified by data checks only, not with the overlay drawn | `data/woodland/` | SOON | Eng |
-| Chapter titles | HUD chapter titles in `data/hud.json` are placeholders until the story's chapter names are given | `data/hud.json` | LATER | Owner / Eng-Design |
+| Chapter titles | HUD chapter titles in `data/hud.json` are placeholders until the story's chapter names are given. They are shown as a title card since 2 January 2027 (`scripts/ui/chapter_card.gd`) | `data/hud.json` | LATER | Owner / Eng-Design |
 | Placeholder dialogue copy | Lines in `data/map_events.json`, `data/our_new_home.json` and `data/home_pets.json` are placeholders until the real words are written | those files | LATER | Owner / Eng-Design |
 | Road lock order | The order in which the town roads unlock is a placeholder until story canon fixes it (`docs/DESIGN_DELTA.md` line 81, `data/road_locks.json`) | `data/road_locks.json` | LATER | Eng/Design |
 | Texture imports | Run the Godot import after new art lands so `.import` files exist | project | with each delivery | Eng |
@@ -125,7 +125,7 @@ Everything here works in the game today with a simple drawing or the generic inv
 | Cutting tray, pressing stand, recess | IN THE GAME (29 December 2026): `assets/environments/woodland/props/garden_tray.png`, `pressing_stand*.png`, `wall_hollow.png` | PNG with alpha | `memory_tray.gd`, `living_garden.gd` | DONE | Artist |
 | Five beds in the old garden | IN THE GAME (29 December 2026): `props/garden_bed.png`; the plants are drawn on it | PNG with alpha to match W20 | `scripts/finale.gd` | DONE | Artist |
 | Lanterns | IN THE GAME (29 December 2026): the standing lantern of the square, `props/lantern_lit.png`. The one Oliver carries has an icon; in his hand it is still only its light | PNG with alpha, unlit and lit | `lantern_evening.gd`, `finale.gd` | DONE | Artist |
-| The tall shape | A tall dark figure among the trunks, seen for a moment. Internal brief with the owner only | PNG with alpha | `scripts/ending_sequence.gd` | LATER | Artist |
+| The tall shape | IN THE GAME (1 January 2027): two poses in `assets/characters/forest_spirit/` and a close-up in `assets/portraits/forest_spirit/`, cut with `tools/cut_spirit.gd`. Its breath, `assets/audio/spirit.wav`, is composed by `tools/compose_spirit.mjs` | PNG with alpha | `scripts/forest_spirit.gd` | DONE | Artist |
 | Cabinet for the cabin | IN THE GAME (30 December 2026): `assets/cabin/props/cabinet.png`, over the painted chest | PNG over `hale_cabin_interior.webp` | `scripts/hale_cabin_interior.gd` | DONE (30 December 2026) | Artist / Owner |
 | Frames on the mantel | IN THE GAME (29 December 2026): `assets/cabin/props/frame_small.png` and `frame_square.png` | PNG with alpha | `scripts/hale_cabin_interior.gd` | DONE | Artist |
 | Item icons | IN THE GAME (29 December 2026): all painted, `assets/items/` | 384x384 PNG each | `data/items.json` | DONE | Artist |

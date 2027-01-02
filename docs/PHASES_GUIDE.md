@@ -55,4 +55,4 @@ Godot --headless --path . -s res://tools/act1_end_save.gd -- restore
 * `EV-MQ-001` is not a key in `data/missions.json`; the arrival mission is stored as `M01`.
 * The world map's "Hale Cabin" label sits on a domed mansion in the painting.
 * The cave leaves by its own exit, not back to W21.
-* Nothing gives the `clearing_tool`; the trunk between W02 and W04 opens with `cabin_lead_known` instead.
+* The `clearing_tool` is the old saw in W03. Oliver cuts the trunk between W02 and W04 with it during EV-MQ-005; the drawing inside shows him the little door in W05, which is behind leaves until then (`scripts/trail_signs.gd`, `tests/fallen_trunk_test.gd`).

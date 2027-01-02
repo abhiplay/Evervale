@@ -1,6 +1,8 @@
 extends "res://scripts/coast_scene.gd"
 ## Evervale College, seen from above, entered from the town map's College place: the courtyard under the clock tower. The gate at the
-## bottom goes back to the map; the big door is shut.
+## bottom goes back to the map. The big door is shut until the professor keeps out of their way: then it is the way up to his study (silas_study.gd).
+
+const STUDY := "res://scenes/SilasStudy.tscn"
 
 
 func _init() -> void:
@@ -14,9 +16,10 @@ func _init() -> void:
 	SPAWNS = {
 		"from_map": Vector2(800, 850),
 		"from_garden": Vector2(1515, 658),
+		"from_study": Vector2(810, 400),
 	}
 	EXITS = [
-		{"rect": Rect2(1576, 600, 44, 110), "scene": "res://scenes/SchoolGarden.tscn", "spawn": "from_college"}, # over the lawn, past the bicycle
+		{"rect": Rect2(1576, 600, 44, 110), "scene": "res://scenes/SchoolGarden.tscn", "spawn": "from_college"}, # along the dirt path, past the bicycle
 	]
 	GATE_RECT = Rect2(660, 880, 280, 40)
 	TALL = [
@@ -64,3 +67,24 @@ func _init() -> void:
 	HAS_DOOR = false
 	MAP_PLACE = "college"
 	SCENE_ID = "college"
+
+
+func _do_action(action: String) -> void:
+	if action == "study":
+		_go_to(STUDY, "from_college")
+	else:
+		super(action)
+
+
+## The door is a way in while the study is open, and a thing to look at while it is not.
+func _update_nearby() -> void:
+	var open: bool = load("res://scripts/silas_study.gd").is_open()
+	for item in interactables:
+		if item.id == "door" and item.has("action") != open:
+			if open:
+				item["action"] = "study"
+				item["label"] = "Go up to the study"
+			else:
+				item.erase("action")
+				item["label"] = "Look"
+	super()

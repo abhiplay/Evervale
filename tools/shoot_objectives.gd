@@ -14,6 +14,8 @@ const SHOTS := {
 	"house": ["M01", "HomeFloor1", Vector2(700, 520), 900],
 	"coco": ["M01", "HomeFloor1", Vector2(255, 830), 380],
 	"charlie": ["M01", "HomeFloor1", Vector2(620, 440), 380],
+	"boxes": ["M01", "ExteriorHome", Vector2(760, 560), 660],
+	"supper": ["M02", "HomeFloor1", Vector2(1110, 790), 460, ["first_evening"]],
 	"downstairs": ["M01", "HomeFloor1", Vector2(560, 620), 620],
 	"henry": ["M02", "TownSquare", Vector2(760, 490), 460],
 	"cafe": ["M03", "Cafe", Vector2(860, 480), 1000],
@@ -21,18 +23,22 @@ const SHOTS := {
 	"plot": ["EV-MQ-002", "ExteriorHome", Vector2(530, 565), 260],
 	"bedroom": ["EV-MQ-002", "BedroomUpstairs", Vector2(720, 610), 760],
 	"flowers": ["EV-MQ-002", "woodland/W01", Vector2(1040, 480), 230, ["garden_plot_watered", "garden_quest_given", "henry_shed_told"]],
-	"shed": ["EV-MQ-003", "CommunityGarden", Vector2(1210, 215), 560],
+	"shed": ["EV-MQ-003", "CommunityGarden", Vector2(1210, 215), 560, ["shed_woman_seen", "shed_night_over"]],
+	"waiting": ["EV-MQ-003", "HomeFloor1", Vector2(440, 610), 460, ["shed_woman_seen", "shed_can_returned"]],
 	"front_garden": ["EV-MQ-002", "ExteriorHome", Vector2(560, 560), 720],
-	"shed_things": ["EV-MQ-003", "CommunityGarden", Vector2(1205, 300), 360, ["shed_opened"]],
+	"shed_things": ["EV-MQ-003", "CommunityGarden", Vector2(1170, 215), 500, ["shed_opened", "shed_woman_seen", "shed_night_over"]],
 	"elder": ["EV-MQ-004", "TownSquare", Vector2(610, 580), 420],
 	"rose": ["EV-MQ-004", "TownSquare", Vector2(1290, 490), 460],
 	"villagers": ["EV-MQ-004", "TownSquare", Vector2(1080, 510), 760],
 	"townsman": ["EV-MQ-004", "TownSquare", Vector2(1190, 550), 420],
 	"noticeboard": ["EV-MQ-004", "TownSquare", Vector2(565, 510), 380],
-	"trail_clearing": ["EV-MQ-005", "woodland/W03", Vector2(640, 470), 700],
-	"trail_path": ["EV-MQ-005", "woodland/W04", Vector2(800, 520), 860],
-	"trail_mossy": ["EV-MQ-005", "woodland/W05", Vector2(850, 560), 700],
-	"trail_cache": ["EV-MQ-005", "woodland/W05", Vector2(1080, 310), 420],
+	"professor": ["EV-MQ-004", "College", Vector2(975, 440), 620],
+	"trail_clearing": ["EV-MQ-005", "woodland/W03", Vector2(1150, 530), 400],
+	"trail_path": ["EV-MQ-005", "woodland/W04", Vector2(590, 320), 560],
+	"trail_saw": ["EV-MQ-005", "woodland/W03", Vector2(1080, 545), 420],
+	"trail_log": ["EV-MQ-005", "woodland/W04", Vector2(700, 390), 900],
+	"trail_mossy": ["EV-MQ-005", "woodland/W05", Vector2(930, 140), 480],
+	"trail_cache": ["EV-MQ-005", "woodland/W05", Vector2(1080, 310), 420, ["trail_hollow_found"]],
 	"cabin": ["EV-MQ-006", "woodland/W06", Vector2(712, 470), 760],
 	"cabin_room": ["EV-MQ-006", "HaleCabinInterior", Vector2(700, 470), 900, ["cabin_door_opened"]],
 	"cabin_table": ["EV-MQ-006", "HaleCabinInterior", Vector2(760, 510), 440, ["cabin_door_opened"]],
@@ -68,12 +74,17 @@ func _initialize() -> void:
 		save.state.world_state["house_task"] = "done"
 		for flag in ["box_talk_done", "our_new_home_done"] + (shot[4] if shot.size() > 4 else []):
 			save.state.world_state[flag] = true
+		if id == "boxes":
+			save.state.world_state.erase("our_new_home_done")
+			save.state.world_state["moving_asked"] = true
 		save.state.completed_missions = MAIN.slice(0, MAIN.find(shot[0]))
 		if shot[0] != "M01":
 			save.state.cutscenes_viewed.append("CS-003")
 		if shot[0] == "EV-MQ-011":
 			save.state.inventory["lantern"] = 1
 		load("res://scripts/woodland.gd").open_all_routes()
+		if shot[1] == "woodland/W04":
+			save.state.world_state.erase("woodland_west_open") # the trunk he has still to cut
 		load("res://scripts/mission_tracker.gd").update()
 		change_scene_to_file("res://scenes/%s.tscn" % shot[1])
 		await create_timer(0.7).timeout

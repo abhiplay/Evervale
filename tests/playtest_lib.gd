@@ -35,6 +35,9 @@ func settled() -> void:
 	var world: Dictionary = save.state.world_state
 	world["opening_stage"] = "done"
 	world["house_task"] = "done"
+	world["boxes_moved"] = true
+	world["garden_asked"] = true
+	world["first_night_done"] = true
 	world["talked_to"] = ["coco", "charlie", "henry_collins"]
 	world["visited_scenes"] = ["cafe"]
 	world["cafe_welcome_done"] = true

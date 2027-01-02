@@ -203,6 +203,8 @@ func _state(garden_done: bool) -> void:
 	save.state.inventory["watering_can"] = 1
 	if garden_done:
 		save.state.completed_missions.append("EV-MQ-002")
+		for flag in ["shed_woman_seen", "shed_woman_told", "shed_night_over"]: # the day after (tests/shed_stranger_test.gd plays the evening)
+			world[flag] = true
 		world["garden_decorated"] = true
 	notes.clear()
 	photo_views.clear()

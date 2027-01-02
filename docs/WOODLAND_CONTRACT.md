@@ -37,7 +37,7 @@ there is no immediate re-trigger).
 ## Blocked routes and flags (from the guide; blocks are only where the artwork blocks; both sides' exits carry `requires`)
 | Route | Flag | Story/tool |
 |---|---|---|
-| W02 <-> W04 | `woodland_west_open` | clearing tool or story (set by a woodland interactable "Clear the trunk" when the player has item `clearing_tool`, or by story flag `cabin_lead_known`) |
+| W02 <-> W04 | `woodland_west_open` | the old saw (the woodland interactable "Cut the trunk" when the player has item `clearing_tool`, found in W03 during EV-MQ-005), or a game that is past EV-MQ-005 |
 | W10 <-> W11 | `woodland_boulders_cleared` | item `miners_tool` |
 | W05 <-> W15 | `woodland_passage_open` | `mission_complete:EV-MQ-008` equivalent flag `woodland_passage_open` set when EV-MQ-008 completes (until then it stays sealed) |
 | W16 <-> W17 | `woodland_thorns_cleared` | item `machete` |

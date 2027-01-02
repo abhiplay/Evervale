@@ -193,6 +193,9 @@ func _initialize() -> void:
 	_node(scene)._tick()
 	await process_frame
 	await _pick("W19_recess")
+	check(str(tracker.current_step().get("title", "")) == "Take the letter to the professor" and save.state.completed_missions == BEFORE, "the letter goes to the professor")
+	save.state.world_state["silas_confessed"] = true # the talk at the College: tests/silas_test.gd
+	tracker.update()
 	check(save.state.completed_missions == BEFORE + ["EV-MQ-010"], "EV-MQ-010 is complete")
 	check(tracker.active_mission() == "EV-MQ-011" and int(save.state.current_chapter) == 6, "the last mission is on, in chapter 6")
 	check(PLANTS.all(func(p): return _has(p) == 1), "he still has all five plants")

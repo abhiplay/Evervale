@@ -2,11 +2,13 @@ class_name HomePets
 extends Node
 ## Coco and Charlie on the ground floor, once Evelyn has left (data/home_pets.json). Each pet is a picture with no
 ## collision and an interactable on the host: E says its line and counts as meeting it (MissionTracker). Once the look
-## around is done and both pets have been met, Amelia and Oliver have their "Our New Home" talk (CS-003), once.
+## around is done and both pets have been met, Amelia asks Oliver to bring the boxes in from the courtyard (MovingBoxes), and
+## when they are in the two of them have their "Our New Home" talk (CS-003), once.
 
 const DATA_PATH := "res://data/home_pets.json"
 const CUTSCENE := "CS-003"
 const DONE_FLAG := "our_new_home_done"
+const MovingBoxes := preload("res://scripts/moving_boxes.gd")
 
 var _host: Node2D
 var _data: Dictionary
@@ -29,9 +31,12 @@ func _physics_process(_delta: float) -> void:
 		_show_pets()
 	_watch_petting()
 	_lift_pets()
-	if talk_pending() and not _busy and not _host.scripted and not _host.transitioning \
+	if (talk_pending() or request_pending()) and not _busy and not _host.scripted and not _host.transitioning \
 			and not _host.scene_dialogue.is_open and not HudEvents.screen_open:
-		_play_talk()
+		if request_pending():
+			_ask_for_boxes()
+		else:
+			_play_talk()
 
 
 ## Charlie rolls over for his belly rub while his line is up: the talk shows him close up (DialogueStage).
@@ -42,8 +47,19 @@ func _watch_petting() -> void:
 	_petting = petting
 
 
-## True when the "Our New Home" talk should play: the look around is done, both pets are met, and it has not played.
+## True when the "Our New Home" talk should play: the boxes are in, and it has not played.
 func talk_pending() -> bool:
+	return _settled_enough() and SaveSystem.state.world_state.get(MovingBoxes.DONE, false) == true
+
+
+## True when Amelia should ask for the boxes.
+func request_pending() -> bool:
+	var world: Dictionary = SaveSystem.state.world_state
+	return _settled_enough() and world.get(MovingBoxes.ASKED, false) != true and world.get(MovingBoxes.DONE, false) != true
+
+
+## The look around is done and both pets are met, and the house is not theirs yet (CS-003).
+func _settled_enough() -> bool:
 	var world: Dictionary = SaveSystem.state.world_state
 	if world.get("house_task", "") != "done" or world.get(DONE_FLAG, false) or SaveSystem.state.cutscenes_viewed.has(CUTSCENE):
 		return false
@@ -131,6 +147,12 @@ func _charlie() -> Node2D:
 	var dog := DogSprite.new()
 	dog.oliver_height = _host.PLAYER_SCALE * PlayerCharacter.HEIGHT
 	return dog
+
+
+func _ask_for_boxes() -> void:
+	_busy = true
+	await CoupleTalk.new().play(_host, MovingBoxes.DATA, MovingBoxes.ASKED, "")
+	_busy = false
 
 
 func _play_talk() -> void:

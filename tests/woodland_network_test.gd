@@ -539,7 +539,10 @@ func _test_tools() -> void:
 	_fresh_state()
 	check(not Woodland.is_open("woodland_west_open"), "west route shut at the start")
 	save.state.world_state["cabin_lead_known"] = true
-	check(Woodland.is_open("woodland_west_open"), "cabin_lead_known opens the west route")
+	check(not Woodland.is_open("woodland_west_open"), "knowing where the cabin is does not cut the trunk")
+	save.state.completed_missions.append("EV-MQ-005")
+	check(Woodland.is_open("woodland_west_open"), "a game that is past the trail has it open")
+	save.state.completed_missions.erase("EV-MQ-005")
 	_fresh_state()
 	check(not Woodland.is_open("woodland_hidden_trail_open"), "hidden trail shut at the start")
 	save.state.world_state["ancient_tree_event_done"] = true

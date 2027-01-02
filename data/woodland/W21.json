@@ -5,7 +5,7 @@
   "picture": "res://assets/environments/woodland/W21-the-hollow-entrance.png",
   "default_spawn": "from_W20",
   "spawns": {
-    "from_W20": [830, 70]
+    "from_W20": [832, 125]
   },
   "walkable": [
     [[745,0],[910,0],[912,100],[895,200],[885,290],[890,350],[893,400],[795,400],[785,350],[775,290],[765,200],[752,100]]

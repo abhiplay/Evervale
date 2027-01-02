@@ -25,12 +25,14 @@ func _initialize() -> void:
 	save.state.world_state["opening_stage"] = "done"
 	save.state.completed_missions = ["M01", "M02", "M03"]
 	var town = await _open("res://scenes/TownSquare.tscn")
-	check(town.find_child("Marker_henry_collins", true, false) == null, "no marker before the quest is given")
+	check(not town.get_node("TalkMarks").marks.has("henry_collins"), "no marker before the quest is given")
 	_close(town)
 
+	for flag in ["garden_asked", "garden_plot_watered"]:
+		save.state.world_state[flag] = true
 	save.state.world_state["garden_quest_given"] = true
 	town = await _open("res://scenes/TownSquare.tscn")
-	check(town.find_child("Marker_henry_collins", true, false) != null, "a marker floats over Henry while his quest talk is on offer")
+	check(town.get_node("TalkMarks").marks.has("henry_collins"), "a marker floats over Henry while his quest talk is on offer")
 	var henry: Dictionary = {}
 	for item in town.interactables:
 		if item.id == "henry_collins":
@@ -53,7 +55,7 @@ func _initialize() -> void:
 	for i in 4:
 		await process_frame
 	check(objectives.size() == before, "no objective change while the dialogue is open")
-	check(town.find_child("Marker_henry_collins", true, false) == null, "the marker is gone once he has told them")
+	check(not town.get_node("TalkMarks").marks.has("henry_collins"), "the marker is gone once he has told them")
 	var guard := 0
 	while town.scene_dialogue.is_open and guard < 60:
 		town._unhandled_input(press)

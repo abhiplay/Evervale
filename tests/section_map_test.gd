@@ -57,8 +57,10 @@ func _initialize() -> void:
 			var a: Rect2 = Maps._box(rooms.filter(func(r): return r.id == link.from)[0])
 			var b: Rect2 = Maps._box(rooms.filter(func(r): return r.id == link.to)[0])
 			var shared := a.grow(0.6).intersection(b.grow(0.6))
-			var lane: bool = [link.from, link.to] == ["W02", "W12"]
-			check(lane or maxf(shared.size.x, shared.size.y) > 30.0, "%s and %s share a wall" % [link.from, link.to])
+			check(maxf(shared.size.x, shared.size.y) > 30.0, "%s and %s share a wall" % [link.from, link.to])
+
+	print("The forest's ways leave each place where its picture does")
+	_forest_sides(sections.forest)
 
 	print("The doors are the scenes' own")
 	for key in sections:
@@ -216,6 +218,42 @@ func _compare(key: String, section: Dictionary, paths: Dictionary, ids: Dictiona
 			drawn[_pair(link.from, link.to)] = link.get("requires", "")
 	check(sides.is_empty(), "%s: no way to the town map is left out %s" % [key, sides])
 	check(drawn == real, "%s: the %d ways and their locks are the scenes' own%s" % [key, real.size(), "" if drawn == real else " drawn %s real %s" % [drawn, real]])
+
+
+## Both ends of every lane lie on the wall, and about the place along it, where the scene's exit is; no lane runs under a room.
+func _forest_sides(forest: Dictionary) -> void:
+	var boxes := {}
+	for room in forest.rooms:
+		boxes[room.id] = Rect2(room.box[0], room.box[1], room.box[2], room.box[3])
+	for link in forest.links:
+		if not boxes.has(link.to):
+			continue
+		var points: Array = link.get("path", []).map(func(p): return Vector2(p[0], p[1]))
+		check(points.size() >= 2, "%s and %s have a lane" % [link.from, link.to])
+		for i in points.size() - 1:
+			for id in boxes:
+				if Rect2(points[i], Vector2.ZERO).expand(points[i + 1]).grow(0.001).intersects(boxes[id].grow(-0.02)):
+					check(false, "the lane from %s to %s runs under %s" % [link.from, link.to, id])
+		for end in [[link.from, link.to, points[0]], [link.to, link.from, points[-1]]]:
+			if "cabin" in [link.from, link.to]:
+				continue # a door in the middle of the picture
+			var scene: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/woodland/%s.json" % end[0]))
+			var rect: Array = scene.exits.filter(func(e): return e.to == end[1])[0].rect
+			var real := Vector2(rect[0] + rect[2] / 2.0, rect[1] + rect[3] / 2.0) / Vector2(1672, 941)
+			var drawn: Vector2 = (end[2] - boxes[end[0]].position) / boxes[end[0]].size
+			var wall := _wall(real)
+			var along := absf(real.y - drawn.y) if wall in ["left", "right"] else absf(real.x - drawn.x)
+			check(_wall(drawn) == wall and along < 0.3, "%s to %s: %s (%s)" % [end[0], end[1], wall, drawn.snapped(Vector2(0.01, 0.01))])
+
+
+func _wall(at: Vector2) -> String:
+	# As far as it is in the picture, which is wider than high.
+	var far := {"left": at.x * 1672.0, "right": (1.0 - at.x) * 1672.0, "top": at.y * 941.0, "bottom": (1.0 - at.y) * 941.0}
+	var side := "left"
+	for name in far:
+		if far[name] < far[side]:
+			side = name
+	return side
 
 
 func _pair(a: String, b: String) -> String:

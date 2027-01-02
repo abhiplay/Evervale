@@ -84,9 +84,9 @@
     "view": [{"type": "image", "image": "res://assets/items/journal_title_page.png"}, {"type": "image", "image": "res://assets/items/journal_spread.png"}]
   },
   "clearing_tool": {
-    "name": "Clearing tool",
+    "name": "Old saw",
     "category": "key",
-    "description": "A sturdy hand tool for moving fallen branches and brush.",
+    "description": "A rusty old saw from the Western Trail. The teeth are still good enough for a fallen trunk.",
     "icon": "res://assets/items/clearing_tool.png"
   },
   "miners_tool": {
@@ -123,17 +123,17 @@
     "icon": "res://assets/items/cabinet_key.png"
   },
   "silas_notebook": {
-    "name": "Silas's notebook",
+    "name": "Notebook signed S.",
     "doc_id": "EV-CL-005",
     "category": "documents",
-    "description": "A field notebook from the cabin cabinet, written in Silas's small, even hand.",
+    "description": "A field notebook from the cabin cabinet, written in a small, even hand. There is no name in it, only an S.",
     "icon": "res://assets/items/silas_notebook.png",
     "view": [
-      {"type": "letter", "title": "Silas's notebook", "text": "Spring. A. and I catalogued the root bloom by the old fence again. The roots curl in the same mark the founders cut on the trail trees."},
-      {"type": "letter", "title": "Silas's notebook", "text": "The night of the first autumn storm. The river rose over the stones. By morning the child was not in her bed, and her cloak was gone from its hook."},
-      {"type": "letter", "title": "Silas's notebook", "text": "Arthur walks the trail every evening now. I have stopped asking him not to."},
-      {"type": "letter", "title": "Silas's notebook", "text": "Someone tends the cabin garden. Not Arthur. Not me."},
-      {"type": "letter", "title": "Silas's notebook", "text": "If you are reading this, A., I hid what I could not say where the hours are kept. The third bell after dusk.\n\n[a small clock sketched in the margin: the short hand on nine, the long hand on three]"}
+      {"type": "letter", "title": "The notebook", "text": "Spring. A. and I catalogued the root bloom by the old fence again. The roots curl in the same mark the founders cut on the trail trees."},
+      {"type": "letter", "title": "The notebook", "text": "The night of the first autumn storm. The river rose over the stones. By morning the child was not in her bed, and her cloak was gone from its hook."},
+      {"type": "letter", "title": "The notebook", "text": "Arthur walks the trail every evening now. I have stopped asking him not to."},
+      {"type": "letter", "title": "The notebook", "text": "Someone tends the cabin garden. Not Arthur. Not me."},
+      {"type": "letter", "title": "The notebook", "text": "If you are reading this, A., I hid what I could not say where the hours are kept. The third bell after dusk.\n\n[a small clock sketched in the margin: the short hand on nine, the long hand on three]\n\nS."}
     ]
   },
   "letter_unsent": {

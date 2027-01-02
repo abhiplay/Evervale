@@ -212,3 +212,23 @@ Painted in the owner's ChatGPT project, one chat, from the owner's own storyboar
 - The requests for the rest, with the owner's choice of the game's own house: `opening_story/NEXT_REQUESTS.md`.
 - To paint: country (the car on the mountain road), sign (the welcome sign, its board left blank: the game writes the name), valley (the town from
   above), arrive (the car turns in at the game's own house), home (the couple, the dog and the cat before the house).
+
+## Professor Silas Wren (1 January 2027)
+
+- Walking sheets: `cast/sheets/silas_pair_front_back.png` and `silas_side.png`, repaints of Henry's sheets with Silas's portrait beside them. Cut as in `cast/sheets/CUTS.txt`.
+- The third photograph: `items/ph03_silas.png` as painted, `items/ph03_cut.png` cut out (in the game as `ph03_front.png`). Its back is the old one with the words written on by us.
+
+## The tall figure of the woods (1 January 2027)
+
+Painted in the ChatGPT project, with our own `woman_hooded.png` attached for the drawing style only, on a real transparent background. The pictures are in `spirit/` and are cut with `tools/cut_spirit.gd`.
+
+1. `poses.png`: the same spirit twice, standing and reaching out one arm: near-black bark and roots, moss on the shoulders, a crown of bare branches, two pale eyes, no mouth, the lower body trailing into roots.
+2. `close_up.png`: the same from the waist up, one twig-fingered hand raised as if calling somebody closer.
+
+## The older places repainted, and the professor's study (2 January 2027)
+
+Painted in the ChatGPT project. Each old picture was attached and asked for again with every wall, path, bed, tree and piece of furniture in the same place, and only the light and the finish changed: warm late sun, deep clean colour and fine detail, as at the Viewpoint, the Beach and the Lighthouse. The old pictures (`old_*`) and the new ones (`new_*`) are in `repaint/`.
+
+- In the game: Ancient Garden (W20), Hale Cabin outside (W06) and inside, home garden, temple yard and hall, Community Garden. The home garden and the temple hall were sent with plain edges added to make them 16:9 (`wide_*`), and those edges were cut off again.
+- Made again from the new pictures: every cut-out (`tools/reach_map.gd`, `tools/cut_layers.gd`), the overgrowth of W06 and W20 (`tools/draw_overgrowth.gd`), the ground round the shed (`tools/draw_shed.gd`), the floor over the temple's hidden stairs, the little map pictures and the objective photographs. Walls and walkable ground are as before.
+- `repaint/silas_study.png`: a new room, a botany professor's study at sunset seen from above: plant drawers, a big map with one place ringed in red, an armchair at the window, a desk with an open field book, a picture frame turned away, a basket of torn letters, a coat stand and a trunk; nobody in it.

@@ -31,3 +31,4 @@ npcstand res://docs/art_requests/cast/sheets/nora_stand.png nora_ellis
 npcstand res://docs/art_requests/cast/sheets/eleanor_stand.png eleanor_finch
 npcstand res://docs/art_requests/cast/sheets/daniel_stand.png daniel_foster
 npcstand res://docs/art_requests/cast/sheets/george_stand.png george_miller
+npc res://docs/art_requests/cast/sheets/silas_pair_front_back.png silas_wren res://docs/art_requests/cast/sheets/silas_side.png chin=0,0

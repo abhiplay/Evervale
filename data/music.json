@@ -4,13 +4,13 @@
     "WorldMap": "town", "TownSquare": "town", "CommunityGarden": "town", "ExteriorHome": "town",
     "Home": "home", "HomeFloor1": "home", "BedroomUpstairs": "home", "HaleCabinInterior": "home",
     "Cafe": "indoors", "Florist": "indoors", "Emporium": "indoors", "Bookstore": "indoors",
-    "LibraryReception": "indoors", "LibraryLounge": "indoors", "LibraryStudy": "indoors", "LibraryArchive": "indoors", "LibraryMainHall": "indoors", "LibraryBalcony": "indoors", "LibraryRightWing": "indoors", "LibraryRestricted": "deep",
+    "LibraryReception": "library", "LibraryLounge": "library", "LibraryStudy": "library", "LibraryArchive": "library", "LibraryMainHall": "library", "LibraryBalcony": "library", "LibraryRightWing": "library", "LibraryRestricted": "deep",
     "Forest": "woods", "W01": "woods", "W02": "woods", "W03": "woods", "W04": "woods", "W05": "woods", "W06": "woods", "W07": "woods", "W08": "woods", "W09": "woods", "W10": "woods",
     "W11": "woods", "W12": "woods", "W13": "woods", "W14": "woods", "W15": "deep", "W16": "deep", "W17": "deep", "W18": "deep", "W19": "deep", "W20": "deep", "W21": "woods",
-    "CaveEntrance": "woods", "CaveInterior": "cave", "TempleCourtyard": "deep", "TempleInterior": "cave",
-    "Beach": "coast", "Lake": "coast", "LakeNW": "coast", "LakeSE": "coast", "LakeSW": "coast", "LighthouseFront": "coast", "Viewpoint": "coast", "Riverbank": "coast",
-    "MountainTrail": "coast", "Campground": "coast", "OldMill": "coast", "TownHall": "town", "SchoolGarden": "town",
-    "Farm": "town", "College": "town", "Neighbourhood": "town"
+    "CaveEntrance": "woods", "CaveInterior": "cave", "TempleCourtyard": "temple", "TempleInterior": "temple",
+    "Beach": "coast", "Lake": "lake", "LakeNW": "lake", "LakeSE": "lake", "LakeSW": "lake", "LighthouseFront": "coast", "Viewpoint": "coast", "Riverbank": "lake",
+    "MountainTrail": "lake", "Campground": "lake", "OldMill": "farm", "TownHall": "town", "SchoolGarden": "town", "SilasStudy": "deep",
+    "Farm": "farm", "College": "town", "Neighbourhood": "town"
   },
   "night": {"TownSquare": "lantern", "ExteriorHome": "lantern", "WorldMap": "lantern", "CommunityGarden": "lantern", "Neighbourhood": "lantern"}
 }

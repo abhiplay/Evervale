@@ -1,0 +1,14 @@
+{
+  "_note": "Amelia asks Oliver to water the garden plot, which begins A Garden of Our Own (scripts/first_evening.gd, played by CoupleTalk in the front garden). She comes over from what she is doing there, or out of the front door. The oliver_* keys describe Amelia.",
+  "oliver_enters_at": [748, 385],
+  "oliver_route": [[748, 450]],
+  "oliver_beside_amelia": [[-50, 0], [50, 0], [0, -40], [0, 40]],
+  "steps": [
+    {"say": "Amelia", "lines": [{"text": "You're back! Good, I've been dying to show you this. Look over there, on the lawn.", "emotion": "happy"}]},
+    {"say": "Oliver", "lines": [{"text": "A garden bed? You've been busy.", "emotion": "surprised"}]},
+    {"say": "Amelia", "lines": [
+      {"text": "I found a gardening starter kit in one of the boxes. I've dug the plot and put the seeds in.", "emotion": "smile"},
+      {"text": "It's the first thing we'll grow here. Would you water it for me?", "emotion": "happy"}]},
+    {"say": "Oliver", "lines": [{"text": "Leave it to me.", "emotion": "smile"}]}
+  ]
+}

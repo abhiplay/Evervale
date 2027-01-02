@@ -53,10 +53,10 @@ const ROUTES := {
 		"missing": ["The way on is not clear yet."],
 	},
 	"woodland_west_open": {
-		"a": "W02", "b": "W04", "item": "clearing_tool", "alt_flags": ["cabin_lead_known"],
-		"label": "Clear the trunk",
-		"use": ["I can shift the trunk with this. There, the way west is open."],
-		"missing": ["A fallen trunk blocks the way. I would need something to clear it with."],
+		"a": "W02", "b": "W04", "item": "clearing_tool", "missions_done": ["EV-MQ-005"], # he saws it through himself (scripts/trail_signs.gd)
+		"label": "Cut the trunk",
+		"use": ["There. Clean through, and the old track is open."],
+		"missing": ["A fallen trunk lies across the old track. It would take a saw to get through this."],
 	},
 	"woodland_boulders_cleared": {
 		"a": "W10", "b": "W11", "item": "miners_tool",

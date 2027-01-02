@@ -109,7 +109,8 @@ func _walk(target: Vector2) -> void:
 ## Reads what is said to its end, and what follows it.
 func _listen() -> void:
 	var quiet := 0
-	for i in 400:
+	var until := Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < until:
 		if scene.scene_dialogue.is_open:
 			quiet = 0
 			said.append(scene.scene_dialogue._text_label.text)
@@ -128,7 +129,7 @@ func _use(id: String) -> void:
 		if _item(id).is_empty():
 			break
 		await _walk(_item(id).pos)
-		if not scene.scene_dialogue.is_open:
+		if not scene.scene_dialogue.is_open and not scene.scripted:
 			break
 		await _listen()
 	scene._update_nearby()
@@ -136,7 +137,7 @@ func _use(id: String) -> void:
 	check(at, "%s: walked to %s" % [scene.SCENE_ID, id])
 	if at:
 		await process_frame
-		if scene.scene_dialogue.is_open:
+		if scene.scene_dialogue.is_open or scene.scripted:
 			await _listen()  # somebody spoke just before he pressed E, which would only have turned the page
 		for pressed in [true, false]:
 			var key := InputEventAction.new()
@@ -244,6 +245,25 @@ func _same(a: Array, b: Array) -> bool:
 	return true
 
 
+## Back to the village and up to the College, for a talk with the professor; then from the edge of the woods again.
+func _to_the_professor(answer := "") -> void:
+	await _to_the_village()
+	await _enter("res://scenes/College.tscn", "from_map")
+	await _use("silas_wren")
+	if answer != "":
+		for i in 200:
+			if scene.scene_dialogue.get_parent().has_node("ChoiceBox"):
+				break
+			await process_frame
+		var box = scene.scene_dialogue.get_parent().get_node_or_null("ChoiceBox")
+		check(box != null, "he asks for the notebook")
+		if box != null:
+			box.choose(answer)
+		await _listen()
+	_reload()
+	await _enter(Woodland.scene_path("W01"), "from_village")
+
+
 # ---------------------------------------------------------------- the story
 
 func _initialize() -> void:
@@ -268,8 +288,19 @@ func _initialize() -> void:
 	await _use("W03_trail_leaf")
 	await _travel("W04")
 	await _use("W04_trail_fence")
+	await _travel("W03")
+	await _use("W03_old_saw")
+	await _travel("W04")
+	await _use("unlock_W04_W02_trunk")
+	for i in 400:
+		if _flag("woodland_west_open") and not scene.scripted:
+			break
+		if scene.scene_dialogue.is_open:
+			scene.scene_dialogue.advance()
+		await create_timer(0.03).timeout
 	await _travel("W05")
 	await _use("W05_trail_lens")
+	await _use("W05_trail_cache") # the leaves
 	await _use("W05_trail_cache")
 	await _solve("EV-PZ-001")
 	await _use("W05_trail_cache")
@@ -307,8 +338,14 @@ func _initialize() -> void:
 	await _use("cabin_clock")
 	await _solve("EV-PZ-003")
 	await _use("cabin_clock")
-	check(_done("EV-MQ-008"), "EV-MQ-008 is complete")
+	check(not _done("EV-MQ-008"), "the professor is still to be asked")
+	await _go(Woodland.scene_path("W06"))
+	await _to_the_professor("hidden")
+	check(_done("EV-MQ-008") and save.state.story_choices.get("silas_notebook", "") == "hidden", "EV-MQ-008 is complete, and the notebook kept from him")
 	check(Woodland.is_open("woodland_deep_open") and Woodland.is_open("woodland_passage_open"), "the deep woods and the passage are open")
+	await _travel("W06")
+	await _use("W06_door")
+	_reload()
 	await _boundary("P4 to P5", "EV-MQ-009", CABIN, "from_W06")
 
 	print("P5 Across the River")
@@ -319,6 +356,14 @@ func _initialize() -> void:
 	await _travel("W08")
 	await _use("W08_stone")
 	await _travel("W12")
+	await _walk(Vector2(1200, 440))
+	for i in 600: # the professor on the far bank
+		if _flag("river_silas_seen") and not scene.scripted and not scene.scene_dialogue.is_open:
+			break
+		if scene.scene_dialogue.is_open:
+			scene.scene_dialogue.advance()
+		await create_timer(0.03).timeout
+	check(_flag("river_silas_seen") and not scene.scripted, "the professor stood on the far bank, and went")
 	for i in 2:  # he looks at the gap, then mends it
 		if not _flag("creek_bridge_fixed"):
 			await _use("W12_bridge")
@@ -351,7 +396,10 @@ func _initialize() -> void:
 	await _use("W19_herbarium")
 	await _solve("EV-PZ-005")
 	await _use("W19_recess")
-	check(_done("EV-MQ-010"), "EV-MQ-010 is complete")
+	check(not _done("EV-MQ-010"), "the letter goes to the professor")
+	await _to_the_professor()
+	check(_done("EV-MQ-010") and _flag("silas_confessed"), "EV-MQ-010 is complete")
+	await _travel("W19")
 	await _boundary("P6 to P7", "EV-MQ-011", Woodland.scene_path("W19"), "from_W18")
 
 	print("P7 Remember Evervale")

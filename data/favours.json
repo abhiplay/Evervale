@@ -20,7 +20,7 @@
       "done_flag": "favour_fav_poster_done",
       "trust": 5,
       "optional": false,
-      "where": "Rose in the Town Square asks; the Townswoman in the Town Square owns the poster"
+      "where": "Rose in the Town Square asks; Hattie in the Town Square owns the poster"
     },
     {
       "id": "fav_lamp",
@@ -30,7 +30,7 @@
       "done_flag": "favour_fav_lamp_done",
       "trust": 5,
       "optional": false,
-      "where": "The Townsman in the Town Square asks; the lamp post by the bench is the thing to inspect"
+      "where": "Barnaby in the Town Square asks; the lamp post by the bench is the thing to inspect"
     }
   ]
 }

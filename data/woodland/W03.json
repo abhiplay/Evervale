@@ -6,7 +6,7 @@
   "default_spawn": "from_W01",
   "spawns": {
     "from_W01": [520, 850],
-    "from_W04": [1580, 80]
+    "from_W04": [1550, 125]
   },
   "walkable": [
     [[1580,0],[1582,0],[1550,29],[1485,95],[1406,173],[1325,247],[1247,292],[1145,312],[1033,321],[919,352],[814,383],[719,436],[621,500],[560,579],[527,665],[502,747],[475,844],[475,941],[565,941],[565,856],[588,773],[613,695],[640,621],[679,560],[761,504],[846,457],[941,428],[1047,399],[1155,388],[1273,368],[1375,323],[1474,247],[1555,165],[1630,91],[1668,12],[1670,0]],
@@ -21,10 +21,16 @@
   "interactables": [
     { "id": "W03_stump", "pos": [1100, 590], "label": "Old stump",
       "lines": ["An old stump, furred with moss, standing alone in a bed of dead leaves."] },
+    { "id": "W03_old_saw", "pos": [1020, 575], "label": "Old saw",
+      "lines": ["An old saw, lying in the leaves by the stump. Somebody worked here once. I have no use for it today."],
+      "lines_take": ["An old saw, lying in the leaves by the stump. Rusty, but the teeth are sound.", "I will take it along. It should go through a fallen trunk."] },
     { "id": "W03_cairn", "pos": [770, 385], "label": "Fallen stones",
       "lines": ["A slope of mossy stones fills the gap in the rock above. There is no way through there."] },
-    { "id": "W03_trail_leaf", "pos": [1566, 520], "label": "Carved mark", "flag": "trail_symbol_leaf_seen",
-      "lines": ["Cut into the bark of an old tree beside the path: a leaf, the outline scratched deep and then left to weather.", "The same hand as the folded paper. I will remember it was here, near the start of the trail."],
-      "lines_again": ["The leaf, cut into the bark. The first mark along the trail, cut into the bark."] }
+    { "id": "W03_trail_leaf", "pos": [1130, 570], "label": "Carved mark", "flag": "trail_symbol_leaf_seen",
+      "lines": ["Cut into the old stump beside the path: a leaf, the outline scored deep and then left to weather.", "The same hand as the folded paper. I will remember it was here, near the start of the trail."],
+      "lines_again": ["The leaf, cut into the old stump. The first mark along the trail."] },
+    { "id": "W03_trail_leaf_tree", "pos": [1566, 520], "label": "Carved mark", "flag": "trail_symbol_leaf_seen",
+      "lines": ["A leaf, scratched into the bark of a tree. It is the same as the one on the old stump, only fainter.", "The same hand as the folded paper. I will remember it was here, near the start of the trail."],
+      "lines_again": ["The leaf again, scratched into the bark. The first mark along the trail."] }
   ]
 }

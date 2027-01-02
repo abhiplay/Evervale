@@ -629,6 +629,9 @@ func _unlock(flag: String) -> void:
 		refresh_routes()
 		return
 	if Woodland.has_tool(flag):
+		for child in get_children(): # a phase node may make a scene of it
+			if child.has_method("opens_route") and child.opens_route(flag):
+				return
 		Woodland.open_route(flag)
 		refresh_routes()
 		scene_dialogue.say("Oliver", route.get("use", ["Done."]))

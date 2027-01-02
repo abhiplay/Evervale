@@ -66,7 +66,13 @@ func _initialize() -> void:
 		await process_frame
 	check(house.scripted, "the house conversation takes the character out of player control")
 	check(_has_evelyn(house), "Evelyn is in the house with her own walk sheets")
-	await _play(house, func(): return save.state.world_state.get("opening_stage", "") == "done", 4000)
+	var sounds = root.get_node("SceneSounds")
+	var doors: Array = []
+	await _play(house, func():
+		if sounds.last.begins_with("door_") and not doors.has([sounds.last, _has_evelyn(house)]):
+			doors.append([sounds.last, _has_evelyn(house)])
+		return save.state.world_state.get("opening_stage", "") == "done", 6000)
+	check(doors.has(["door_open", true]) and doors.has(["door_close", false]) and not doors.has(["door_close", true]), "the door is heard opening for Evelyn, and closing once she is out")
 	check(save.state.world_state.get("opening_stage", "") == "done", "the house conversation ends the opening")
 	check(not _has_evelyn(house), "Evelyn has left the house")
 	check(save.state.world_state.get("house_task", "") == "active", "Oliver's look around the house has started")

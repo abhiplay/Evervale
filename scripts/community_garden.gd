@@ -3,19 +3,24 @@ extends "res://scripts/exterior_home.gd"
 ## that A Garden of Our Own (EV-MQ-002) needs, and it is where Something in the Mud (EV-EVT-010, scripts/mud_event.gd) happens.
 ## The gate at the bottom goes back to the map. No door.
 ##
-## The backdrop is the painted top-down garden (assets/environments/garden/community_garden.webp). The closed shed is painted
-## into it; once the shed has been opened (world_state shed_opened) the picture of the open shed (garden/shed_open.png) is laid
+## The backdrop is the painted top-down garden (assets/environments/garden/community_garden.webp). The flat shed painted
+## in it is hidden; the shed stands there as a picture of its own, closed or (world_state shed_opened) open (garden/shed_front_*.png), laid
 ## exactly over it. Collision is data/community_garden_collision.json, drawn from the painted layout (the path, the clearing
 ## and the mud verge are walkable).
 ##
 ## The shed: locked for Oliver until Henry has told him it is open (world_state henry_shed_told); then "Open the shed" gives the
 ## old watering can once (world_state shed_opened).
 
-const SHED_OPEN_TEXTURE := "res://assets/environments/garden/shed_open.png"
+## Seen from the front, closed and open, over the ground that hides the flat shed of the backdrop (tools/draw_shed.gd).
+const SHED_CLOSED_TEXTURE := "res://assets/environments/garden/shed_front_closed.png"
+const SHED_OPEN_TEXTURE := "res://assets/environments/garden/shed_front_open.png"
+const SHED_GROUND_TEXTURE := "res://assets/environments/garden/shed_ground.png"
+const SHED_GROUND_AT := Vector2(1010, 0)
+const SHED_SCALE := 0.5
 ## Top-left of shed_open.png on the picture: its roof covers the painted roof (about x 1100-1345, y 70-250).
-const SHED_TOP_LEFT := Vector2(1099, 68)
+const SHED_TOP_LEFT := Vector2(1082, 49)
 ## The open shed sorts at the bottom of the shed's solid (not the bottom of its doors), so Oliver standing in front of it is drawn in front.
-const SHED_BASE_Y := 275.0
+const SHED_BASE_Y := 285.0
 ## Where Oliver stands to use the shed: on the mud verge in front of its doors.
 const SHED_USE := Vector2(1230, 334)
 
@@ -42,17 +47,18 @@ const SHED_JOURNAL_ID := "EV-CL-004"
 const SHED_LINES := {
 	"can": ["The can goes back on its shelf, where it has stood for years.", "The shed feels less abandoned with it there."],
 	"journal": [
-		"A gardening journal, in a careful hand. Plant notes and sketches of roots, and the name Hale inside the cover.",
-		"It belonged to Arthur Hale's wife. One note says this garden must never be allowed to die.",
-		"The plant notes do not look like ordinary local plants to me. Amelia would know. I will show her at the cottage.",
+		["Oliver", "A gardening journal, in a careful hand. Plant notes, sketches of roots, and a name inside the cover: Arthur Hale."],
+		["Amelia", {"text": "This is his wife's writing, I think. Listen: \"This garden must never be allowed to die.\"", "emotion": "thinking", "voice": "amelia_her_writing"},
+			{"text": "And these aren't ordinary plants, Oliver. I don't know half of them.", "emotion": "surprised"}],
 	],
 	"photo": [
-		"A faded photograph: Arthur, his wife and their little girl, among young raised beds.",
-		"The old watering can stands in the frame. And at the edge, a flower that should not be blooming this time of year.",
+		["Oliver", {"text": "This is it. This is what she was looking at.", "emotion": "surprised"},
+			"A man, a woman and their little girl, among young raised beds. That's our old watering can beside them."],
+		["Amelia", {"text": "They look so happy. And there, at the edge: that flower shouldn't be blooming at this time of year.", "emotion": "thinking"}],
 	],
 	"flower": [
-		"A pressed flower between two sheets of paper. The root pattern is not like any root I have seen.",
-		"And its colour says it bloomed out of season.",
+		["Amelia", {"text": "A pressed flower. Look at the root. I've never seen one grow like that.", "emotion": "surprised"},
+			{"text": "And its colour says it bloomed out of season.", "emotion": "thinking"}],
 	],
 }
 const SHED_AGAIN := {
@@ -60,14 +66,22 @@ const SHED_AGAIN := {
 	"photo": "The Hale family in the garden, with the little girl and the old can.",
 	"flower": "The pressed flower, its odd roots, and a bloom out of season.",
 }
-const SHED_DONE_LINES := [
-	"That is everything on the workbench. A packet of old seeds was tucked behind the journal.",
-	"There is a garden tonic recipe on the back. Might be worth trying.",
+const SHED_DONE_TALK := [
+	["Oliver", "That is everything on the workbench. There was a packet of old seeds behind the journal, with a garden tonic recipe on the back."],
+	["Amelia", {"text": "A whole family, Oliver. Their garden, their names, their little girl. And nobody has said a word about them.", "emotion": "thinking", "voice": "amelia_whole_family"},
+		{"text": "Who were the Hales? And who is that woman in the hood?", "emotion": "thinking", "voice": "amelia_who_is_she"}],
+	["Oliver", {"text": "She came here for that photograph. She knew them, or she knows what became of them.", "emotion": "thinking", "voice": "oliver_that_photograph"},
+		{"text": "I'll go and ask in the town. Elder Ashby sits by the bench in the square, and they say he knows all the old names.", "emotion": "neutral"}],
+	["Amelia", {"text": "Then start with him. And tell me everything when you get home.", "emotion": "smile"}],
 ]
+## Before the two of them have come back together (shed_stranger.gd).
+const SHED_DARK := "It's too dark to make anything out. Tomorrow, in daylight, and with Amelia."
+const ShedStranger := preload("res://scripts/shed_stranger.gd")
 
 var _shed_busy := false
 var _mud: Node
 var _shed_open_sprite: Sprite2D
+var _shed_closed_sprite: Sprite2D
 var _shed_spots_on := false
 var _bench: Sprite2D
 var _bench_shape: CollisionShape2D
@@ -103,19 +117,20 @@ func _ready() -> void:
 		_grant_shed_reward()  # a reward the last visit did not get to grant (the flags are all set, the recipe flag is not)
 
 
-## The open shed stands in the sorted group with its base at the bottom of its doors, so Oliver walks in front of it. It is
-## shown only once the shed has been opened.
+## The shed stands in the sorted group with its base at the foot of its doors, so Oliver walks in front of it: closed until it has
+## been opened, then open. The ground under it hides the shed painted in the backdrop.
 func _build_ground() -> void:
 	super()
-	var texture: Texture2D = load(SHED_OPEN_TEXTURE)
-	_shed_open_sprite = Sprite2D.new()
-	_shed_open_sprite.name = "ShedOpen"
-	_shed_open_sprite.texture = texture
-	_shed_open_sprite.centered = false
-	_shed_open_sprite.offset = Vector2(0, -(SHED_BASE_Y - SHED_TOP_LEFT.y))
-	_shed_open_sprite.position = Vector2(SHED_TOP_LEFT.x, SHED_BASE_Y)
-	_shed_open_sprite.visible = SaveSystem.state.world_state.get("shed_opened", false) == true
-	_depth_root.add_child(_shed_open_sprite)
+	var ground := Sprite2D.new()
+	ground.name = "ShedGround"
+	ground.texture = load(SHED_GROUND_TEXTURE)
+	ground.centered = false
+	ground.position = SHED_GROUND_AT
+	ground.z_index = -9
+	add_child(ground)
+	var opened: bool = SaveSystem.state.world_state.get("shed_opened", false) == true
+	_shed_closed_sprite = _shed_sprite("ShedClosed", SHED_CLOSED_TEXTURE, not opened)
+	_shed_open_sprite = _shed_sprite("ShedOpen", SHED_OPEN_TEXTURE, opened)
 	_bench = Sprite2D.new()
 	_bench.name = "ShedBench"
 	_bench.texture = load(BENCH_TEXTURE)
@@ -141,6 +156,20 @@ func _build_ground() -> void:
 	_bench_shape.disabled = true
 	body.add_child(_bench_shape)
 	add_child(body)
+
+
+func _shed_sprite(called: String, path: String, on: bool) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.name = called
+	sprite.texture = load(path)
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	sprite.centered = false
+	sprite.scale = Vector2.ONE * SHED_SCALE
+	sprite.offset = Vector2(0, -(SHED_BASE_Y - SHED_TOP_LEFT.y) / SHED_SCALE)
+	sprite.position = Vector2(SHED_TOP_LEFT.x, SHED_BASE_Y)
+	sprite.visible = on
+	_depth_root.add_child(sprite)
+	return sprite
 
 
 func _do_action(action: String) -> void:
@@ -221,6 +250,7 @@ func _use_shed() -> void:
 		# The flag first, then the can, so the can can only be taken once.
 		world["shed_opened"] = true
 		_shed_open_sprite.visible = true
+		_shed_closed_sprite.visible = false
 		if int(SaveSystem.state.inventory.get("watering_can", 0)) == 0:
 			SaveSystem.add_item("watering_can")
 		SaveSystem.save_game()
@@ -240,6 +270,11 @@ func shed_things_available() -> bool:
 	if state.world_state.get("shed_opened", false) != true:
 		return false
 	return state.completed_missions.has(SHED_MISSION) or MissionTracker.active_mission() == SHED_MISSION
+
+
+## They wait for the day after the hooded woman, when Amelia is with him; once the mission is done they stay open.
+func shed_things_open() -> bool:
+	return shed_things_available() and (SaveSystem.state.completed_missions.has(SHED_MISSION) or ShedStranger.together())
 
 
 ## Adds the three workbench spots to the scene's interactables when the shed things become available, and takes them away if
@@ -271,7 +306,18 @@ func _return_can() -> void:
 	MissionTracker.update()
 	await scene_dialogue.say("Oliver", SHED_LINES.can)
 	if finished:
-		await scene_dialogue.say("Oliver", SHED_DONE_LINES)
+		await _talk(SHED_DONE_TALK)
+	elif ShedStranger.tell_due():
+		await scene_dialogue.say("Oliver", ["Now home, before it is quite dark."])
+
+
+## A talk of the two of them: [[speaker, line, ...], ...].
+func _talk(parts: Array) -> void:
+	scripted = true
+	scene_dialogue.conversation(parts)
+	for part in parts:
+		await scene_dialogue.say(part[0], part.slice(1))
+	scripted = false
 
 
 ## One of the three things on the workbench: "journal", "photo" or "flower". The first look writes the flag, discovers the
@@ -286,6 +332,10 @@ func _look_in_shed(kind: String) -> void:
 	if spot.is_empty():
 		return
 	_shed_busy = true
+	if not shed_things_open():
+		await scene_dialogue.say("Oliver", [SHED_DARK])
+		_shed_busy = false
+		return
 	var world: Dictionary = SaveSystem.state.world_state
 	var first: bool = world.get(spot.flag, false) != true
 	world[spot.flag] = true
@@ -301,12 +351,11 @@ func _look_in_shed(kind: String) -> void:
 		HudEvents.emit_signal("photo_view_requested", SHED_PHOTO_ID)
 		await _viewer_closed()
 	if first:
-		scene_dialogue.story_moment()
-		await scene_dialogue.say("Oliver", SHED_LINES[kind])
+		await _talk(SHED_LINES[kind])
 		var finished := _grant_shed_reward()  # after his words, so the notices do not come first
 		MissionTracker.update()
 		if finished:
-			await scene_dialogue.say("Oliver", SHED_DONE_LINES)
+			await _talk(SHED_DONE_TALK)
 	else:
 		MissionTracker.update()
 		await scene_dialogue.say("Oliver", [SHED_AGAIN[kind]])

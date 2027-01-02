@@ -7,7 +7,7 @@ const ID := "EV-MQ-005"
 const PRIOR := ["M01", "M02", "M03", "EV-MQ-002", "EV-MQ-003", "EV-MQ-004"]
 const CLUES := ["EV-CL-001", "EV-CL-002", "EV-CL-003"]
 const SYMBOLS := ["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen"]
-const FLAGS := ["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen", "puzzle_pz001_solved", "trail_cache_opened"]
+const FLAGS := ["trail_symbol_leaf_seen", "trail_symbol_fence_seen", "trail_symbol_lens_seen", "woodland_west_open", "puzzle_pz001_solved", "trail_cache_opened"]
 
 var failures: Array[String] = []
 var save
@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var wanted: Array = []
 	for f in FLAGS:
 		wanted.append("flag:" + f)
-	check(mission.completion_conditions == wanted, "completion: three symbols, puzzle solved, cache opened")
+	check(mission.completion_conditions == wanted, "completion: three symbols, the trunk cut, puzzle solved, cache opened")
 	var untils: Array = []
 	for step in mission.objective_steps:
 		untils.append(str(step.until))
@@ -86,6 +86,12 @@ func _initialize() -> void:
 	check("(2 of 3" in tracker._fill(tracker.current_step().description) and tracker.current_step().title == "Find the carved marks along the trail", "then leaf: 2 of 3")
 	world["trail_symbol_fence_seen"] = true
 	tracker.update()
+	check(tracker.current_step().title == "Find a saw", "all three marks: the trunk needs a saw")
+	world["old_saw_found"] = true
+	tracker.update()
+	check(tracker.current_step().title == "Cut through the fallen trunk", "with the saw: cut the trunk")
+	world["woodland_west_open"] = true
+	tracker.update()
 	check(tracker.current_step().title == "Open the trail cache", "all three marks: open the cache")
 	check(tracker.current_step().destination == "woodland_w03", "the destination is the trail")
 	world["puzzle_pz001_solved"] = true
@@ -116,6 +122,8 @@ func _initialize() -> void:
 		_state(PRIOR, CLUES)
 		for i in order:
 			save.state.world_state[SYMBOLS[i]] = true
+			save.state.world_state["old_saw_found"] = true
+			save.state.world_state["woodland_west_open"] = true
 			tracker.update()
 		check(tracker.current_step().title == "Open the trail cache", "marks in order %s reach the cache step" % str(order))
 		check(tracker._fill("{symbols_seen}") == "3", "and count 3")

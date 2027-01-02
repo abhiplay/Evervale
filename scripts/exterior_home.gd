@@ -99,6 +99,7 @@ func _ready() -> void:
 	if SCENE_ID == "exterior_home":
 		add_child(load("res://scripts/garden_quest.gd").new(self)) # A Garden of Our Own: plot, sockets, finale
 		add_child(load("res://scripts/coco_follower.gd").new(self)) # Coco follows Oliver while the quest is on
+		add_child(load("res://scripts/moving_boxes.gd").new(self)) # the boxes and suitcases from the car, until they are in
 		if ResourceLoader.exists("res://scripts/ambient_events.gd"):
 			add_child(load("res://scripts/ambient_events.gd").new(self)) # the optional small events
 		if load("res://scripts/ending_sequence.gd").is_due():
@@ -107,9 +108,16 @@ func _ready() -> void:
 	add_child(load("res://scripts/amelia_at_home.gd").new(self)) # Amelia at home, busy, while he goes about without her
 	if SCENE_ID in ["home_floor1", "bedroom_upstairs"]:
 		add_child(load("res://scripts/amelia_explores.gd").new(self)) # Amelia, looking round the new house by herself
+	if SCENE_ID in load("res://scripts/first_evening.gd").SCENES:
+		add_child(load("res://scripts/first_evening.gd").new(self)) # the first evening: dusk in the square, supper at home, and the garden
+	if SCENE_ID in load("res://scripts/shed_stranger.gd").SCENES:
+		add_child(load("res://scripts/shed_stranger.gd").new(self)) # the hooded woman at the shed, and the evening he tells Amelia
+	if SCENE_ID in load("res://scripts/silas.gd").SCENES:
+		add_child(load("res://scripts/silas.gd").new(self)) # the professor: the notebook, the window, the far bank
 	add_child(load("res://scripts/amelia_companion.gd").new(self)) # Amelia, wherever the story has her with him
 	add_child(load("res://scripts/evening.gd").new(self)) # night, while he is asked to go home and rest
 	load("res://scripts/charlie_quest.gd").add_to(self) # Charlie's Discovery: he comes along, and leads the way on the beach
+	add_child(load("res://scripts/talk_marks.gd").new(self)) # the marks over the people he has to talk to
 	add_child(load("res://scripts/exit_arrows.gd").new(self)) # the arrows on the floor at every way in and out
 	# Walking into a place can complete a mission (the café), and the objective follows the mission that is on now.
 	MissionTracker.update()
@@ -242,6 +250,7 @@ func _build_player() -> void:
 	player.add_to_group("figures")
 	player.position = SPAWN_DEFAULT
 	var pending: String = SaveSystem.state.pending_spawn
+	SaveSystem.note_scene(scene_file_path, pending, SCENE_ID)
 	if SPAWNS.has(pending):
 		player.position = SPAWNS[pending]
 	SaveSystem.state.pending_spawn = ""
@@ -428,7 +437,7 @@ func _update_nearby() -> void:
 	nearby = {}
 	var best := INTERACT_RADIUS
 	for item in interactables:
-		var d: float = player.position.distance_to(item.pos)
+		var d: float = player.position.distance_to(item.pos) * INTERACT_RADIUS / float(item.get("reach", INTERACT_RADIUS)) # "reach": used from further off
 		if d < best:
 			best = d
 			nearby = item

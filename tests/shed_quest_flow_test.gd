@@ -108,12 +108,31 @@ func _initialize() -> void:
 	wood = await _open("res://scenes/CommunityGarden.tscn")
 	wood._update_nearby()
 	check(wood.shed_things_available(), "the shed things are there")
+	var stranger = wood.get_node("ShedStranger")
+	check(stranger.woman != null, "and somebody in a hood stands over them")
+	await _pump(wood, func(): return world.get("shed_woman_seen", false) == true and not stranger._busy, 4000)
+	check(world.get("shed_woman_seen", false) == true and stranger.woman == null, "she sees Oliver and runs")
 	wood.player.position = wood.SHED_USE
 	wood._update_nearby()
 	check(wood.nearby.get("id", "") == "shed" and wood.nearby.label == "Put the watering can back", "at the shed the prompt is to put the can back (%s)" % str(wood.nearby.get("label", "")))
 	wood._use_shed()
 	await _pump(wood, func(): return world.get("shed_can_returned", false) == true and not wood._shed_busy)
 	check(int(save.state.inventory.get("watering_can", 0)) == 0, "the can left the inventory")
+	check(_step() == "Tell Amelia what you saw", "the objective is to tell Amelia (%s)" % _step())
+	_close(wood)
+
+	print("The evening, and the morning after")
+	home = await _open("res://scenes/HomeFloor1.tscn")
+	home.get_node("ShedStranger").tell()
+	await _pump(home, func(): return world.get("shed_woman_told", false) == true and not home.scripted, 900)
+	check(_step() == "Get some sleep", "Amelia knows, and it is time for bed (%s)" % _step())
+	_close(home)
+	room = await _open("res://scenes/BedroomUpstairs.tscn")
+	room.sleep()
+	await _pump(room, func(): return world.get("shed_night_over", false) == true and not room.scripted, 1500)
+	_close(room)
+	save.state.pending_spawn = "from_map"
+	wood = await _open("res://scenes/CommunityGarden.tscn")
 	check(_step() == "Look through the old gardening things", "the objective is the gardening things (%s)" % _step())
 	for spot in wood.SHED_SPOTS:
 		wood.player.position = spot.pos
@@ -123,6 +142,7 @@ func _initialize() -> void:
 		await _pump(wood, func(): return world.get(spot.flag, false) == true and not wood._shed_busy)
 	await _pump(wood, func(): return save.state.completed_missions.has("EV-MQ-003"), 20)
 	check(save.state.completed_missions.has("EV-MQ-003"), "The Forgotten Shed is complete")
+	check(JSON.stringify(wood.SHED_DONE_TALK).contains("Elder Ashby") and _step() == "Ask the elder about the Hales", "the last words in the shed and the next objective send him to the elder (%s)" % _step())
 	check(save.state.collected_clues.has("EV-CL-004"), "EV-CL-004 is in the journal")
 	check(save.evidence_status("EV-PH-01") != "", "EV-PH-01 is unlocked")
 	check(int(save.state.inventory.get("seed_packet_old", 0)) == 1 and world.get("recipe_garden_tonic", false) == true, "the seed packet and the recipe came once")
@@ -153,6 +173,9 @@ func _settled() -> void:
 	world["talked_to"] = ["coco", "charlie", "henry_collins"]
 	world["visited_scenes"] = ["cafe"]
 	world["cafe_welcome_done"] = true
+	world["boxes_moved"] = true
+	world["first_night_done"] = true
+	world["garden_asked"] = true
 	save.state.cutscenes_viewed = ["CS-003"]
 	tracker.update()
 
